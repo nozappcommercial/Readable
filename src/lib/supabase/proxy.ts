@@ -4,6 +4,14 @@ import { isPublicPath } from "@/core/routes";
 
 /** Aggiorna i cookie di sessione e protegge le pagine riservate. */
 export async function updateSession(request: NextRequest) {
+  // Se Supabase rimanda alla home con ?code= (Redirect URL non autorizzato), completiamo comunque l'accesso.
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && request.nextUrl.pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    return NextResponse.redirect(url);
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
