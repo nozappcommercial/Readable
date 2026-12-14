@@ -175,6 +175,8 @@ html[data-riordina] .nav-basso { display: none; }
 .anim-dialogo[data-uscita] { animation: velo-esce 200ms var(--ease-exit) both; }
 .anim-toast { animation: toast-entra 200ms var(--ease-standard) both; }
 .anim-toast[data-uscita] { animation: toast-esce 240ms var(--ease-exit) both; }
+.pillola-scheda { transition: transform 280ms var(--ease-standard); }
+.etichetta-scheda { transition: color 280ms var(--ease-standard); }
 .avviso-tempo { animation: avviso-entra 320ms var(--ease-standard) both; }
 .avviso-tempo[data-uscita] { animation: avviso-esce 240ms var(--ease-exit) both; }
 .anim-cala { animation: cala 320ms var(--ease-standard) both; }
@@ -220,6 +222,7 @@ html[data-riordina] .nav-basso { display: none; }
     transition-duration: 120ms !important;
     scroll-behavior: auto !important;
   }
+  .pillola-scheda, .etichetta-scheda { transition: none !important; }
   .avviso-tempo { animation: dissolvi 120ms linear both !important; }
   .avviso-tempo[data-uscita] { animation: velo-esce 120ms linear both !important; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }

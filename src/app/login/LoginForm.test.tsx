@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const replace = vi.fn();
@@ -23,11 +23,14 @@ vi.mock("@/modules/auth/actions", () => ({
 import { LoginForm } from "./LoginForm";
 import { ToastProvider } from "@/ui/Toast";
 
+const pannello = (nome: string) => within(screen.getByRole("tabpanel", { name: nome }));
+
 function compila() {
-  fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Marco" } });
-  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "marco@example.com" } });
-  fireEvent.change(screen.getByLabelText("Password"), { target: { value: "segreta123" } });
-  fireEvent.change(screen.getByLabelText("Ripeti la password"), { target: { value: "segreta123" } });
+  const p = pannello("Registrati");
+  fireEvent.change(p.getByLabelText("Nome"), { target: { value: "Marco" } });
+  fireEvent.change(p.getByLabelText("Email"), { target: { value: "marco@example.com" } });
+  fireEvent.change(p.getByLabelText("Password"), { target: { value: "segreta123" } });
+  fireEvent.change(p.getByLabelText("Ripeti la password"), { target: { value: "segreta123" } });
 }
 
 describe("Registrazione · popup «Account creato»", () => {
@@ -52,7 +55,8 @@ describe("Registrazione · popup «Account creato»", () => {
     act(() => vi.advanceTimersByTime(6000 + 240));
     expect(screen.queryByText("Account creato")).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Accedi" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByLabelText("Email")).toHaveValue("marco@example.com");
+    act(() => vi.advanceTimersByTime(300));
+    expect(pannello("Accedi").getByLabelText("Email")).toHaveValue("marco@example.com");
     expect(screen.getByText(/Conferma l.email che ti abbiamo mandato, poi accedi/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Invia di nuovo/ })).toBeDisabled();
     expect(replace).toHaveBeenCalledWith(expect.stringContaining("scheda=accedi"), { scroll: false });
@@ -67,5 +71,43 @@ describe("Registrazione · popup «Account creato»", () => {
     });
     act(() => vi.advanceTimersByTime(6000 + 240));
     expect(push).toHaveBeenCalledWith("/onboarding");
+  });
+});
+
+describe("Schede Accedi ↔ Registrati", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    parametri = new URLSearchParams("scheda=accedi");
+    replace.mockClear();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("clic su Registrati: aria-selected, form Registrati visibile e Accedi inert, URL aggiornato", () => {
+    render(<ToastProvider><LoginForm /></ToastProvider>);
+    expect(screen.getByRole("tab", { name: "Accedi" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: "Registrati" }));
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByRole("tab", { name: "Registrati" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Accedi" })).toHaveAttribute("aria-selected", "false");
+    const reg = document.getElementById("pannello-registrati")!;
+    const acc = document.getElementById("pannello-accedi")!;
+    expect(reg).not.toHaveAttribute("inert");
+    expect(reg).toBeVisible();
+    expect(acc).toHaveAttribute("inert");
+    expect(acc).toHaveAttribute("aria-hidden", "true");
+    expect(acc.style.visibility).toBe("hidden");
+    expect(replace).toHaveBeenCalledWith("/login?scheda=registrati", { scroll: false });
+  });
+
+  it("le frecce ←/→ cambiano scheda e spostano il focus sulla scheda", () => {
+    render(<ToastProvider><LoginForm /></ToastProvider>);
+    const accedi = screen.getByRole("tab", { name: "Accedi" });
+    accedi.focus();
+    fireEvent.keyDown(accedi, { key: "ArrowRight" });
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByRole("tab", { name: "Registrati" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Registrati" }), { key: "ArrowLeft" });
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByRole("tab", { name: "Accedi" })).toHaveAttribute("aria-selected", "true");
   });
 });

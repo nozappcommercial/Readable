@@ -6,12 +6,11 @@ import { Button } from "@/ui/Button";
 import { PasswordField, TextField } from "@/ui/Campi";
 import { IconaAereo, IconaAvviso } from "@/ui/icone";
 import { TimedNotice } from "@/ui/TimedNotice";
+import { SchedeAuth, type Scheda } from "@/modules/auth/components/SchedeAuth";
 import { Marchio } from "@/ui/Marchio";
-import { Segmented } from "@/ui/Segmented";
 import { useToast } from "@/ui/Toast";
 import { accedi, accediConGoogle, inviaDiNuovo, registrati, reimpostaPassword } from "@/modules/auth/actions";
 
-type Scheda = "accedi" | "registrati";
 type Errori = Partial<Record<"nome" | "email" | "password" | "ripeti", string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -55,7 +54,9 @@ export function LoginForm() {
   const [nota, setNota] = useState<{ email: string; inviataAlle: number | null } | null>(null);
   const [pending, start] = useTransition();
   const [googlePending, startGoogle] = useTransition();
-  const form = useRef<HTMLFormElement>(null);
+  const rifAccedi = useRef<HTMLFormElement>(null);
+  const rifRegistrati = useRef<HTMLFormElement>(null);
+  const form = scheda === "accedi" ? rifAccedi : rifRegistrati;
 
   function cambiaScheda(s: Scheda) {
     setScheda(s);
@@ -128,7 +129,48 @@ export function LoginForm() {
     setNota({ email, inviataAlle: Date.now() });
   }
 
-  const reg = scheda === "registrati";
+  const avvisoBox = avviso && (
+    <p role="alert" className="flex items-start gap-2 rounded-m bg-errore-tenue p-3 text-piccolo text-errore">
+      <IconaAvviso size={18} className="mt-0.5 shrink-0" />
+      <span>
+        {avviso}
+        {avviso.endsWith("Accedi.") && (
+          <button type="button" onClick={() => cambiaScheda("accedi")} className="ml-1 font-semibold underline">
+            Vai ad Accedi
+          </button>
+        )}
+      </span>
+    </p>
+  );
+
+  const formAccedi = (
+    <form ref={rifAccedi} noValidate onSubmit={invia} className="flex flex-col gap-4">
+      {scheda === "accedi" && avvisoBox}
+      {nota && <NotaConferma email={nota.email} inviataAlle={nota.inviataAlle} />}
+      <TextField name="email" etichetta="Email" type="email" inputMode="email" autoComplete="email" {...campo("email")} />
+      <PasswordField name="password" etichetta="Password" autoComplete="current-password" {...campo("password")} />
+      <button type="button" onClick={dimenticata} className="-mt-1 self-start py-2 text-piccolo font-semibold text-ambra hover:underline">
+        Hai dimenticato la password?
+      </button>
+      <Button type="submit" largo loading={pending && scheda === "accedi"}>
+        {pending && scheda === "accedi" ? "Accesso in corso…" : "Accedi"}
+      </Button>
+    </form>
+  );
+
+  const formRegistrati = (
+    <form ref={rifRegistrati} noValidate onSubmit={invia} className="flex flex-col gap-4">
+      {scheda === "registrati" && avvisoBox}
+      <TextField name="nome" etichetta="Nome" autoComplete="name" aiuto="Lo vedrai nella tua libreria." {...campo("nome")} />
+      <TextField name="email" etichetta="Email" type="email" inputMode="email" autoComplete="email" {...campo("email")} />
+      <PasswordField name="password" etichetta="Password" autoComplete="new-password" {...campo("password")} />
+      <PasswordField name="ripeti" etichetta="Ripeti la password" autoComplete="new-password" {...campo("ripeti")} />
+      <Button type="submit" largo loading={pending && scheda === "registrati"}>
+        {pending && scheda === "registrati" ? "Creazione dell'account…" : "Crea il tuo account"}
+      </Button>
+    </form>
+  );
+
   return (
     <div className="w-full">
       {creato && (
@@ -138,45 +180,7 @@ export function LoginForm() {
       )}
       <Marchio />
       <p className="mt-6 font-serif text-h2 font-semibold">La tua libreria ti aspetta.</p>
-      <Segmented
-        className="mt-6"
-        ruolo="tablist"
-        etichetta="Accedi o registrati"
-        valore={scheda}
-        onCambia={cambiaScheda}
-        opzioni={[
-          { valore: "accedi", etichetta: "Accedi", id: "tab-accedi", controlla: "pannello-auth" },
-          { valore: "registrati", etichetta: "Registrati", id: "tab-registrati", controlla: "pannello-auth" },
-        ]}
-      />
-      <form ref={form} id="pannello-auth" role="tabpanel" aria-labelledby={reg ? "tab-registrati" : "tab-accedi"} noValidate onSubmit={invia} className="mt-6 flex flex-col gap-4">
-        {avviso && (
-          <p role="alert" className="flex items-start gap-2 rounded-m bg-errore-tenue p-3 text-piccolo text-errore">
-            <IconaAvviso size={18} className="mt-0.5 shrink-0" />
-            <span>
-              {avviso}
-              {avviso.endsWith("Accedi.") && (
-                <button type="button" onClick={() => cambiaScheda("accedi")} className="ml-1 font-semibold underline">
-                  Vai ad Accedi
-                </button>
-              )}
-            </span>
-          </p>
-        )}
-        {!reg && nota && <NotaConferma email={nota.email} inviataAlle={nota.inviataAlle} />}
-        {reg && <TextField name="nome" etichetta="Nome" autoComplete="name" aiuto="Lo vedrai nella tua libreria." {...campo("nome")} />}
-        <TextField name="email" etichetta="Email" type="email" inputMode="email" autoComplete="email" {...campo("email")} />
-        <PasswordField name="password" etichetta="Password" autoComplete={reg ? "new-password" : "current-password"} {...campo("password")} />
-        {reg && <PasswordField name="ripeti" etichetta="Ripeti la password" autoComplete="new-password" {...campo("ripeti")} />}
-        {!reg && (
-          <button type="button" onClick={dimenticata} className="-mt-1 self-start py-2 text-piccolo font-semibold text-ambra hover:underline">
-            Hai dimenticato la password?
-          </button>
-        )}
-        <Button type="submit" largo loading={pending}>
-          {pending ? (reg ? "Creazione dell'account…" : "Accesso in corso…") : reg ? "Crea il tuo account" : "Accedi"}
-        </Button>
-      </form>
+      <SchedeAuth className="mt-6" scheda={scheda} onCambia={cambiaScheda} pannelli={{ accedi: formAccedi, registrati: formRegistrati }} />
       <div className="my-6 flex items-center gap-3 text-piccolo text-inchiostro-3" aria-hidden="true">
         <span className="h-px flex-1 bg-linea" />
         oppure
