@@ -17,7 +17,7 @@ Tempo stimato: 20-30 minuti. Servono gli account Supabase, Vercel e GitHub.
    - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
    - **Publishable key** → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 4. In *Authentication > URL Configuration*:
-   - **Site URL:** l'indirizzo Vercel (es. `https://la-tua-libreria.vercel.app`)
+   - **Site URL:** l'indirizzo Vercel (es. `https://readable.vercel.app`)
    - **Redirect URLs:** aggiungi `http://localhost:3000/auth/callback` e `https://<dominio>/auth/callback`
 5. *Accesso con Google* (facoltativo per iniziare): in *Authentication > Sign In / Providers > Google* inserisci Client ID e Secret creati su Google Cloud Console. Finché non lo configuri, funziona l'accesso con link via email.
 6. *Email:* il servizio email incluso in Supabase ha limiti bassi, va bene per i test. Prima del lancio configura un SMTP (es. Resend) in *Authentication > Emails > SMTP*.

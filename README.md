@@ -1,4 +1,4 @@
-# La tua libreria (nome provvisorio)
+# Readable
 
 PWA per chi ama i libri: libreria personale, statistiche di lettura, blog della redazione e consigli su misura.
 

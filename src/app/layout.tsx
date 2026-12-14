@@ -6,9 +6,9 @@ const sans = Inter({ variable: "--font-sans-app", subsets: ["latin"] });
 const serif = Lora({ variable: "--font-serif-app", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "La tua libreria", template: "%s · La tua libreria" },
+  title: { default: "Readable", template: "%s · Readable" },
   description: "La tua libreria personale, statistiche di lettura e consigli su misura.",
-  appleWebApp: { capable: true, title: "Libreria", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Readable", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

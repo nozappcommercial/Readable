@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "La tua libreria",
-    short_name: "Libreria",
+    name: "Readable",
+    short_name: "Readable",
     description: "La tua libreria personale, statistiche di lettura e consigli su misura.",
     lang: "it",
     start_url: "/libreria",
