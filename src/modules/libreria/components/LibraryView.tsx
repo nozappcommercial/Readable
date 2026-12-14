@@ -63,7 +63,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
       .filter((s) => filtro === "tutti" || s.libri.length > 0);
   }, [dati.scaffali, filtro, scaffaleParam]);
 
-  // La BottomNav si nasconde in modalità riordina.
+  // Su mobile la navigazione in basso si nasconde in modalità riordina.
   useEffect(() => {
     document.documentElement.toggleAttribute("data-riordina", riordina);
     return () => document.documentElement.removeAttribute("data-riordina");
@@ -150,7 +150,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
               </Button>
             </div>
           )}
-          <Link href="/profilo" aria-label={`Profilo di ${nome ?? "lettore"}`} className="rounded-full lg:hidden">
+          <Link href="/profilo" aria-label={`Profilo di ${nome ?? "lettore"}`} className="rounded-full md:hidden">
             <Avatar nome={nome} size={44} />
           </Link>
         </header>
@@ -160,7 +160,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
         ) : (
           <>
             <div className="mt-5 lg:flex lg:items-center lg:gap-4">
-              <div role="group" aria-label="Filtra per stato" className="senza-barra -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 lg:mx-0 lg:px-0">
+              <div role="group" aria-label="Filtra per stato" className="senza-barra -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 md:-mx-12 md:px-12 lg:mx-0 lg:px-0">
                 {FILTRI.map((f) => (
                   <Chip key={f.valore} selezionato={filtro === f.valore} conta={conta[f.valore]} onClick={() => setFiltro(f.valore)}>
                     {f.etichetta}

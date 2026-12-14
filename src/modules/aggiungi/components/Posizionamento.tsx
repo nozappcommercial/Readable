@@ -208,7 +208,7 @@ export function Posizionamento({
       <div className="flex-1 overflow-y-auto px-5 pb-48 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <p className="text-piccolo text-inchiostro-2">Trascina il libro tra due dorsi; vicino al bordo lo scaffale scorre. Puoi anche toccare un punto o usare le frecce.</p>
-          <div role="radiogroup" aria-label="Scaffale" className="senza-barra -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-0.5">
+          <div role="radiogroup" aria-label="Scaffale" className="senza-barra -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-0.5">
             {scaffali.map((s) => {
               const sel = s.id === scaffale.id;
               return (

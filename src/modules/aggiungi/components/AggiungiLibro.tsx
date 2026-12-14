@@ -18,7 +18,7 @@ function haFotocamera() {
 }
 
 /**
- * «Aggiungi un libro»: a pieno schermo su mobile (senza BottomNav), dialogo di 560 px su desktop.
+ * «Aggiungi un libro»: a pieno schermo su mobile (senza navigazione), dialogo di 560 px su desktop.
  * Schede «Scansiona» | «Inserisci ISBN» sincronizzate con ?modo=.
  */
 export function AggiungiLibro({ inModale }: { inModale?: boolean }) {

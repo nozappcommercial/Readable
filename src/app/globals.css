@@ -94,7 +94,7 @@
   button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 }
 
-html[data-riordina] .nav-basso { display: none; }
+@media (width < 768px) { html[data-riordina] .nav-app { display: none; } }
 
 @utility tabular { font-variant-numeric: tabular-nums; }
 @utility occhiello {
@@ -108,10 +108,7 @@ html[data-riordina] .nav-basso { display: none; }
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
-@utility pb-nav {
-  padding-bottom: calc(100px + env(safe-area-inset-bottom));
-  @media (width >= 1024px) { padding-bottom: 48px; }
-}
+.voce-nav { transition: background-color 160ms var(--ease-standard), color 160ms var(--ease-standard); }
 
 /* ---------- Catalogo delle animazioni (una volta, all'evento) ---------- */
 @keyframes entra { from { opacity: 0; transform: translateY(10px); } }

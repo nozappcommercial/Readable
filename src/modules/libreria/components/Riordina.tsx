@@ -376,7 +376,7 @@ export function Riordina({
 
   return (
     <div className="pb-40">
-      <header className="sticky top-0 z-20 -mx-5 flex items-center gap-3 border-b border-linea bg-carta/95 px-5 py-3 backdrop-blur lg:mx-0 lg:px-0">
+      <header className="sticky top-0 z-20 -mx-4 flex items-center gap-3 border-b border-linea bg-carta/95 px-4 py-3 backdrop-blur md:mx-0 md:px-0">
         <h1 className="flex-1 font-serif text-h1 font-semibold">Riordina</h1>
         <button ref={fine} type="button" onClick={onFine} className={classiBottone("primario", true)}>
           Fine

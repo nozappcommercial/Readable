@@ -83,13 +83,13 @@ export function ProfiloView({
 
   return (
     <div className="mx-auto max-w-[560px]">
-      <header className="-ml-2 flex items-center gap-2 lg:hidden">
+      <header className="-ml-2 flex items-center gap-2 md:hidden">
         <IconLink href="/libreria" aria-label="Indietro">
           <IconaIndietro />
         </IconLink>
         <h1 className="font-serif text-h2 font-semibold">Profilo</h1>
       </header>
-      <h1 className="hidden font-serif text-h1 font-semibold lg:block">Profilo</h1>
+      <h1 className="hidden font-serif text-h1 font-semibold md:block">Profilo</h1>
 
       <div className="anim-entra mt-6 flex flex-col gap-8">
         <div className="flex items-center gap-4">

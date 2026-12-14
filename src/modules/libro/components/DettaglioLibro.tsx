@@ -56,7 +56,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
   }
 
   return (
-    <div className="-mx-5 -mt-6 lg:-mx-10 lg:-mt-10 lg:flex lg:items-start">
+    <div className="-mx-4 -mt-6 md:-mx-12 md:-mt-10 lg:flex lg:items-start">
       {/* Palco */}
       <div className="relative h-[400px] bg-carta-bassa lg:sticky lg:top-0 lg:h-[calc(100vh-0px)] lg:w-[45%]">
         <ViewTransition name={`libro-${dati.id}`}>
