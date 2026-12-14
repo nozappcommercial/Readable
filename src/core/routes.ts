@@ -1,5 +1,5 @@
 /** Percorsi visibili senza accesso. */
-const PUBBLICI = ["/login", "/auth", "/blog", "/offline", "/api/copertina"];
+const PUBBLICI = ["/login", "/auth", "/blog", "/offline", "/api/copertina", "/sw.js"];
 
 export function isPublicPath(path: string) {
   return path === "/" || PUBBLICI.some((p) => path === p || path.startsWith(`${p}/`));

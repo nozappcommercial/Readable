@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { BottomNav, Sidebar } from "@/ui/Navigazione";
 import { InvitoInstallazione } from "@/core/components/InvitoInstallazione";
 
@@ -5,11 +6,15 @@ import { InvitoInstallazione } from "@/core/components/InvitoInstallazione";
 export default function AppLayout({ children, modal }: LayoutProps<"/"> & { modal: React.ReactNode }) {
   return (
     <>
-      <Sidebar />
+      <Suspense>
+        <Sidebar />
+      </Suspense>
       <div className="lg:pl-[248px]">
         <main className="pb-nav mx-auto w-full max-w-[1280px] px-5 pt-6 lg:px-10 lg:pt-10">{children}</main>
       </div>
-      <BottomNav />
+      <Suspense>
+        <BottomNav />
+      </Suspense>
       <InvitoInstallazione />
       {modal}
     </>

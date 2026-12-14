@@ -1,46 +1,52 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { requireRole } from "@/core/auth";
-import { Loading } from "@/core/components/Loading";
-import { getReviewQueue } from "@/modules/editorial/queries";
-import { reviewPost } from "@/modules/editorial/actions";
-import { PostBody } from "@/modules/blog/components/PostBody";
+import { richiediRuolo } from "@/core/auth";
+import { getCoda, libriPerId } from "@/modules/redazione/queries";
+import { libriCitati } from "@/modules/blog/queries";
+import { isbnCitati } from "@/modules/blog/html";
+import { CorpoArticolo } from "@/modules/blog/components/CorpoArticolo";
+import { Approvazioni } from "@/modules/admin/components/Approvazioni";
+import { ConfineErrore } from "@/ui/Errore";
+import { Annuncio, Skeleton } from "@/ui/Varie";
 
 export const metadata: Metadata = { title: "Approvazioni" };
 
-async function Queue() {
-  await requireRole("admin");
-  const posts = await getReviewQueue();
-  if (posts.length === 0) return <p className="text-stone-500">Nessun articolo in attesa.</p>;
+async function Contenuto() {
+  const profilo = await richiediRuolo("admin");
+  const coda = await getCoda();
+  const tuttiId = [...new Set(coda.flatMap((a) => a.book_ids ?? []))];
+  const libri = await libriPerId(tuttiId);
+  // L'articolo come lo vedranno i lettori (stessi stili del blog).
+  const corpi = Object.fromEntries(
+    await Promise.all(
+      coda.map(async (a) => {
+        const citati = await libriCitati(a.book_ids ?? [], isbnCitati(a.content), profilo.id);
+        return [a.id, <CorpoArticolo key={a.id} contenuto={a.content} libri={citati} slug={a.slug} autenticato />] as const;
+      }),
+    ),
+  );
+  return <Approvazioni coda={coda} libri={libri} corpi={corpi} />;
+}
+
+function Scheletro() {
   return (
-    <div className="space-y-6">
-      {posts.map((p) => (
-        <article key={p.id} className="rounded-xl bg-white p-6 dark:bg-stone-900">
-          <p className="text-xs text-stone-500">{p.author_name} · {p.tags.join(", ")}</p>
-          <h2 className="mb-4 mt-1 font-serif text-2xl font-semibold">{p.title}</h2>
-          <details className="mb-4">
-            <summary className="cursor-pointer text-sm underline">Leggi il testo</summary>
-            <div className="mt-3"><PostBody content={p.content} /></div>
-          </details>
-          <form action={reviewPost} className="flex flex-wrap gap-2">
-            <input type="hidden" name="id" value={p.id} />
-            <input name="note" placeholder="Nota per l'editor (se rimandi indietro)" className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-900" />
-            <button name="decision" value="reject" className="rounded-lg border border-stone-300 px-4 py-2 text-sm dark:border-stone-700">Rimanda indietro</button>
-            <button name="decision" value="approve" className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white">Approva e pubblica</button>
-          </form>
-        </article>
-      ))}
+    <div className="lg:flex lg:gap-8">
+      <Annuncio>Caricamento della coda</Annuncio>
+      <div className="flex flex-col gap-2 lg:w-[340px]">
+        <Skeleton className="h-8 w-48" />
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-m" />)}
+      </div>
+      <Skeleton className="mt-6 h-96 flex-1 rounded-l lg:mt-0" />
     </div>
   );
 }
 
 export default function AdminPage() {
   return (
-    <>
-      <h1 className="mb-6 font-serif text-3xl font-semibold">Articoli da approvare</h1>
-      <Suspense fallback={<Loading />}>
-        <Queue />
+    <ConfineErrore titolo="Non riusciamo a caricare la coda">
+      <Suspense fallback={<Scheletro />}>
+        <Contenuto />
       </Suspense>
-    </>
+    </ConfineErrore>
   );
 }

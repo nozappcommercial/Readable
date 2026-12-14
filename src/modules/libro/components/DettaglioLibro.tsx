@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useOptimistic, useRef, useState, useTransition, ViewTransition } from "react";
 import { Button, IconButton, IconLink, cx } from "@/ui/Button";
 import { TextArea } from "@/ui/Campi";

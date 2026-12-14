@@ -1,46 +1,37 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import type { Metadata } from "next";
-import { requireRole } from "@/core/auth";
-import { Loading } from "@/core/components/Loading";
-import { getMyPosts } from "@/modules/editorial/queries";
-import { POST_STATUS_LABELS } from "@/modules/editorial/types";
+import { richiediRuolo } from "@/core/auth";
+import { getMieiArticoli } from "@/modules/redazione/queries";
+import { ElencoArticoli } from "@/modules/redazione/components/ElencoArticoli";
+import { ConfineErrore } from "@/ui/Errore";
+import { Annuncio, Skeleton } from "@/ui/Varie";
 
-export const metadata: Metadata = { title: "Redazione" };
+export const metadata: Metadata = { title: "I miei articoli" };
 
-async function MyPosts() {
-  const profile = await requireRole("editor", "admin");
-  const posts = await getMyPosts(profile.id);
+async function Contenuto() {
+  const profilo = await richiediRuolo("editor", "admin");
+  return <ElencoArticoli articoli={await getMieiArticoli(profilo.id)} />;
+}
+
+function Scheletro() {
   return (
-    <>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-serif text-3xl font-semibold">I miei articoli</h1>
-        <Link href="/redazione/nuovo" className="rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white">Nuovo articolo</Link>
+    <div>
+      <Annuncio>Caricamento degli articoli</Annuncio>
+      <Skeleton className="h-8 w-56" />
+      <Skeleton className="mt-2 h-4 w-96 max-w-full" />
+      <div className="mt-8 flex flex-col gap-2">
+        {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 w-full rounded-m" />)}
       </div>
-      {posts.length === 0 ? (
-        <p className="text-stone-500">Nessun articolo ancora.</p>
-      ) : (
-        <ul className="divide-y divide-stone-200 rounded-xl bg-white dark:divide-stone-800 dark:bg-stone-900">
-          {posts.map((p) => (
-            <li key={p.id} className="flex items-center justify-between p-4">
-              {p.status === "published" ? (
-                <Link href={`/blog/${p.slug}`} className="font-medium">{p.title}</Link>
-              ) : (
-                <Link href={`/redazione/${p.id}`} className="font-medium">{p.title}</Link>
-              )}
-              <span className="text-sm text-stone-500">{POST_STATUS_LABELS[p.status]}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+    </div>
   );
 }
 
-export default function EditorialPage() {
+export default function RedazionePage() {
   return (
-    <Suspense fallback={<Loading />}>
-      <MyPosts />
-    </Suspense>
+    <ConfineErrore titolo="Non riusciamo a caricare i tuoi articoli">
+      <Suspense fallback={<Scheletro />}>
+        <Contenuto />
+      </Suspense>
+    </ConfineErrore>
   );
 }

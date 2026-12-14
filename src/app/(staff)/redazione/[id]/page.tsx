@@ -1,27 +1,37 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { requireRole } from "@/core/auth";
-import { Loading } from "@/core/components/Loading";
-import { getPostForEdit } from "@/modules/editorial/queries";
-import { PostEditor } from "@/modules/editorial/components/PostEditor";
+import type { Metadata } from "next";
+import { richiediRuolo } from "@/core/auth";
+import { getArticoloRedazione, libriPerId, nomeProfilo } from "@/modules/redazione/queries";
+import { EditorArticolo } from "@/modules/redazione/components/EditorArticolo";
+import { ScheletroEditor } from "@/modules/redazione/components/ScheletroEditor";
+import { ConfineErrore } from "@/ui/Errore";
 
-async function EditPost({ params }: { params: Promise<{ id: string }> }) {
-  await requireRole("editor", "admin");
+export const metadata: Metadata = { title: "Articolo" };
+
+async function Contenuto({ params }: { params: Promise<{ id: string }> }) {
+  const profilo = await richiediRuolo("editor", "admin");
   const { id } = await params;
-  const post = await getPostForEdit(id);
-  if (!post || post.status === "published") notFound();
+  const articolo = await getArticoloRedazione(id);
+  // Non trovato o non proprio (l'admin vede tutto) → 404.
+  if (!articolo || (profilo.role !== "admin" && articolo.author_id !== profilo.id)) notFound();
+  const [libri, admin] = await Promise.all([libriPerId(articolo.book_ids ?? []), nomeProfilo(articolo.reviewed_by)]);
   return (
-    <>
-      <h1 className="mb-6 font-serif text-3xl font-semibold">Modifica articolo</h1>
-      <PostEditor post={post} />
-    </>
+    <EditorArticolo
+      articolo={articolo}
+      libriIniziali={libri}
+      autoreId={articolo.author_id ?? profilo.id}
+      nota={articolo.status === "rejected" ? { admin, quando: articolo.updated_at } : null}
+    />
   );
 }
 
-export default function EditPostPage(props: PageProps<"/redazione/[id]">) {
+export default function ArticoloRedazionePage(props: PageProps<"/redazione/[id]">) {
   return (
-    <Suspense fallback={<Loading />}>
-      <EditPost params={props.params} />
-    </Suspense>
+    <ConfineErrore titolo="Non riusciamo a caricare l'articolo" ritorno={{ href: "/redazione", etichetta: "I miei articoli" }}>
+      <Suspense fallback={<ScheletroEditor />}>
+        <Contenuto params={props.params} />
+      </Suspense>
+    </ConfineErrore>
   );
 }

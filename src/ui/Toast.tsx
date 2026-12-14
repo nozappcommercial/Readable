@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { cx } from "./Button";
 
@@ -34,7 +34,6 @@ function leggiFlash(): ToastOpzioni | null {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [voci, setVoci] = useState<Voce[]>([]);
   const contatore = useRef(0);
-  const pathname = usePathname();
 
   const chiudi = useCallback((id: number) => {
     setVoci((v) => v.map((x) => (x.id === id ? { ...x, uscita: true } : x)));
@@ -46,14 +45,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setVoci((v) => [...v.slice(-2), { ...t, id }]);
   }, []);
 
-  useEffect(() => {
-    const flash = leggiFlash();
-    if (flash) queueMicrotask(() => mostra(flash));
-  }, [pathname, mostra]);
-
   return (
     <Contesto.Provider value={mostra}>
       {children}
+      <Suspense>
+        <LettoreFlash mostra={mostra} />
+      </Suspense>
       <div className="pointer-events-none fixed inset-x-3 bottom-[calc(100px+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 lg:bottom-6">
         {voci.map((v) => (
           <ToastVoce key={v.id} voce={v} onChiudi={() => chiudi(v.id)} />
@@ -61,6 +58,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </Contesto.Provider>
   );
+}
+
+/** Legge il toast «flash» a ogni cambio di pagina (sta in Suspense: usa il percorso). */
+function LettoreFlash({ mostra }: { mostra: (t: ToastOpzioni) => void }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    const flash = leggiFlash();
+    if (flash) queueMicrotask(() => mostra(flash));
+  }, [pathname, mostra]);
+  return null;
 }
 
 function ToastVoce({ voce, onChiudi }: { voce: Voce; onChiudi: () => void }) {

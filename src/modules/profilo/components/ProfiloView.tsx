@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, IconLink, cx } from "@/ui/Button";
 import { TextField } from "@/ui/Campi";
@@ -195,13 +196,15 @@ export function ProfiloView({
 
 function BottoneEsci() {
   const [pending, start] = useTransition();
+  const router = useRouter();
   return (
     <Button
       loading={pending}
       onClick={() =>
         start(async () => {
           await createClient().auth.signOut();
-          window.location.assign("/");
+          router.push("/");
+          router.refresh();
         })
       }
     >

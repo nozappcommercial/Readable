@@ -1,22 +1,20 @@
 import { Suspense } from "react";
-import { requireRole } from "@/core/auth";
-import { Loading } from "@/core/components/Loading";
-import { PostEditor } from "@/modules/editorial/components/PostEditor";
+import type { Metadata } from "next";
+import { richiediRuolo } from "@/core/auth";
+import { EditorArticolo } from "@/modules/redazione/components/EditorArticolo";
+import { ScheletroEditor } from "@/modules/redazione/components/ScheletroEditor";
 
-async function NewPost() {
-  await requireRole("editor", "admin");
-  return (
-    <>
-      <h1 className="mb-6 font-serif text-3xl font-semibold">Nuovo articolo</h1>
-      <PostEditor />
-    </>
-  );
+export const metadata: Metadata = { title: "Nuovo articolo" };
+
+async function Contenuto() {
+  const profilo = await richiediRuolo("editor", "admin");
+  return <EditorArticolo articolo={null} libriIniziali={[]} autoreId={profilo.id} nota={null} />;
 }
 
-export default function NewPostPage() {
+export default function NuovoPage() {
   return (
-    <Suspense fallback={<Loading />}>
-      <NewPost />
+    <Suspense fallback={<ScheletroEditor />}>
+      <Contenuto />
     </Suspense>
   );
 }

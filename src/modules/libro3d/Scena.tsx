@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable react-hooks/immutability -- three.js è imperativo: materiali, texture e stato della rotazione si modificano fuori dal render, nei frame. */
+
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
