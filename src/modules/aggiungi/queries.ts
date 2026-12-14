@@ -7,6 +7,9 @@ const CAMPI_VISUALI = "id, title, authors, cover_url, cover_thumb_url, page_coun
 /** Scaffali con i dorsi, per la vista di posizionamento. Il primo è l'ultimo usato. */
 export async function getScaffaliPerPosizionare(): Promise<{ scaffali: ScaffaleConLibri[]; ultimoUsato: string | null }> {
   const supabase = await createClient();
+  // Senza scaffali non si può posizionare: crea quello di partenza.
+  const { count } = await supabase.from("shelves").select("id", { count: "exact", head: true });
+  if (!count) await supabase.rpc("assicura_profilo");
   const [scaffali, libri] = await Promise.all([
     supabase.from("shelves").select("id, name, position").order("position"),
     supabase.from("user_books").select(`id, status, shelf_id, position, added_at, book:books(${CAMPI_VISUALI})`).order("position"),

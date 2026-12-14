@@ -15,7 +15,13 @@ export const getProfilo = cache(async (): Promise<Profilo | null> => {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return null;
-  const { data } = await supabase.from("profiles").select("id, display_name, role, onboarded_at").eq("id", auth.user.id).maybeSingle();
+  const leggi = () => supabase.from("profiles").select("id, display_name, role, onboarded_at").eq("id", auth.user!.id).maybeSingle();
+  let { data } = await leggi();
+  if (!data) {
+    // Account creato prima del trigger: crea profilo e scaffale di partenza.
+    await supabase.rpc("assicura_profilo");
+    ({ data } = await leggi());
+  }
   return (data as Profilo | null) ?? { id: auth.user.id, display_name: null, role: "reader", onboarded_at: null };
 });
 

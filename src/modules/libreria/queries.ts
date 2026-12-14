@@ -15,6 +15,8 @@ export async function getScaffali(): Promise<Scaffale[]> {
 /** Scaffali (in ordine) con i dorsi, libri in lettura con la pagina attuale, obiettivo dell'anno. */
 export async function getLibreria(anno: number): Promise<DatiLibreria> {
   const supabase = await createClient();
+  const { count } = await supabase.from("shelves").select("id", { count: "exact", head: true });
+  if (!count) await supabase.rpc("assicura_profilo");
   const [scaffali, libri, gusti] = await Promise.all([
     supabase.from("shelves").select("id, name, position").order("position"),
     supabase
