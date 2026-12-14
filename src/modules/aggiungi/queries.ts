@@ -12,7 +12,7 @@ export async function getScaffaliPerPosizionare(): Promise<{ scaffali: ScaffaleC
   if (!count) await supabase.rpc("assicura_profilo");
   const [scaffali, libri] = await Promise.all([
     supabase.from("shelves").select("id, name, position").order("position"),
-    supabase.from("user_books").select(`id, status, shelf_id, position, added_at, book:books(${CAMPI_VISUALI})`).order("position"),
+    supabase.from("user_books").select(`id, status, shelf_id, position, disposizione, inclinazione, pila_id, pila_ordine, added_at, book:books(${CAMPI_VISUALI})`).order("position").order("pila_ordine", { nullsFirst: true }),
   ]);
   if (scaffali.error) throw scaffali.error;
   if (libri.error) throw libri.error;

@@ -8,12 +8,13 @@ export type Esito = { ok: true } | { ok: false; errore: string };
 const fallito = (errore = "Non riusciamo a salvare. Controlla la connessione."): Esito => ({ ok: false, errore });
 
 /** Sposta un libro (riordino o cambio scaffale): l'RPC rinumera le posizioni in una transazione. */
-export async function spostaLibro(libroUtenteId: string, scaffaleId: string, posizione: number): Promise<Esito> {
+export async function spostaLibro(libroUtenteId: string, scaffaleId: string, posizione: number, tuttaLaPila = false): Promise<Esito> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("sposta_libro", {
     p_libro_utente_id: libroUtenteId,
     p_scaffale_id: scaffaleId,
     p_nuova_posizione: posizione,
+    p_tutta_la_pila: tuttaLaPila,
   });
   if (error) return fallito();
   refresh();
@@ -77,4 +78,52 @@ export async function rimuoviLibro(libroUtenteId: string): Promise<Esito> {
   }
   refresh();
   return { ok: true };
+}
+
+// ---------- Disposizioni ----------
+const MESSAGGI: Record<string, string> = {
+  senza_appoggio: "Serve un libro in piedi dal lato in cui pende.",
+  pila_piena: "La pila è già alta quanto il ripiano",
+};
+
+function esitoRpc(error: { message?: string } | null): Esito {
+  if (!error) return { ok: true };
+  const chiave = Object.keys(MESSAGGI).find((k) => error.message?.includes(k));
+  return fallito(chiave ? MESSAGGI[chiave] : undefined);
+}
+
+export async function impostaDisposizione(libroUtenteId: string, disposizione: "verticale" | "inclinato" | "sdraiato" | "vetrina", inclinazione: number | null): Promise<Esito> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("imposta_disposizione", {
+    p_libro_utente_id: libroUtenteId,
+    p_disposizione: disposizione,
+    p_inclinazione: disposizione === "inclinato" ? inclinazione : null,
+  });
+  const e = esitoRpc(error);
+  if (e.ok) refresh();
+  return e;
+}
+
+export async function impila(libroUtenteId: string, sopraLibroUtenteId: string): Promise<Esito> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("impila", { p_libro_utente_id: libroUtenteId, p_sopra_libro_utente_id: sopraLibroUtenteId });
+  const e = esitoRpc(error);
+  if (e.ok) refresh();
+  return e;
+}
+
+export async function riordinaPila(pilaId: string, ordine: string[]): Promise<Esito> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("riordina_pila", { p_pila_id: pilaId, p_ordine: ordine });
+  const e = esitoRpc(error);
+  if (e.ok) refresh();
+  return e;
+}
+
+export async function sciogliPila(pilaId: string): Promise<Esito> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("sciogli_pila", { p_pila_id: pilaId });
+  const e = esitoRpc(error);
+  if (e.ok) refresh();
+  return e;
 }

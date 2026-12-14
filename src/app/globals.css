@@ -124,6 +124,7 @@ html[data-riordina] .nav-basso { display: none; }
 @keyframes toast-esce { to { opacity: 0; transform: translateY(16px); } }
 @keyframes avviso-entra { from { transform: translateY(-130%); } }
 @keyframes avviso-esce { to { transform: translateY(-130%); } }
+@keyframes posa-pila { from { transform: translateY(-14px); } }
 @keyframes cala { from { opacity: 0; transform: translateY(-24px); } }
 @keyframes barra { from { transform: scaleX(0); } }
 @keyframes colonna { from { transform: scaleY(0); } }
@@ -175,6 +176,9 @@ html[data-riordina] .nav-basso { display: none; }
 .anim-dialogo[data-uscita] { animation: velo-esce 200ms var(--ease-exit) both; }
 .anim-toast { animation: toast-entra 200ms var(--ease-standard) both; }
 .anim-toast[data-uscita] { animation: toast-esce 240ms var(--ease-exit) both; }
+.disposizione { transition: transform 280ms var(--ease-standard), width 280ms var(--ease-standard), height 280ms var(--ease-standard); }
+.posa-pila { animation: posa-pila 320ms var(--ease-settle) both; }
+.giro-libro { transition: transform 200ms var(--ease-standard); }
 .pillola-scheda { transition: transform 280ms var(--ease-standard); }
 .etichetta-scheda { transition: color 280ms var(--ease-standard); }
 .avviso-tempo { animation: avviso-entra 320ms var(--ease-standard) both; }
@@ -222,7 +226,8 @@ html[data-riordina] .nav-basso { display: none; }
     transition-duration: 120ms !important;
     scroll-behavior: auto !important;
   }
-  .pillola-scheda, .etichetta-scheda { transition: none !important; }
+  .pillola-scheda, .etichetta-scheda, .disposizione, .giro-libro { transition: none !important; }
+  .posa-pila { animation: none !important; }
   .avviso-tempo { animation: dissolvi 120ms linear both !important; }
   .avviso-tempo[data-uscita] { animation: velo-esce 120ms linear both !important; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }
