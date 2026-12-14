@@ -8,7 +8,7 @@ export type LibraryItem = {
   position: number;
   rating: number | null;
   shelf_id: string | null;
-  book: Pick<Book, "id" | "title" | "authors" | "cover_url" | "page_count" | "categories">;
+  book: Pick<Book, "id" | "title" | "authors" | "cover_url" | "cover_thumb_url" | "page_count" | "categories">;
 };
 
 export type Shelf = { id: string; name: string; position: number };

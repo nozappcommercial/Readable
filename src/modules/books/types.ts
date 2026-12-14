@@ -9,11 +9,13 @@ export type Book = {
   page_count: number | null;
   categories: string[];
   cover_url: string | null;
+  cover_thumb_url: string | null;
   description: string | null;
 };
 
 export type BookInput = Omit<Book, "id"> & {
   isbn10: string | null;
   language: string | null;
+  height_cm: number | null;
   source: "google_books" | "open_library" | "manual";
 };
