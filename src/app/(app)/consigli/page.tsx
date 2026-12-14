@@ -1,49 +1,48 @@
-/* eslint-disable @next/next/no-img-element */
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageHeader } from "@/core/components/PageHeader";
-import { Loading } from "@/core/components/Loading";
-import { getRecommendations } from "@/modules/recommendations/engine";
-import { PostCard } from "@/modules/blog/components/PostCard";
+import { richiediUtente } from "@/core/auth";
+import { getConsigli } from "@/modules/consigli/queries";
+import { ConsigliView } from "@/modules/consigli/components/ConsigliView";
+import { ConfineErrore } from "@/ui/Errore";
+import { Annuncio, Skeleton } from "@/ui/Varie";
 
 export const metadata: Metadata = { title: "Consigli" };
 
-async function Recommendations() {
-  const { tags, posts, books } = await getRecommendations();
-  if (tags.length === 0 && books.length === 0) {
-    return <p className="text-stone-500">Completa l&apos;onboarding o segna qualche libro come letto per ricevere consigli.</p>;
-  }
+async function Contenuto() {
+  await richiediUtente();
+  return <ConsigliView consigli={await getConsigli()} />;
+}
+
+function Scheletro() {
   return (
-    <div className="space-y-8">
-      {books.length > 0 && (
-        <section>
-          <h2 className="mb-3 font-serif text-xl">Dai tuoi autori preferiti</h2>
-          <ul className="grid grid-cols-3 gap-4">
-            {books.map((b) => (
-              <li key={b.id} className="text-sm">
-                {b.cover_url && <img src={b.cover_url} alt="" className="mb-1 aspect-[2/3] w-full rounded-md object-cover" />}
-                <p className="font-medium">{b.title}</p>
-                <p className="text-xs text-stone-500">{b.authors.join(", ")}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <section className="space-y-4">
-        <h2 className="font-serif text-xl">Dal blog, per i tuoi gusti</h2>
-        {posts.length === 0 ? <p className="text-stone-500">Ancora nessun articolo sui tuoi generi.</p> : posts.map((p) => <PostCard key={p.id} post={p} />)}
-      </section>
+    <div>
+      <Annuncio>Caricamento dei consigli</Annuncio>
+      <Skeleton className="h-7 w-64" />
+      <div className="mt-4 flex gap-4">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="w-[150px] shrink-0">
+            <Skeleton className="aspect-[2/3] w-full rounded-[3px_6px_6px_3px]" />
+            <Skeleton className="mt-2 h-4 w-28" />
+            <Skeleton className="mt-1 h-3 w-20" />
+          </div>
+        ))}
+      </div>
+      <Skeleton className="mt-10 h-64 w-full rounded-l" />
     </div>
   );
 }
 
-export default function RecommendationsPage() {
+export default function ConsigliPage() {
   return (
     <>
-      <PageHeader title="Consigli per te" subtitle="In base ai tuoi gusti e alle tue letture." />
-      <Suspense fallback={<Loading />}>
-        <Recommendations />
-      </Suspense>
+      <header className="mb-8">
+        <h1 className="font-serif text-h1 font-semibold">Consigli</h1>
+      </header>
+      <ConfineErrore titolo="Nessun consiglio per ora" testo="Qualcosa non ha funzionato mentre preparavamo i consigli. Riprova tra poco.">
+        <Suspense fallback={<Scheletro />}>
+          <Contenuto />
+        </Suspense>
+      </ConfineErrore>
     </>
   );
 }

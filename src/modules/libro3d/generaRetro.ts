@@ -1,0 +1,1 @@
+export { generaRetro } from "./texture";

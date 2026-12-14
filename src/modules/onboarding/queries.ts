@@ -1,16 +1,16 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { Gusti } from "./types";
 
-export async function getProfile() {
+/** Gusti salvati, con i libri amati già risolti dal catalogo. */
+export async function getGusti(): Promise<Gusti | null> {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
-  const { data } = await supabase.from("profiles").select("id, display_name, role, onboarded_at").eq("id", auth.user.id).single();
-  return data as { id: string; display_name: string | null; role: string; onboarded_at: string | null } | null;
-}
-
-export async function getPreferences() {
-  const supabase = await createClient();
-  const { data } = await supabase.from("reading_preferences").select("genres, authors, loved_books, yearly_goal").maybeSingle();
-  return data as { genres: string[]; authors: string[]; loved_books: string[]; yearly_goal: number | null } | null;
+  const { data, error } = await supabase.from("reading_preferences").select("genres, authors, loved_books, yearly_goal").maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const ids = (data.loved_books as string[]).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  const { data: libri } = ids.length
+    ? await supabase.from("books").select("id, isbn13, title, authors, cover_thumb_url").in("id", ids)
+    : { data: [] };
+  return { generi: data.genres, autori: data.authors, libriAmati: libri ?? [], obiettivo: data.yearly_goal ?? 24 };
 }

@@ -1,0 +1,345 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { IconButton, cx } from "@/ui/Button";
+import { BookCover } from "@/ui/Copertine";
+import { IconaAvanti, IconaIndietro } from "@/ui/icone";
+import { Asse, BookSpine } from "@/ui/Scaffale";
+import { useToast } from "@/ui/Toast";
+import type { StatoLibro } from "@/ui/Stato";
+import type { LibroVisuale } from "@/modules/libro/types";
+import type { ScaffaleConLibri } from "@/modules/libreria/types";
+import { rimuoviLibro, spostaLibro } from "@/modules/libreria/actions";
+import { mettiSulloScaffale } from "../actions";
+
+type Modalita = { tipo: "aggiungi"; bookId: string; stato: StatoLibro } | { tipo: "sposta"; libroUtenteId: string };
+
+const FASCIA = 48;
+
+/**
+ * §10.2 «Scegli il suo posto»: il libro «in mano» si trascina tra due dorsi (lo scaffale
+ * scorre da solo vicino ai bordi), oppure si tocca un dorso o si usano le frecce.
+ * Nessun salvataggio prima di «Metti qui».
+ */
+export function Posizionamento({
+  libro,
+  scaffali: tutti,
+  iniziale,
+  modalita,
+}: {
+  libro: LibroVisuale;
+  scaffali: ScaffaleConLibri[];
+  iniziale: string;
+  modalita: Modalita;
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const escluso = modalita.tipo === "sposta" ? modalita.libroUtenteId : null;
+  const scaffali = tutti.map((s) => ({ ...s, libri: s.libri.filter((l) => l.id !== escluso) }));
+  const [scelto, setScelto] = useState(iniziale);
+  const indiceScaffale = Math.max(0, scaffali.findIndex((s) => s.id === scelto));
+  const scaffale = scaffali[indiceScaffale];
+  const prossimo = scaffali[indiceScaffale + 1] ?? null;
+  const n = scaffale.libri.length;
+  const [pos, setPos] = useState(n); // in fondo
+  const [trascina, setTrascina] = useState<{ x: number; y: number } | null>(null);
+  const [mano, setMano] = useState<number | null>(null);
+  const [lati, setLati] = useState({ sinistra: false, destra: false });
+  const [annuncio, setAnnuncio] = useState("");
+  const [pending, start] = useTransition();
+  const fila = useRef<HTMLDivElement>(null);
+  const contenitore = useRef<HTMLDivElement>(null);
+  const varco = useRef<HTMLSpanElement>(null);
+  const metti = useRef<HTMLButtonElement>(null);
+  const zonaProssimo = useRef<HTMLDivElement>(null);
+  const autoscroll = useRef<{ raf: number; v: number }>({ raf: 0, v: 0 });
+
+  useEffect(() => {
+    metti.current?.focus();
+  }, []);
+
+  const cambiaScaffale = useCallback(
+    (id: string) => {
+      setScelto(id);
+      const s = scaffali.find((x) => x.id === id);
+      setPos(s ? s.libri.length : 0);
+      setAnnuncio(`${s?.name}: posizione ${(s?.libri.length ?? 0) + 1} di ${(s?.libri.length ?? 0) + 1}.`);
+    },
+    [scaffali],
+  );
+
+  // Posizione del libro «in mano» sopra il varco e frecce dei lati.
+  const misura = useCallback(() => {
+    const f = fila.current, v = varco.current, c = contenitore.current;
+    if (!f || !v || !c) return;
+    const r = v.getBoundingClientRect();
+    const rc = c.getBoundingClientRect();
+    setMano(r.left + r.width / 2 - rc.left);
+    setLati({ sinistra: f.scrollLeft > 2, destra: f.scrollLeft < f.scrollWidth - f.clientWidth - 2 });
+  }, []);
+
+  useLayoutEffect(() => {
+    misura();
+  }, [pos, scelto, misura]);
+
+  // Le frecce fanno scorrere lo scaffale per tenere visibile il punto d'inserimento.
+  useEffect(() => {
+    if (trascina) return;
+    varco.current?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+  }, [pos, scelto, trascina]);
+
+  function sposta(delta: -1 | 1) {
+    const p = Math.max(0, Math.min(n, pos + delta));
+    setPos(p);
+    setAnnuncio(`Spostato in posizione ${p + 1}.`);
+  }
+
+  // ---------- Trascinamento del libro in mano ----------
+  function varcoPiuVicino(x: number) {
+    const f = fila.current;
+    if (!f) return pos;
+    const dorsi = [...f.querySelectorAll<HTMLElement>("[data-dorso]")];
+    if (dorsi.length === 0) return 0;
+    let migliore = dorsi.length;
+    let distanza = Infinity;
+    for (let i = 0; i <= dorsi.length; i++) {
+      const bordo = i < dorsi.length ? dorsi[i].getBoundingClientRect().left : dorsi[dorsi.length - 1].getBoundingClientRect().right;
+      const d = Math.abs(bordo - x);
+      if (d < distanza) {
+        distanza = d;
+        migliore = i;
+      }
+    }
+    return migliore;
+  }
+
+  function ciclo() {
+    const a = autoscroll.current;
+    if (a.v && fila.current) {
+      fila.current.scrollLeft += a.v;
+      misura();
+    }
+    a.raf = requestAnimationFrame(ciclo);
+  }
+
+  function inizia(e: React.PointerEvent) {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setTrascina({ x: e.clientX, y: e.clientY });
+    autoscroll.current.raf = requestAnimationFrame(ciclo);
+  }
+
+  function muovi(e: React.PointerEvent) {
+    if (!trascina) return;
+    setTrascina({ x: e.clientX, y: e.clientY });
+    // Sopra lo scaffale successivo lo si seleziona.
+    const zp = zonaProssimo.current?.getBoundingClientRect();
+    if (prossimo && zp && e.clientY > zp.top && e.clientY < zp.bottom) {
+      cambiaScaffale(prossimo.id);
+      return;
+    }
+    const f = fila.current;
+    if (f) {
+      const r = f.getBoundingClientRect();
+      const sx = e.clientX - r.left, dx = r.right - e.clientX;
+      autoscroll.current.v = sx < FASCIA ? -12 * (1 - Math.max(0, sx) / FASCIA) : dx < FASCIA ? 12 * (1 - Math.max(0, dx) / FASCIA) : 0;
+    }
+    const p = varcoPiuVicino(e.clientX);
+    if (p !== pos) setPos(p);
+  }
+
+  function lascia() {
+    if (!trascina) return;
+    cancelAnimationFrame(autoscroll.current.raf);
+    autoscroll.current.v = 0;
+    setTrascina(null);
+    setAnnuncio(`Posizione ${pos + 1} di ${n + 1} su ${scaffale.name}.`);
+  }
+
+  // ---------- Conferma ----------
+  function conferma() {
+    start(async () => {
+      if (modalita.tipo === "aggiungi") {
+        const r = await mettiSulloScaffale({ bookId: modalita.bookId, stato: modalita.stato, scaffaleId: scaffale.id, posizione: pos + 1 });
+        if (!r.ok) {
+          toast({ testo: r.errore, tipo: "errore", azione: { etichetta: "Riprova", onClick: conferma } });
+          return;
+        }
+        try {
+          localStorage.setItem("readable.libriAggiunti", String(Number(localStorage.getItem("readable.libriAggiunti") ?? 0) + 1));
+          window.dispatchEvent(new Event("readable:libro-aggiunto"));
+        } catch {}
+        toast({
+          testo: `"${libro.title}" è su ${scaffale.name}`,
+          azione: {
+            etichetta: "Annulla",
+            onClick: async () => {
+              const esito = await rimuoviLibro(r.id);
+              if (!esito.ok) toast({ testo: "Non riusciamo a salvare. Controlla la connessione.", tipo: "errore" });
+            },
+          },
+        });
+        router.push(`/libreria?evidenzia=${r.id}`);
+      } else {
+        const r = await spostaLibro(modalita.libroUtenteId, scaffale.id, pos + 1);
+        if (!r.ok) {
+          toast({ testo: "Non siamo riusciti a mettere il libro sullo scaffale. Riprova.", tipo: "errore", azione: { etichetta: "Riprova", onClick: conferma } });
+          return;
+        }
+        toast({ testo: `"${libro.title}" è su ${scaffale.name}` });
+        router.push(`/libreria?evidenzia=${modalita.libroUtenteId}`);
+      }
+    });
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-carta">
+      <header className="flex items-center gap-2 px-3 pb-2 pt-[calc(8px+env(safe-area-inset-top))] lg:px-8 lg:pt-6">
+        <IconButton aria-label="Indietro" onClick={() => router.back()}>
+          <IconaIndietro />
+        </IconButton>
+        <h1 className="font-serif text-h2 font-semibold">Scegli il suo posto</h1>
+      </header>
+      <div className="flex-1 overflow-y-auto px-5 pb-48 lg:px-8">
+        <div className="mx-auto max-w-5xl">
+          <p className="text-piccolo text-inchiostro-2">Trascina il libro tra due dorsi; vicino al bordo lo scaffale scorre. Puoi anche toccare un punto o usare le frecce.</p>
+          <div role="radiogroup" aria-label="Scaffale" className="senza-barra -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-0.5">
+            {scaffali.map((s) => {
+              const sel = s.id === scaffale.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={sel}
+                  onClick={() => cambiaScaffale(s.id)}
+                  className={cx(
+                    "inline-flex h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 text-piccolo font-semibold",
+                    sel ? "border-inchiostro bg-inchiostro text-carta" : "border-linea-forte bg-carta-alta",
+                  )}
+                >
+                  {s.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <div ref={contenitore} className="relative mt-40">
+            {/* Libro «in mano» */}
+            {mano !== null && (
+              <div
+                aria-hidden="true"
+                onPointerDown={inizia}
+                onPointerMove={muovi}
+                onPointerUp={lascia}
+                onPointerCancel={lascia}
+                className={cx("absolute z-20 w-24 cursor-grab touch-none active:cursor-grabbing", !trascina && "transition-[left] duration-[200ms] ease-[var(--ease-standard)]")}
+                style={
+                  trascina
+                    ? { position: "fixed", left: trascina.x - 48, top: trascina.y - 72 }
+                    : { left: mano - 48, bottom: "calc(100% - 24px)" }
+                }
+              >
+                <div className={cx("shadow-3", !trascina && "anim-mano")} style={{ transform: "rotate(-6deg)" }}>
+                  <BookCover libro={libro} larghezza={96} />
+                </div>
+              </div>
+            )}
+            <div
+              className="relative rounded-t-m"
+              style={{
+                background: "var(--color-parete)",
+                boxShadow: "inset 0 10px 18px -8px rgb(40 25 10 / .28)",
+                outline: trascina ? "2px dashed var(--color-ambra)" : undefined,
+                outlineOffset: 3,
+              }}
+            >
+              <div ref={fila} onScroll={misura} className="senza-barra overflow-x-auto overscroll-x-contain">
+                <div className="flex min-h-[196px] w-max min-w-full items-end px-4 pt-5" style={{ transform: "perspective(700px) rotateX(5deg)", transformOrigin: "bottom" }}>
+                  {scaffale.libri.map((l, i) => (
+                    <span key={l.id} className="flex items-end">
+                      {i === pos && <Varco rif={varco} />}
+                      <BookSpine
+                        data-dorso
+                        libro={l.book}
+                        inLettura={l.status === "reading"}
+                        className="mx-[1.5px]"
+                        onClick={() => {
+                          setPos(i);
+                          setAnnuncio(`Spostato in posizione ${i + 1}.`);
+                        }}
+                      />
+                    </span>
+                  ))}
+                  {pos >= n && <Varco rif={varco} />}
+                </div>
+              </div>
+              {lati.sinistra && (
+                <button type="button" aria-label="Scorri a sinistra" onClick={() => fila.current?.scrollBy({ left: -200, behavior: "smooth" })} className="absolute left-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-carta-alta shadow-2">
+                  <IconaIndietro size={18} />
+                </button>
+              )}
+              {lati.destra && (
+                <button type="button" aria-label="Scorri a destra" onClick={() => fila.current?.scrollBy({ left: 200, behavior: "smooth" })} className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-carta-alta shadow-2">
+                  <IconaAvanti size={18} />
+                </button>
+              )}
+            </div>
+            <Asse />
+          </div>
+
+          {prossimo && (
+            <div ref={zonaProssimo} className="mt-10 opacity-55" aria-hidden="true">
+              <p className="mb-2 font-serif text-h3 font-semibold">{prossimo.name}</p>
+              <div className="flex min-h-[150px] items-end gap-[3px] overflow-hidden rounded-t-m bg-parete px-4 pt-4">
+                {prossimo.libri.slice(0, 24).map((l) => (
+                  <BookSpine key={l.id} libro={l.book} statico scala={0.8} />
+                ))}
+              </div>
+              <Asse />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-carta-alta px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 lg:px-8">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3">
+          <p role="status" className="w-full text-piccolo font-semibold tabular lg:w-auto lg:flex-1">
+            {scaffale.name} · posizione {pos + 1} di {n + 1}
+          </p>
+          <IconButton aria-label="Sposta a sinistra" disabled={pos === 0} onClick={() => sposta(-1)} className="border-[1.5px] border-linea-forte">
+            <IconaIndietro size={20} />
+          </IconButton>
+          <IconButton aria-label="Sposta a destra" disabled={pos >= n} onClick={() => sposta(1)} className="border-[1.5px] border-linea-forte">
+            <IconaAvanti size={20} />
+          </IconButton>
+          <button
+            ref={metti}
+            type="button"
+            onClick={conferma}
+            disabled={pending}
+            aria-busy={pending || undefined}
+            className="ml-auto inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-m bg-ambra px-6 font-semibold text-su-ambra hover:bg-ambra-hover disabled:opacity-60 lg:flex-none"
+          >
+            {pending ? <span className="anim-gira inline-block size-[18px] rounded-full border-[3px] border-current border-r-transparent" aria-hidden="true" /> : null}
+            Metti qui
+          </button>
+        </div>
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {annuncio}
+      </p>
+    </div>
+  );
+}
+
+function Varco({ rif }: { rif: React.RefObject<HTMLSpanElement | null> }) {
+  return (
+    <span
+      ref={rif}
+      aria-hidden="true"
+      className="anim-pulsa mx-[15px] h-[150px] w-[3px] shrink-0 self-end rounded-full bg-ambra transition-[margin] duration-[200ms]"
+    />
+  );
+}
+

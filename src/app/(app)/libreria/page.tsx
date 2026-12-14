@@ -1,35 +1,32 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { PageHeader } from "@/core/components/PageHeader";
-import { Loading } from "@/core/components/Loading";
-import { getProfile } from "@/modules/onboarding/queries";
-import { getLibrary } from "@/modules/library/queries";
-import { LibraryView } from "@/modules/library/components/LibraryView";
-import { signOut } from "@/modules/auth/actions";
+import { getProfilo } from "@/core/auth";
+import { getLibreria, haGusti } from "@/modules/libreria/queries";
+import { LibraryView } from "@/modules/libreria/components/LibraryView";
+import { ScheletroLibreria } from "@/modules/libreria/components/ScheletroLibreria";
+import { ConfineErrore } from "@/ui/Errore";
 
 export const metadata: Metadata = { title: "La tua libreria" };
 
-async function Library() {
-  const profile = await getProfile();
-  if (!profile) redirect("/login");
-  if (!profile.onboarded_at) redirect("/onboarding");
-  const { items, shelves } = await getLibrary();
-  return (
-    <>
-      <PageHeader title="La tua libreria" subtitle={`Ciao ${profile.display_name ?? "lettore"}, ecco i tuoi libri.`} />
-      <LibraryView items={items} shelves={shelves} />
-      <form action={signOut} className="mt-10 text-center">
-        <button className="text-sm text-stone-500 underline">Esci</button>
-      </form>
-    </>
-  );
+async function Libreria() {
+  const profilo = await getProfilo();
+  if (!profilo) redirect("/login?next=/libreria");
+  // Primo accesso senza gusti e senza onboarding saltato → onboarding.
+  if (!profilo.onboarded_at && !(await haGusti())) redirect("/onboarding");
+  const dati = await getLibreria(new Date().getFullYear());
+  return <LibraryView dati={dati} nome={profilo.display_name} />;
 }
 
-export default function LibraryPage() {
+export default function LibreriaPage() {
   return (
-    <Suspense fallback={<Loading />}>
-      <Library />
-    </Suspense>
+    <ConfineErrore
+      titolo="Non riusciamo ad aprire la libreria"
+      testo="Sembra che la connessione si sia interrotta. I tuoi libri sono al sicuro: riprova tra poco."
+    >
+      <Suspense fallback={<ScheletroLibreria />}>
+        <Libreria />
+      </Suspense>
+    </ConfineErrore>
   );
 }

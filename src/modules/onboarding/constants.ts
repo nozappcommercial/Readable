@@ -1,5 +1,17 @@
-/** Generi proposti nell'onboarding. Usati anche come tag degli articoli del blog. */
-export const GENRES = [
-  "narrativa", "classici", "giallo", "thriller", "fantasy", "fantascienza", "romance",
-  "storico", "horror", "saggistica", "biografie", "poesia", "fumetti", "crescita personale",
+/** Generi proposti nell'onboarding e usati come generi degli articoli. */
+export const GENERI = [
+  "Romance",
+  "Fantasy",
+  "Narrativa contemporanea",
+  "Gialli e thriller",
+  "Narrativa storica",
+  "Fantascienza",
+  "Classici",
+  "Young adult",
+  "Saggistica",
+  "Horror",
+  "Fumetti e graphic novel",
+  "Poesia",
 ] as const;
+
+export const SCELTE_RAPIDE = [6, 12, 24, 36, 52];

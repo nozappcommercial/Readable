@@ -1,0 +1,1 @@
+export { generaDorso } from "./texture";

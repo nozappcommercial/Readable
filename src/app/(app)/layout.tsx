@@ -1,10 +1,17 @@
-import { AppNav } from "@/core/components/AppNav";
+import { BottomNav, Sidebar } from "@/ui/Navigazione";
+import { InvitoInstallazione } from "@/core/components/InvitoInstallazione";
 
-export default function AppLayout({ children }: LayoutProps<"/">) {
+/** App dei lettori: Sidebar da 1024 px, BottomNav sotto. Il contenuto scorre sotto la pillola. */
+export default function AppLayout({ children, modal }: LayoutProps<"/"> & { modal: React.ReactNode }) {
   return (
     <>
-      <main className="mx-auto max-w-2xl px-4 pb-28 pt-8">{children}</main>
-      <AppNav />
+      <Sidebar />
+      <div className="lg:pl-[248px]">
+        <main className="pb-nav mx-auto w-full max-w-[1280px] px-5 pt-6 lg:px-10 lg:pt-10">{children}</main>
+      </div>
+      <BottomNav />
+      <InvitoInstallazione />
+      {modal}
     </>
   );
 }

@@ -1,14 +1,13 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageHeader } from "@/core/components/PageHeader";
-import { AddBookForm } from "@/modules/books/components/AddBookForm";
+import { AggiungiLibro } from "@/modules/aggiungi/components/AggiungiLibro";
 
 export const metadata: Metadata = { title: "Aggiungi un libro" };
 
-export default function AddPage() {
+export default function AggiungiPage() {
   return (
-    <>
-      <PageHeader title="Aggiungi un libro" subtitle="Scansiona il codice a barre o scrivi l'ISBN." />
-      <AddBookForm />
-    </>
+    <Suspense>
+      <AggiungiLibro />
+    </Suspense>
   );
 }

@@ -1,14 +1,20 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { OnboardingForm } from "@/modules/onboarding/components/OnboardingForm";
+import { richiediUtente } from "@/core/auth";
+import { getGusti } from "@/modules/onboarding/queries";
+import { Onboarding } from "@/modules/onboarding/components/Onboarding";
 
-export const metadata: Metadata = { title: "Benvenuto" };
+export const metadata: Metadata = { title: "I tuoi gusti" };
+
+async function Contenuto() {
+  await richiediUtente();
+  return <Onboarding iniziali={await getGusti()} />;
+}
 
 export default function OnboardingPage() {
   return (
-    <main className="mx-auto max-w-lg px-6 py-12">
-      <h1 className="mb-2 font-serif text-3xl font-semibold">Raccontaci cosa ti piace leggere</h1>
-      <p className="mb-8 text-stone-600 dark:text-stone-400">Bastano trenta secondi: ci servono per consigliarti i libri giusti.</p>
-      <OnboardingForm />
-    </main>
+    <Suspense>
+      <Contenuto />
+    </Suspense>
   );
 }

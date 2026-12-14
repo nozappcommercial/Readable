@@ -1,0 +1,396 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, ViewTransition, type KeyboardEvent } from "react";
+import { Button, LinkButton, cx } from "@/ui/Button";
+import { Chip } from "@/ui/Chip";
+import { BookCover } from "@/ui/Copertine";
+import { IconaCodiceBarre, IconaPiu, IconaTastiera } from "@/ui/icone";
+import { BookSpine, DorsoMancante, ShelfRow, Vano } from "@/ui/Scaffale";
+import { useToast } from "@/ui/Toast";
+import { Avatar, Card, EmptyState, ProgressBar } from "@/ui/Varie";
+import type { StatoLibro } from "@/ui/Stato";
+import { spostaScaffale } from "../actions";
+import type { DatiLibreria, InLettura, LibroInScaffale, ScaffaleConLibri } from "../types";
+import { FoglioNomeScaffale, FoglioSpostaScaffale } from "./FogliScaffale";
+import { Riordina } from "./Riordina";
+import { SelettoreScaffale } from "./SelettoreScaffale";
+
+type Filtro = "tutti" | Extract<StatoLibro, "reading" | "to_read" | "read">;
+
+const FILTRI: { valore: Filtro; etichetta: string }[] = [
+  { valore: "tutti", etichetta: "Tutti" },
+  { valore: "reading", etichetta: "Sto leggendo" },
+  { valore: "to_read", etichetta: "Da leggere" },
+  { valore: "read", etichetta: "Letti" },
+];
+
+const plurLibri = (n: number) => (n === 1 ? "1 libro" : `${n} libri`);
+
+export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string | null }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const toast = useToast();
+  const scaffaleParam = params.get("scaffale");
+  const evidenzia = params.get("evidenzia");
+
+  const [filtro, setFiltro] = useState<Filtro>("tutti");
+  const [riordina, setRiordina] = useState(false);
+  const [nuovoScaffale, setNuovoScaffale] = useState(false);
+  const [rinomina, setRinomina] = useState<{ id: string; nome: string } | null>(null);
+  const [spostaSu, setSpostaSu] = useState<LibroInScaffale | null>(null);
+  const [scorriA, setScorriA] = useState<string | null>(null);
+
+  const tutti = useMemo(() => dati.scaffali.flatMap((s) => s.libri), [dati.scaffali]);
+  const conta = useMemo(
+    () => ({
+      tutti: tutti.length,
+      reading: tutti.filter((l) => l.status === "reading").length,
+      to_read: tutti.filter((l) => l.status === "to_read").length,
+      read: tutti.filter((l) => l.status === "read").length,
+    }),
+    [tutti],
+  );
+
+  const visibili = useMemo(() => {
+    return dati.scaffali
+      .filter((s) => !scaffaleParam || s.id === scaffaleParam)
+      .map((s) => ({ ...s, libri: filtro === "tutti" ? s.libri : s.libri.filter((l) => l.status === filtro) }))
+      .filter((s) => filtro === "tutti" || s.libri.length > 0);
+  }, [dati.scaffali, filtro, scaffaleParam]);
+
+  // La BottomNav si nasconde in modalità riordina.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-riordina", riordina);
+    return () => document.documentElement.removeAttribute("data-riordina");
+  }, [riordina]);
+
+  const cambiaScaffale = useCallback(
+    (id: string | null) => {
+      const p = new URLSearchParams(params);
+      if (id) p.set("scaffale", id);
+      else p.delete("scaffale");
+      p.delete("evidenzia");
+      router.replace(`/libreria${p.size ? `?${p}` : ""}`, { scroll: false });
+    },
+    [params, router],
+  );
+
+  // Dopo «Metti qui»: lo scaffale scorre fino al libro nuovo, che si posa.
+  useEffect(() => {
+    if (!evidenzia) return;
+    const t = setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`[data-libro="${evidenzia}"]`);
+      el?.scrollIntoView({ block: "center", inline: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      const url = new URL(location.href);
+      url.searchParams.delete("evidenzia");
+      history.replaceState(history.state, "", url);
+    }, 60);
+    return () => clearTimeout(t);
+  }, [evidenzia]);
+
+  useEffect(() => {
+    if (!scorriA) return;
+    document.getElementById(`scaffale-${scorriA}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [scorriA, dati.scaffali]);
+
+  const sottotitolo = dati.totale === 0 ? "Ancora nessun libro" : `${plurLibri(dati.totale)} · ${dati.scaffali.length === 1 ? "1 scaffale" : `${dati.scaffali.length} scaffali`}`;
+
+  if (riordina) {
+    return (
+      <Riordina
+        scaffali={dati.scaffali}
+        onFine={() => setRiordina(false)}
+        onRinomina={(s) => setRinomina({ id: s.id, nome: s.name })}
+        onSpostaScaffale={async (id, dir) => {
+          const esito = await spostaScaffale(id, dir);
+          if (!esito.ok) toast({ testo: "Non riusciamo a salvare. Controlla la connessione.", tipo: "errore" });
+        }}
+        onAltroScaffale={(l) => setSpostaSu(l)}
+        fogli={
+          <>
+            {rinomina && <FoglioNomeScaffale key={rinomina.id} aperto onChiudi={() => setRinomina(null)} rinomina={rinomina} />}
+            {spostaSu && (
+              <FoglioSpostaScaffale
+                aperto
+                onChiudi={() => setSpostaSu(null)}
+                libroUtenteId={spostaSu.id}
+                attuale={spostaSu.shelf_id}
+                scaffali={dati.scaffali.map((s) => ({ id: s.id, name: s.name, conta: s.libri.length }))}
+              />
+            )}
+          </>
+        }
+      />
+    );
+  }
+
+  const vuota = dati.totale === 0;
+  const primoInLettura = dati.inLettura[0];
+
+  return (
+    <div className="lg:flex lg:gap-10">
+      <div className="anim-entra min-w-0 flex-1">
+        <header className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-serif text-h1 font-semibold lg:text-[40px] lg:leading-[46px]">La tua libreria</h1>
+            <p className="mt-1 text-piccolo text-inchiostro-2 tabular">{sottotitolo}</p>
+          </div>
+          {!vuota && (
+            <div className="hidden items-center gap-2 lg:flex">
+              <Button variante="secondario" piccolo icona={<IconaPiu size={18} />} onClick={() => setNuovoScaffale(true)}>
+                Nuovo scaffale
+              </Button>
+              <Button variante="secondario" piccolo onClick={() => setRiordina(true)}>
+                Riordina
+              </Button>
+            </div>
+          )}
+          <Link href="/profilo" aria-label={`Profilo di ${nome ?? "lettore"}`} className="rounded-full lg:hidden">
+            <Avatar nome={nome} size={44} />
+          </Link>
+        </header>
+
+        {vuota ? (
+          <LibreriaVuota />
+        ) : (
+          <>
+            <div className="mt-5 lg:flex lg:items-center lg:gap-4">
+              <div role="group" aria-label="Filtra per stato" className="senza-barra -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 lg:mx-0 lg:px-0">
+                {FILTRI.map((f) => (
+                  <Chip key={f.valore} selezionato={filtro === f.valore} conta={conta[f.valore]} onClick={() => setFiltro(f.valore)}>
+                    {f.etichetta}
+                  </Chip>
+                ))}
+              </div>
+              <div className="mt-3 flex items-center gap-2 lg:ml-auto lg:mt-0">
+                <SelettoreScaffale scaffali={dati.scaffali} valore={scaffaleParam} onCambia={cambiaScaffale} />
+                <Button variante="testo" piccolo className="ml-auto lg:hidden" onClick={() => setRiordina(true)}>
+                  Riordina
+                </Button>
+              </div>
+            </div>
+
+            {primoInLettura && (
+              <div className="mt-5 lg:hidden">
+                <CardInLettura libro={primoInLettura} />
+              </div>
+            )}
+
+            <div key={`${filtro}-${scaffaleParam}`} className="anim-dissolvi mt-8 flex flex-col gap-10">
+              {visibili.length === 0 ? (
+                <FiltroVuoto filtro={filtro} conta={conta} onMostra={() => setFiltro("to_read")} />
+              ) : (
+                visibili.map((s) => (
+                  <Scaffale
+                    key={s.id}
+                    scaffale={s}
+                    filtrato={filtro !== "tutti"}
+                    evidenzia={evidenzia}
+                    onLungaPressione={() => setRiordina(true)}
+                    onTutti={() => cambiaScaffale(s.id)}
+                  />
+                ))
+              )}
+            </div>
+
+            <div className="mt-8 flex justify-center lg:hidden">
+              <Button variante="secondario" icona={<IconaPiu size={18} />} onClick={() => setNuovoScaffale(true)}>
+                Nuovo scaffale
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {!vuota && (
+        <aside className="hidden w-[clamp(280px,24vw,340px)] shrink-0 flex-col gap-4 lg:flex" aria-label="Lettura in corso e obiettivo">
+          {dati.inLettura.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-piccolo font-semibold text-inchiostro-2">Sto leggendo</h2>
+              <div className="flex flex-col gap-3">
+                {dati.inLettura.map((l) => (
+                  <CardInLettura key={l.id} libro={l} />
+                ))}
+              </div>
+            </section>
+          )}
+          {dati.obiettivo.obiettivo && (
+            <Card>
+              <p className="occhiello text-ambra">Obiettivo {dati.obiettivo.anno}</p>
+              <p className="mt-2 font-serif text-h3 font-semibold tabular">
+                {dati.obiettivo.letti} di {dati.obiettivo.obiettivo} libri
+              </p>
+              <ProgressBar
+                className="mt-3"
+                valore={dati.obiettivo.letti / dati.obiettivo.obiettivo}
+                colore="bg-letto"
+                etichetta={`Obiettivo ${dati.obiettivo.anno}`}
+              />
+              <Link href="/statistiche" className="mt-4 inline-flex min-h-11 items-center font-semibold text-ambra hover:underline">
+                Vedi le statistiche
+              </Link>
+            </Card>
+          )}
+        </aside>
+      )}
+
+      <FoglioNomeScaffale
+        aperto={nuovoScaffale}
+        onChiudi={() => setNuovoScaffale(false)}
+        onCreato={(id) => {
+          setScorriA(id);
+          if (scaffaleParam) cambiaScaffale(null);
+        }}
+      />
+    </div>
+  );
+}
+
+function CardInLettura({ libro }: { libro: InLettura }) {
+  return (
+    <Link href={`/libro/${libro.id}`} className="flex gap-4 rounded-l border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
+      <BookCover libro={libro.libro} larghezza={56} className="w-14 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="occhiello text-leggendo">Sto leggendo</p>
+        <p className="mt-1 truncate font-serif text-[17px] font-semibold leading-snug">{libro.titolo}</p>
+        <p className="truncate text-piccolo text-inchiostro-2">{libro.autori.join(", ")}</p>
+        {libro.pagine ? (
+          <>
+            <ProgressBar className="mt-2.5" valore={libro.pagina / libro.pagine} alta={6} etichetta={`Avanzamento di ${libro.titolo}`} />
+            <p className="mt-1.5 text-didascalia text-inchiostro-3 tabular">
+              pag. {libro.pagina} di {libro.pagine}
+            </p>
+          </>
+        ) : null}
+      </div>
+    </Link>
+  );
+}
+
+/** Uno scaffale: intestazione (nome, «{n} libri ›») e fila di dorsi scorrevole. */
+function Scaffale({
+  scaffale,
+  filtrato,
+  evidenzia,
+  onLungaPressione,
+  onTutti,
+}: {
+  scaffale: ScaffaleConLibri;
+  filtrato: boolean;
+  evidenzia: string | null;
+  onLungaPressione: () => void;
+  onTutti: () => void;
+}) {
+  const [attivo, setAttivo] = useState(0);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lunga = useRef<{ t: ReturnType<typeof setTimeout>; scattata: boolean } | null>(null);
+  const router = useRouter();
+
+  function tasto(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    if (!(e.target instanceof HTMLButtonElement) || !e.target.dataset.libro) return;
+    e.preventDefault();
+    const n = Math.max(0, Math.min(scaffale.libri.length - 1, attivo + (e.key === "ArrowRight" ? 1 : -1)));
+    setAttivo(n);
+    const el = refs.current[n];
+    el?.focus();
+    el?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }
+
+  return (
+    <section id={`scaffale-${scaffale.id}`} aria-label={`Scaffale ${scaffale.name}`} className="scroll-mt-6">
+      <div className="mb-3 flex items-baseline gap-3">
+        <h3 className="min-w-0 flex-1 truncate font-serif text-h3 font-semibold">{scaffale.name}</h3>
+        <button type="button" onClick={onTutti} className="inline-flex min-h-11 items-center text-piccolo font-semibold text-inchiostro-2 hover:text-ambra tabular">
+          {plurLibri(scaffale.libri.length)} ›
+        </button>
+      </div>
+      {scaffale.libri.length === 0 ? (
+        <Vano>
+          <DorsoMancante>
+            <IconaPiu size={18} />
+          </DorsoMancante>
+          <p className="mb-6 ml-3 self-center text-piccolo text-inchiostro-2">{filtrato ? "Nessun libro qui" : "Scaffale vuoto"}</p>
+        </Vano>
+      ) : (
+        <ShelfRow nome={scaffale.name} onTasto={tasto}>
+          {scaffale.libri.map((l, i) => (
+            <ViewTransition key={l.id} name={`libro-${l.id}`}>
+              <BookSpine
+                ref={(el) => {
+                  refs.current[i] = el;
+                }}
+                data-libro={l.id}
+                libro={l.book}
+                inLettura={l.status === "reading"}
+                tabIndex={i === attivo ? 0 : -1}
+                className={cx("hover:-translate-y-1.5", evidenzia === l.id && "posa-libro")}
+                onFocus={() => setAttivo(i)}
+                onPointerDown={() => {
+                  const t = setTimeout(() => {
+                    if (lunga.current) lunga.current.scattata = true;
+                    navigator.vibrate?.(20);
+                    onLungaPressione();
+                  }, 500);
+                  lunga.current = { t, scattata: false };
+                }}
+                onPointerUp={() => lunga.current && clearTimeout(lunga.current.t)}
+                onPointerLeave={() => lunga.current && clearTimeout(lunga.current.t)}
+                onPointerCancel={() => lunga.current && clearTimeout(lunga.current.t)}
+                onContextMenu={(e) => e.preventDefault()}
+                onClick={() => {
+                  if (lunga.current?.scattata) return;
+                  router.push(`/libro/${l.id}`);
+                }}
+              />
+            </ViewTransition>
+          ))}
+        </ShelfRow>
+      )}
+    </section>
+  );
+}
+
+function LibreriaVuota() {
+  return (
+    <div className="mt-8">
+      <Vano altezza={180}>
+        <DorsoMancante altezza={150} larghezza={38}>
+          <IconaPiu size={20} />
+        </DorsoMancante>
+      </Vano>
+      <EmptyState
+        titolo="Il primo scaffale ti aspetta"
+        testo="Aggiungi un libro che hai sul comodino: basta l'ISBN o il codice a barre."
+        azioni={
+          <>
+            <LinkButton href="/aggiungi?modo=scansione" icona={<IconaCodiceBarre size={20} />}>
+              Scansiona un codice a barre
+            </LinkButton>
+            <LinkButton href="/aggiungi?modo=isbn" variante="secondario" icona={<IconaTastiera size={20} />}>
+              Inserisci l&apos;ISBN
+            </LinkButton>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+function FiltroVuoto({ filtro, conta, onMostra }: { filtro: Filtro; conta: Record<Filtro, number>; onMostra: () => void }) {
+  if (filtro === "reading") {
+    return (
+      <EmptyState
+        titolo="Nessun libro in lettura"
+        testo={conta.to_read ? `Ne hai ${conta.to_read} che aspettano. Aprine uno e segna "Sto leggendo".` : `Aprine uno e segna "Sto leggendo".`}
+        azioni={conta.to_read ? <Button onClick={onMostra}>Mostra i {conta.to_read} da leggere</Button> : undefined}
+      />
+    );
+  }
+  if (filtro === "to_read") return <EmptyState titolo="Nessun libro da leggere" testo={`Quando aggiungi un libro, scegli "Da leggere".`} />;
+  if (filtro === "read") return <EmptyState titolo="Ancora nessun libro finito" testo={`Quando finisci un libro, segnalo come "Letto": finirà qui e nelle statistiche.`} />;
+  return <EmptyState titolo="Nessun libro qui" />;
+}
+

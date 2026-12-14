@@ -1,25 +1,233 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fbf8f3;
-  --foreground: #1c1917;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Colori · chiaro */
+  --color-carta: #f8f3ea;
+  --color-carta-alta: #fffdf8;
+  --color-carta-bassa: #efe6d6;
+  --color-inchiostro: #221a14;
+  --color-inchiostro-2: #5f5247;
+  --color-inchiostro-3: #74665a;
+  --color-linea: #e3d7c4;
+  --color-linea-forte: #c9b597;
+  --color-ambra: #9a4a12;
+  --color-ambra-hover: #7d3a0c;
+  --color-ambra-tenue: #f4e4d0;
+  --color-su-ambra: #fffaf3;
+  --color-legno: #d6c09f;
+  --color-legno-scuro: #a98a63;
+  --color-parete: #e9dcc6;
+  --color-errore: #b42318;
+  --color-errore-tenue: #fbe9e6;
+
+  /* Stati del libro (testo / fondo) */
+  --color-leggendo: #9a4a12;      --color-leggendo-tenue: #f4e4d0;
+  --color-daleggere: #33507a;     --color-daleggere-tenue: #e3eaf4;
+  --color-letto: #2f6b4f;         --color-letto-tenue: #e2efe7;
+  --color-abbandonato: #5f574f;   --color-abbandonato-tenue: #ebe6e0;
+
+  /* Tinte fisse per libri senza copertina */
+  --color-tinta-1: #8e2f25;
+  --color-tinta-2: #2f5d50;
+  --color-tinta-3: #263a5c;
+  --color-tinta-4: #b8862b;
+  --color-tinta-5: #5b3a5e;
+  --color-tinta-6: #7d8c6a;
+  --color-tinta-7: #a3542f;
+  --color-tinta-8: #2b2b33;
+
+  /* Tipografia */
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-display: 2.5rem;   --text-display--line-height: 2.75rem;   --text-display--letter-spacing: -0.02em;
+  --text-h1: 2rem;          --text-h1--line-height: 2.375rem;       --text-h1--letter-spacing: -0.015em;
+  --text-h2: 1.5rem;        --text-h2--line-height: 1.875rem;       --text-h2--letter-spacing: -0.01em;
+  --text-h3: 1.25rem;       --text-h3--line-height: 1.625rem;
+  --text-lettura: 1.1875rem;--text-lettura--line-height: 1.9375rem;
+  --text-corpo: 1rem;       --text-corpo--line-height: 1.5rem;
+  --text-piccolo: 0.875rem; --text-piccolo--line-height: 1.25rem;
+  --text-didascalia: 0.8125rem; --text-didascalia--line-height: 1.125rem;
+  --text-occhiello: 0.75rem;    --text-occhiello--line-height: 1rem;  --text-occhiello--letter-spacing: 0.08em;
+
+  /* Raggi */
+  --radius-xs: 4px; --radius-s: 8px; --radius-m: 12px; --radius-l: 20px; --radius-xl: 28px;
+
+  /* Ombre (calde) */
+  --shadow-1: 0 1px 2px rgb(60 40 20 / .08), 0 1px 1px rgb(60 40 20 / .04);
+  --shadow-2: 0 6px 16px rgb(60 40 20 / .10), 0 1px 3px rgb(60 40 20 / .08);
+  --shadow-3: 0 24px 48px rgb(50 30 10 / .22), 0 6px 14px rgb(50 30 10 / .12);
+
+  /* Movimento */
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(.3, 0, 1, 1);
+  --ease-settle: cubic-bezier(.34, 1.4, .64, 1);
+  --duration-fast: 120ms; --duration-base: 200ms; --duration-slow: 320ms; --duration-book: 480ms;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans-app);
-  --font-serif: var(--font-serif-app);
+/* Modalità scura: classe .dark su <html> (Profilo › Aspetto: Chiaro / Scuro / Sistema) */
+.dark {
+  --color-carta: #17130f;  --color-carta-alta: #221c17;  --color-carta-bassa: #100d0a;
+  --color-inchiostro: #f2e9dd;  --color-inchiostro-2: #c4b5a3;  --color-inchiostro-3: #a99a88;
+  --color-linea: #362c23;  --color-linea-forte: #50433a;
+  --color-ambra: #e8a46a;  --color-ambra-hover: #f3b985;  --color-ambra-tenue: #3b2717;  --color-su-ambra: #1c1009;
+  --color-legno: #5a4431;  --color-legno-scuro: #3a2b1e;  --color-parete: #1f1914;
+  --color-errore: #ff9b8c; --color-errore-tenue: #3a1813;
+  --color-leggendo: #e8a46a;    --color-leggendo-tenue: #3b2717;
+  --color-daleggere: #9db9e3;   --color-daleggere-tenue: #1e2a3b;
+  --color-letto: #86c8a5;       --color-letto-tenue: #18301f;
+  --color-abbandonato: #b3a89c; --color-abbandonato-tenue: #2b2520;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-2: 0 6px 16px rgb(0 0 0 / .45);
+  --shadow-3: 0 24px 48px rgb(0 0 0 / .6);
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0c0a09;
-    --foreground: #f5f5f4;
+@layer base {
+  html { background: var(--color-carta); color: var(--color-inchiostro); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--color-ambra); outline-offset: 2px; }
+  html.cambio-tema, html.cambio-tema * {
+    transition: background-color 200ms var(--ease-standard), color 200ms var(--ease-standard), border-color 200ms var(--ease-standard) !important;
   }
+  button, [role="button"] { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+html[data-riordina] .nav-basso { display: none; }
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility occhiello {
+  font-size: var(--text-occhiello);
+  line-height: var(--text-occhiello--line-height);
+  letter-spacing: var(--text-occhiello--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
 }
+@utility senza-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility pb-nav {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  @media (width >= 1024px) { padding-bottom: 48px; }
+}
+
+/* ---------- Catalogo delle animazioni (una volta, all'evento) ---------- */
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+@keyframes foglio-entra { from { transform: translateY(105%); } }
+@keyframes foglio-esce { to { transform: translateY(105%); } }
+@keyframes velo-entra { from { opacity: 0; } }
+@keyframes velo-esce { to { opacity: 0; } }
+@keyframes dialogo-entra { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes toast-entra { from { opacity: 0; transform: translateY(16px); } }
+@keyframes toast-esce { to { opacity: 0; transform: translateY(16px); } }
+@keyframes cala { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes barra { from { transform: scaleX(0); } }
+@keyframes colonna { from { transform: scaleY(0); } }
+@keyframes gira { to { transform: rotate(360deg); } }
+@keyframes stella { from { transform: scale(.6); } }
+@keyframes scansione { from { top: 8%; } to { top: 88%; } }
+@keyframes riflesso { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes solleva {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(-7deg); }
+}
+@keyframes pulsa {
+  0%, 100% { box-shadow: 0 0 0 4px var(--color-ambra-tenue); }
+  50% { box-shadow: 0 0 0 9px var(--color-ambra-tenue); }
+}
+@keyframes mano {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(-2deg); }
+}
+@keyframes posa-libro {
+  from { max-width: 0; transform: translateY(-40px); opacity: 0; }
+  to { max-width: 80px; transform: translateY(0); opacity: 1; }
+}
+@keyframes contorno-svanisce {
+  0%, 77% { outline-color: var(--color-ambra); }
+  100% { outline-color: transparent; }
+}
+@keyframes respira { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes rimbalzo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@keyframes passo-avanti { from { opacity: 0; transform: translateX(24px); } }
+@keyframes passo-indietro { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes dissolvi { from { opacity: 0; } }
+
+.anim-entra > * { animation: entra 200ms var(--ease-standard) both; }
+.anim-entra > *:nth-child(2) { animation-delay: 60ms; }
+.anim-entra > *:nth-child(3) { animation-delay: 120ms; }
+.anim-entra > *:nth-child(4) { animation-delay: 180ms; }
+.anim-entra > *:nth-child(5) { animation-delay: 240ms; }
+.anim-entra > *:nth-child(n + 6) { animation-delay: 300ms; }
+.anim-foglio { animation: foglio-entra 320ms var(--ease-standard) both; }
+.anim-foglio[data-uscita] { animation: foglio-esce 300ms var(--ease-exit) both; }
+@media (width >= 768px) {
+  .anim-foglio { animation: dialogo-entra 200ms var(--ease-standard) both; }
+  .anim-foglio[data-uscita] { animation: velo-esce 200ms var(--ease-exit) both; }
+}
+.anim-velo { animation: velo-entra 320ms var(--ease-standard) both; }
+.anim-velo[data-uscita] { animation: velo-esce 300ms var(--ease-exit) both; }
+.anim-dialogo { animation: dialogo-entra 200ms var(--ease-standard) both; }
+.anim-dialogo[data-uscita] { animation: velo-esce 200ms var(--ease-exit) both; }
+.anim-toast { animation: toast-entra 200ms var(--ease-standard) both; }
+.anim-toast[data-uscita] { animation: toast-esce 240ms var(--ease-exit) both; }
+.anim-cala { animation: cala 320ms var(--ease-standard) both; }
+.anim-barra { transform-origin: left; animation: barra 800ms var(--ease-standard) both; }
+.anim-colonna { transform-origin: bottom; animation: colonna 600ms var(--ease-settle) both; }
+.anim-gira { animation: gira 900ms linear infinite; }
+.anim-stella { animation: stella 300ms var(--ease-settle) both; }
+.anim-scansione { animation: scansione 1.6s ease-in-out infinite alternate; }
+.anim-solleva { animation: solleva 2s ease-in-out infinite; }
+.anim-pulsa { animation: pulsa 1.6s ease-in-out infinite; }
+.anim-mano { animation: mano 2.4s ease-in-out infinite; }
+.anim-respira { animation: respira 3s ease-in-out infinite; }
+.anim-rimbalzo { animation: rimbalzo 1.4s ease-in-out infinite; }
+.anim-passo-avanti { animation: passo-avanti 320ms var(--ease-standard) both; }
+.anim-passo-indietro { animation: passo-indietro 320ms var(--ease-standard) both; }
+.anim-dissolvi { animation: dissolvi 200ms var(--ease-standard) both; }
+.posa-libro {
+  overflow: hidden;
+  outline: 3px solid var(--color-ambra);
+  outline-offset: 2px;
+  animation:
+    posa-libro 480ms var(--ease-settle) both,
+    contorno-svanisce 2600ms linear 480ms both;
+}
+
+.scheletro {
+  background: linear-gradient(90deg, var(--color-carta-bassa) 0%, color-mix(in oklab, var(--color-carta-bassa), white 35%) 50%, var(--color-carta-bassa) 100%);
+  background-size: 200% 100%;
+  animation: riflesso 1.4s linear infinite;
+}
+
+/* Transizioni di vista (dorso → modello 3D) */
+::view-transition-group(*) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+  .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }
+  .anim-barra, .anim-colonna, .anim-stella, .posa-libro { animation: none !important; }
+  .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro { animation: none !important; }
+  ::view-transition-group(*) { animation-duration: 120ms; }
+}
+
+/* ---------- Testo degli articoli (blog, editor, approvazioni) ---------- */
+.prosa { font-family: var(--font-serif); font-size: var(--text-lettura); line-height: var(--text-lettura--line-height); }
+.prosa > * + * { margin-top: 1.1em; }
+.prosa h2 { font-size: 1.5rem; line-height: 1.875rem; font-weight: 600; margin-top: 1.6em; letter-spacing: -0.01em; }
+.prosa a { color: var(--color-ambra); text-decoration: underline; text-underline-offset: 3px; }
+.prosa ul { list-style: disc; padding-left: 1.4em; }
+.prosa ol { list-style: decimal; padding-left: 1.4em; }
+.prosa blockquote { border-left: 3px solid var(--color-ambra); padding-left: 1em; font-style: italic; color: var(--color-inchiostro-2); }
+.prosa strong { font-weight: 600; }
