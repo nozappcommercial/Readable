@@ -151,7 +151,7 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
       <div className="anim-entra min-w-0 flex-1">
         <header className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-h1 font-semibold lg:text-[40px] lg:leading-[46px]">La tua libreria</h1>
+            <h1 className="spazio-angolo font-serif text-h1 font-semibold lg:text-[40px] lg:leading-[46px]">La tua libreria</h1>
             <p className="mt-1 text-piccolo text-inchiostro-2 tabular">{sottotitolo}</p>
           </div>
           {!vuota && (
@@ -170,7 +170,9 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
           <LibreriaVuota />
         ) : (
           <>
-            <div className="mt-5 lg:flex lg:items-center lg:gap-4">
+            {/* relative z-20: ogni blocco di anim-entra è un livello a sé, quindi la lista degli scaffali
+                deve stare in un blocco sopra la scheda «Sto leggendo» e gli scaffali che vengono dopo. */}
+            <div className="relative z-20 mt-5 lg:flex lg:items-center lg:gap-4">
               <div role="group" aria-label="Filtra per stato" className="senza-barra -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 md:-mx-12 md:px-12 lg:mx-0 lg:px-0">
                 {FILTRI.map((f) => (
                   <Chip key={f.valore} selezionato={filtro === f.valore} conta={conta[f.valore]} onClick={() => setFiltro(f.valore)}>

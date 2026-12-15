@@ -3,6 +3,7 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "./Button";
 import { IconaGiu } from "./icone";
+import { caricaGoccia } from "./animazioni/caricaGoccia";
 import { MenuProfilo, type DatiProfilo } from "./MenuProfilo";
 import { Presenza } from "./presenza";
 import { Avatar } from "./Varie";
@@ -44,6 +45,10 @@ export function ProfiloAngolo({
         aria-controls={aperto ? id : undefined}
         aria-label={etichetta}
         onClick={() => setAperto((a) => !a)}
+        // anime.js (solo per questo menu) si scarica quando l'utente sta per aprirlo.
+        onPointerEnter={() => void caricaGoccia().catch(() => {})}
+        onPointerDown={() => void caricaGoccia().catch(() => {})}
+        onFocus={() => void caricaGoccia().catch(() => {})}
         className={cx(
           "flex items-center rounded-full text-inchiostro",
           variante === "piena"

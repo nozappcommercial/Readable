@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useTransition, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useTransition, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { caricaGoccia } from "./animazioni/caricaGoccia";
 import { createClient } from "@/lib/supabase/client";
 import { cx } from "./Button";
 import { Avatar } from "./Varie";
@@ -17,7 +18,8 @@ function voci(menu: HTMLElement | null) {
 }
 
 /**
- * Menu del profilo, sotto la pillola (desktop) o sotto l'avatar (mobile). Si apre come una goccia che cade dal pulsante (`anim-goccia`).
+ * Menu del profilo, sotto la pillola (desktop) o sotto l'avatar (mobile). Si apre come una goccia che cade dal pulsante
+ * (anime.js, `./animazioni/goccia`): entrata e uscita partono sempre dai valori correnti, quindi si possono interrompere.
  * `role="menu"`: frecce su/giù (anche Home/Fine) tra le voci, Esc chiude e torna al pulsante, clic fuori chiude.
  * All'apertura il focus va alla prima voce.
  */
@@ -43,6 +45,32 @@ export function MenuProfilo({
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [esce, start] = useTransition();
+  const avviato = useRef(false);
+
+  // Entrata e uscita con anime.js; finché il modulo non c'è il menu resta invisibile (niente lampi a grandezza piena).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let vivo = true;
+    if (!avviato.current && !uscita) el.style.opacity = "0";
+    caricaGoccia()
+      .then((g) => {
+        if (!vivo) return;
+        if (uscita) return g.chiudiGoccia(el, ridotto);
+        if (!avviato.current) {
+          g.preparaGoccia(el, ridotto);
+          avviato.current = true;
+        }
+        g.apriGoccia(el, ridotto);
+      })
+      .catch(() => {
+        el.style.opacity = "";
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [uscita]);
 
   useEffect(() => {
     voci(ref.current)[0]?.focus();
@@ -80,8 +108,8 @@ export function MenuProfilo({
       aria-label="Profilo e impostazioni"
       data-uscita={uscita || undefined}
       onKeyDown={tasto}
-      style={origine ? ({ "--origine-goccia": origine } as React.CSSProperties) : undefined}
-      className="anim-goccia absolute right-0 top-[calc(100%+8px)] z-50 w-[272px] max-w-[calc(100vw-32px)] rounded-lg border border-linea bg-carta-alta p-2 text-inchiostro shadow-3"
+      style={{ transformOrigin: origine ?? "calc(100% - 22px) -30px" }}
+      className="absolute right-0 top-[calc(100%+8px)] z-50 w-[272px] max-w-[calc(100vw-32px)] rounded-lg border [--raggio-pannello:var(--radius-lg)] border-linea bg-carta-alta p-2 text-inchiostro shadow-3"
     >
       <div className="flex items-center gap-3 px-2 pb-3 pt-2">
         <Avatar nome={profilo.nome} size={40} />
