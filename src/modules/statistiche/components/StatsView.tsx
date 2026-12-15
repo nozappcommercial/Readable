@@ -21,16 +21,29 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
   const annoScelto = periodo === "precedente" ? annoCorrente - 1 : annoCorrente;
   const nelPeriodo = (data: string | null) => !!data && (periodo === "sempre" || data.startsWith(String(annoScelto)));
 
+  // Un libro letto conta tutte le sue pagine: quelle non registrate nelle sessioni valgono il giorno in cui l'hai finito.
+  const completamenti = useMemo(() => {
+    const registrate = new Map<string, number>();
+    dati.sessioni.forEach((s) => registrate.set(s.libroUtenteId, (registrate.get(s.libroUtenteId) ?? 0) + (s.pages ?? 0)));
+    return dati.libri
+      .filter((l) => l.status === "read" && l.finished_at && l.pagine)
+      .map((l) => ({ data: l.finished_at!, pagine: Math.max(0, l.pagine! - (registrate.get(l.id) ?? 0)) }))
+      .filter((c) => c.pagine > 0);
+  }, [dati]);
+
   const calcoli = useMemo(() => {
     const letti = dati.libri.filter((l) => l.status === "read" && nelPeriodo(l.finished_at));
     const sessioni = dati.sessioni.filter((s) => nelPeriodo(s.read_on));
-    const pagine = sessioni.reduce((a, s) => a + (s.pages ?? 0), 0);
+    const pagine =
+      sessioni.reduce((a, s) => a + (s.pages ?? 0), 0) + completamenti.filter((c) => nelPeriodo(c.data)).reduce((a, c) => a + c.pagine, 0);
     const minuti = sessioni.reduce((a, s) => a + s.minutes, 0);
     const annoGrafico = periodo === "sempre" ? annoCorrente : annoScelto;
     const mesi = Array.from({ length: 12 }, (_, m) => {
       const pref = `${annoGrafico}-${String(m + 1).padStart(2, "0")}`;
       return {
-        pagine: dati.sessioni.filter((s) => s.read_on.startsWith(pref)).reduce((a, s) => a + (s.pages ?? 0), 0),
+        pagine:
+          dati.sessioni.filter((s) => s.read_on.startsWith(pref)).reduce((a, s) => a + (s.pages ?? 0), 0) +
+          completamenti.filter((c) => c.data.startsWith(pref)).reduce((a, c) => a + c.pagine, 0),
         libri: dati.libri.filter((l) => l.status === "read" && l.finished_at?.startsWith(pref)).length,
       };
     });
@@ -39,7 +52,7 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
     const topGeneri = [...generi.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
     return { letti: letti.length, sessioni, pagine, minuti, mesi, annoGrafico, topGeneri };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dati, periodo, annoScelto, annoCorrente]);
+  }, [dati, completamenti, periodo, annoScelto, annoCorrente]);
 
   const lettiAnno = dati.libri.filter((l) => l.status === "read" && l.finished_at?.startsWith(String(annoCorrente))).length;
   const vuoto = dati.sessioni.length === 0 && dati.libri.every((l) => l.status !== "read");
