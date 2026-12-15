@@ -4,6 +4,7 @@ import {
   closestCenter,
   DndContext,
   DragOverlay,
+  type DropAnimation,
   MouseSensor,
   pointerWithin,
   TouchSensor,
@@ -33,6 +34,28 @@ import { FoglioDisposizione, FoglioPila, type Scelta } from "./FogliDisposizione
 type Colonne = Record<string, ShelfItem[]>;
 
 const ERRORE = "Non riusciamo a salvare. Controlla la connessione.";
+
+/**
+ * Rilascio: il libro va al suo posto e intanto scende dai 22 px di sollevamento e si raddrizza, senza rimbalzo.
+ * Prima il sollevamento restava fino alla fine e la curva rimbalzava oltre: il libro arrivava alto e storto e poi
+ * scattava al suo posto, come se tornasse indietro per un errore.
+ */
+const POSA: DropAnimation = {
+  duration: 280,
+  easing: "cubic-bezier(.2, 0, 0, 1)",
+  sideEffects({ active, dragOverlay }) {
+    active.node.style.opacity = "0";
+    const sollevato = dragOverlay.node.querySelector<HTMLElement>("[data-sollevato]");
+    if (sollevato && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sollevato.style.transition = "transform 280ms cubic-bezier(.2, 0, 0, 1), filter 280ms linear";
+      sollevato.style.transform = "none";
+      sollevato.style.filter = "none";
+    }
+    return () => {
+      active.node.style.opacity = "";
+    };
+  },
+};
 const PIENA = "La pila è già alta quanto il ripiano";
 const CONTENITORE = "scaffale:";
 
@@ -444,9 +467,9 @@ export function Riordina({
             );
           })}
         </div>
-        <DragOverlay dropAnimation={{ duration: 320, easing: "cubic-bezier(.34,1.4,.64,1)" }}>
+        <DragOverlay dropAnimation={POSA}>
           {inMano ? (
-            <div style={{ transform: "translateY(-22px) rotate(-7deg)" }} className="drop-shadow-[0_24px_24px_rgb(50_30_10/.3)]">
+            <div data-sollevato style={{ transform: "translateY(-22px) rotate(-7deg)" }} className="drop-shadow-[0_24px_24px_rgb(50_30_10/.3)]">
               {inMano.type === "book" ? (
                 <div className="giro-libro" style={{ transform: impilaSu ? "rotate(90deg)" : "rotate(0deg)", transformOrigin: "center bottom" }}>
                   <BookSpine libro={inMano.libro.book} statico inLettura={inMano.libro.status === "reading"} />

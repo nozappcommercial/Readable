@@ -33,18 +33,30 @@ describe("RatingStars con le mezze stelle", () => {
     expect(stelle()).toHaveAttribute("aria-valuetext", "nessun voto");
   });
 
-  it("metà sinistra di una stella = mezza stella, metà destra = intera, il voto attuale lo azzera", () => {
+  it("tocco: pieno, poi mezzo, poi di nuovo pieno; un'altra stella riparte dal pieno", () => {
     const onCambia = vi.fn();
     const { container, rerender } = render(<RatingStars valore={null} onCambia={onCambia} />);
-    const quarta = container.querySelectorAll("button")[3];
-    quarta.getBoundingClientRect = () => ({ left: 100, width: 44, top: 0, height: 44, right: 144, bottom: 44, x: 100, y: 0, toJSON() {} });
-    fireEvent.click(quarta, { clientX: 110 });
-    expect(onCambia).toHaveBeenLastCalledWith(3.5);
-    fireEvent.click(quarta, { clientX: 135 });
+    const quarta = () => container.querySelectorAll('[role="slider"] button')[3] as HTMLElement;
+    fireEvent.click(quarta());
     expect(onCambia).toHaveBeenLastCalledWith(4);
     rerender(<RatingStars valore={4} onCambia={onCambia} />);
-    fireEvent.click(quarta, { clientX: 135 });
+    fireEvent.click(quarta());
+    expect(onCambia).toHaveBeenLastCalledWith(3.5);
+    rerender(<RatingStars valore={3.5} onCambia={onCambia} />);
+    fireEvent.click(quarta());
+    expect(onCambia).toHaveBeenLastCalledWith(4);
+    rerender(<RatingStars valore={4} onCambia={onCambia} />);
+    fireEvent.click(container.querySelectorAll('[role="slider"] button')[1] as HTMLElement);
+    expect(onCambia).toHaveBeenLastCalledWith(2);
+  });
+
+  it("il pulsante «−» toglie il voto e c'è solo se c'è un voto", () => {
+    const onCambia = vi.fn();
+    const { rerender } = render(<RatingStars valore={3} onCambia={onCambia} />);
+    fireEvent.click(screen.getByRole("button", { name: "Togli il voto" }));
     expect(onCambia).toHaveBeenLastCalledWith(null);
+    rerender(<RatingStars valore={null} onCambia={onCambia} />);
+    expect(screen.queryByRole("button", { name: "Togli il voto" })).toBeNull();
   });
 
   it("testi e sola lettura", () => {

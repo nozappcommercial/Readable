@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { IconaMeno, IconaPiu, IconaStella } from "./icone";
 
 /** «3,5 stelle», «1 stella», «mezza stella». */
@@ -28,10 +28,21 @@ const riempimento = (v: number, n: number): 0 | 0.5 | 1 => (v >= n ? 1 : v >= n 
 
 /**
  * Voto a stelle con le mezze stelle: un solo controllo `role="slider"` (0,5–5, passo 0,5) largo 5 × 44 px.
- * Tocco o clic sulla metà sinistra di una stella = mezza stella, sulla destra = stella intera;
- * toccare il voto attuale lo azzera. Frecce ±0,5, Home/Fine, Canc o Backspace per togliere il voto.
+ * Tocco su una stella: voto pieno; di nuovo sulla stessa: mezzo voto; ancora: di nuovo pieno (il tocco non toglie mai il voto).
+ * Per togliere il voto c'è il pulsante «−» accanto (o Canc / Backspace). Frecce ±0,5, Home/Fine.
  */
-export function RatingStars({ valore, onCambia, etichetta = "Il tuo voto" }: { valore: number | null; onCambia: (v: number | null) => void; etichetta?: string }) {
+export function RatingStars({
+  valore,
+  onCambia,
+  etichetta = "Il tuo voto",
+  mostraValore = false,
+}: {
+  valore: number | null;
+  onCambia: (v: number | null) => void;
+  etichetta?: string;
+  /** Mostra il voto in cifre («3,5») tra le stelle e il pulsante «−». */
+  mostraValore?: boolean;
+}) {
   const [animato, setAnimato] = useState<number | null>(null);
   const v = valore ?? 0;
 
@@ -52,15 +63,11 @@ export function RatingStars({ valore, onCambia, etichetta = "Il tuo voto" }: { v
     scegli(n);
   }
 
-  function tocco(e: MouseEvent<HTMLButtonElement>, stella: number) {
-    const r = e.currentTarget.getBoundingClientRect();
-    // Da tastiera (clic senza coordinate) vale la stella intera.
-    const meta = e.clientX > 0 && e.clientX - r.left < r.width / 2;
-    const n = meta ? stella - 0.5 : stella;
-    scegli(n === v ? null : n);
-  }
+  // Pieno → mezzo → pieno sulla stessa stella; un'altra stella parte sempre dal pieno.
+  const tocco = (stella: number) => scegli(v === stella ? stella - 0.5 : stella);
 
   return (
+    <div className="inline-flex items-center">
     <div
       role="slider"
       tabIndex={0}
@@ -78,7 +85,7 @@ export function RatingStars({ valore, onCambia, etichetta = "Il tuo voto" }: { v
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          onClick={(e) => tocco(e, n)}
+          onClick={() => tocco(n)}
           className="flex size-11 items-center justify-center rounded-full hover:bg-carta-bassa"
         >
           <span
@@ -90,6 +97,23 @@ export function RatingStars({ valore, onCambia, etichetta = "Il tuo voto" }: { v
           </span>
         </button>
       ))}
+    </div>
+    {valore !== null && mostraValore && (
+      <span aria-hidden="true" className="ml-2 text-piccolo text-inchiostro-2 tabular">
+        {valore.toLocaleString("it-IT", { minimumFractionDigits: 1 })}
+      </span>
+    )}
+    {valore !== null && (
+      <button
+        type="button"
+        onClick={() => scegli(null)}
+        aria-label="Togli il voto"
+        title="Togli il voto"
+        className="ml-1 flex size-11 items-center justify-center rounded-pulsante text-inchiostro-2 hover:bg-carta-bassa hover:text-inchiostro"
+      >
+        <IconaMeno size={20} />
+      </button>
+    )}
     </div>
   );
 }
