@@ -7,7 +7,7 @@ import { PasswordField, TextField } from "@/ui/Campi";
 import { IconaAereo, IconaAvviso } from "@/ui/icone";
 import { TimedNotice } from "@/ui/TimedNotice";
 import { SchedeAuth, type Scheda } from "@/modules/auth/components/SchedeAuth";
-import { Marchio } from "@/ui/Marchio";
+import { Logo } from "@/ui/Logo";
 import { useToast } from "@/ui/Toast";
 import { accedi, accediConGoogle, inviaDiNuovo, registrati, reimpostaPassword } from "@/modules/auth/actions";
 
@@ -178,7 +178,7 @@ export function LoginForm() {
           Ti abbiamo scritto a <strong className="font-semibold text-inchiostro">{creato.email}</strong>: apri il link per confermare.
         </TimedNotice>
       )}
-      <Marchio />
+      <Logo />
       <p className="mt-6 font-serif text-h2 font-semibold">La tua libreria ti aspetta.</p>
       <SchedeAuth className="mt-6" scheda={scheda} onCambia={cambiaScheda} pannelli={{ accedi: formAccedi, registrati: formRegistrati }} />
       <div className="my-6 flex items-center gap-3 text-piccolo text-inchiostro-3" aria-hidden="true">

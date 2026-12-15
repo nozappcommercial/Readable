@@ -209,6 +209,30 @@
   animation: riflesso 1.4s linear infinite;
 }
 
+/* ---------- Apertura dell'app installata (AperturaApp) ---------- */
+.apertura-app { display: none; }
+html[data-apertura] .apertura-app {
+  display: flex; position: fixed; inset: 0; z-index: 200;
+  align-items: center; justify-content: center;
+  background: var(--color-carta);
+  animation: apertura-esce var(--duration-slow) var(--ease-exit) 1600ms forwards;
+}
+html[data-apertura] { overflow: hidden; }
+.apertura-app .logo-ripiano { transform-box: fill-box; transform-origin: center; animation: apertura-ripiano 360ms var(--ease-standard) both; }
+.apertura-app .logo-dorso { transform-box: fill-box; transform-origin: bottom; animation: apertura-dorso 420ms var(--ease-settle) both; }
+.apertura-app .logo-dorso-1 { animation-delay: 160ms; }
+.apertura-app .logo-dorso-2 { animation-delay: 280ms; }
+.apertura-app .logo-dorso-3 { animation-delay: 400ms; }
+.apertura-app .logo-appoggio { transform-box: view-box; transform-origin: 50.5px 50.5px; animation: apertura-appoggia var(--duration-book) var(--ease-settle) 720ms both; }
+.apertura-app .logo-segnalibro { animation: apertura-segnalibro var(--duration-slow) var(--ease-settle) 880ms both; }
+.apertura-app .logo-scritta { animation: apertura-scritta var(--duration-book) var(--ease-standard) 760ms both; }
+@keyframes apertura-ripiano { from { transform: scaleX(0); } }
+@keyframes apertura-dorso { from { transform: scaleY(0); } }
+@keyframes apertura-appoggia { from { transform: rotate(0deg); } to { transform: rotate(14deg); } }
+@keyframes apertura-segnalibro { from { transform: translateY(-10px); opacity: 0; } }
+@keyframes apertura-scritta { from { transform: translateX(-8px); opacity: 0; } }
+@keyframes apertura-esce { to { opacity: 0; visibility: hidden; } }
+
 /* Transizioni di vista (dorso → modello 3D) */
 ::view-transition-group(*) {
   animation-duration: 480ms;
@@ -225,6 +249,7 @@
   }
   .pillola-scheda, .etichetta-scheda, .disposizione, .giro-libro { transition: none !important; }
   .posa-pila { animation: none !important; }
+  .apertura-app { display: none !important; }
   .avviso-tempo { animation: dissolvi 120ms linear both !important; }
   .avviso-tempo[data-uscita] { animation: velo-esce 120ms linear both !important; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }

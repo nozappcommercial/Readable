@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, IconButton } from "@/ui/Button";
 import { IconaChiudi, IconaCondividi, IconaQuadratoPiu } from "@/ui/icone";
-import { Segno } from "@/ui/Marchio";
 import { Sheet } from "@/ui/Modale";
 
 type EventoInstalla = Event & { prompt: () => Promise<void> };
@@ -56,7 +55,8 @@ export function InvitoInstallazione() {
   if (mostra === "banner") {
     return (
       <div className="anim-cala fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-[75] mx-auto flex max-w-md items-center gap-3 rounded-l bg-carta-alta p-3 shadow-3">
-        <Segno size={40} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- icona SVG statica */}
+        <img src="/icons/icon.svg" alt="" width={44} height={44} className="size-11 shrink-0 rounded-m shadow-1" />
         <div className="flex-1">
           <p className="font-semibold">Installa l&apos;app</p>
           <p className="text-piccolo text-inchiostro-2">Si apre dalla Home.</p>

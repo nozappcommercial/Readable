@@ -45,7 +45,7 @@ Dopo il primo accesso, se `gusti` non esiste e l'onboarding non è stato saltato
 Ogni area è un modulo in `src/modules/<nome>/` (`components/`, `queries.ts`, `actions.ts`, `types.ts`). I componenti condivisi del design system stanno in `src/ui/`.
 
 ```
-src/ui/          Button, IconButton, TextField, PasswordField, TextArea, Chip, FilterChips,
+src/ui/          Logo, Button, IconButton, TextField, PasswordField, TextArea, Chip, FilterChips,
                  StatusBadge, Segmented, Card, BookCard, ArticleCard, AppNav, TimedNotice,
                  BookCover, PlainCover, BookSpine, LeaningSpine, BookStack, FaceOutBook,
                  Shelf, RatingStars, Toast, Dialog, Sheet,
@@ -217,6 +217,7 @@ Il tema scuro si applica con uno script inline in `<head>` prima del paint, lett
 
 | Componente | Specifica |
 |---|---|
+| `Logo` | «Lo scaffale»: tre dorsi su un ripiano, quello centrale ambra con il segnalibro, quello a destra appoggiato di traverso (14°). `variant` `full` (marchio + «Read*able*») o `mark`; `size` = font-size della scritta (default 24 px; per `mark` è il lato). Marchio SVG `viewBox 0 0 64 64` colorato con i token (`inchiostro`, `ambra`, `carta`), quindi segue il tema scuro; largo e alto `1.15em`, spostato di −0,06em, spazio `0.32em` dalla scritta. Scritta Newsreader 600, −0,02em: «Read» inchiostro, «able» corsivo 500 ambra, senza spazio in mezzo e con colori espliciti (mai quelli dei link). Marchio `aria-hidden`; il componente ha nome accessibile «Readable» (o `title`). Usato in `AppNav` (link «Readable, vai alla tua libreria»), header e footer pubblici, `/login`, redazione, 404, offline, reimposta password. |
 | `Button` | varianti `primario` (ambra, testo su‑ambra), `secondario` (carta‑alta, bordo 1,5 px linea‑forte), `testo`, `pericolo` (bordo e testo errore). Altezza 48 (`piccolo` 44), raggio 12, Instrument Sans 600 16/15 px, icona 20 px, gap 8. Stato `loading`: spinner 18 px + `aria-busy`, disattivato. |
 | `IconButton` | 44×44, raggio pieno, icona 24, `aria-label` obbligatoria. Variante `pieno` con fondo carta‑alta e ombra 1. |
 | `TextField` / `PasswordField` / `TextArea` | etichetta sopra (14/20 600), campo h 48, raggio 12, bordo 1,5 px. Focus: bordo ambra + anello 3 px ambra‑tenue. Errore: bordo errore, messaggio con icona sotto, `aria-invalid` e `aria-describedby`. La password ha il pulsante «Mostra password» (occhio, 44×44). |
@@ -657,8 +658,10 @@ Marchio, icona wifi barrato in un cerchio carta‑bassa, H1 «Sei offline», tes
   2. «Scegli **Aggiungi alla schermata Home**»;
   3. «Tocca **Aggiungi** in alto a destra».
   Pulsanti «Ho capito» e «Non ora». Una freccia in basso al centro indica la barra di Safari. Rilevamento: user agent iOS + `!navigator.standalone`. In un browser diverso da Safari su iOS, il testo diventa «Apri Readable in Safari per aggiungerla alla Home.»
-- **Android / Chrome / Edge desktop:** banner in alto (card carta‑alta, ombra 3) con il segno «R» ambra, «Installa l'app», «Si apre dalla Home.», «Installa» (chiama `prompt()` del `beforeinstallprompt` salvato) e «Non ora» (X).
-- **Manifest** (`app/manifest.ts`): `name` «Readable», `short_name` «Readable», `lang` «it», `start_url` «/libreria», `display` «standalone», `background_color` #f8f3ea, `theme_color` #f8f3ea (in scuro #17130f via meta `media`), icone 192/512 + maskable.
+- **Android / Chrome / Edge desktop:** banner in alto (card carta‑alta, ombra 3) con l'icona dell'app (44 px, raggio 12, ombra 1), «Installa l'app», «Si apre dalla Home.», «Installa» (chiama `prompt()` del `beforeinstallprompt` salvato) e «Non ora» (X).
+- **Manifest** (`app/manifest.ts`): `name` «Readable», `short_name` «Readable», `lang` «it», `start_url` «/libreria», `display` «standalone», `background_color` #f8f3ea, `theme_color` #f8f3ea (in scuro #17130f via meta `media`), icone `/icons/icon-192.png` e `/icons/icon-512.png` (`purpose: "any"`) e `/icons/icon-maskable-512.png` (`purpose: "maskable"`).
+- **Icone:** sorgenti in `public/icons/icon.svg` (fondo ambra #9a4a12, raggio 14 su 64, marchio chiaro al 72 %) e `public/icons/icon-maskable.svg` (fondo pieno senza raggio, marchio al 60 %, dentro la zona sicura dell'80 %). `node scripts/genera-icone.mjs` (sharp) genera i PNG 192/512, la maskable 512, `app/apple-icon.png` 180 px senza trasparenza né raggio, `app/favicon.ico` (16, 32, 48) e copia `app/icon.svg`; i file speciali di Next scrivono i `<link>` di favicon SVG, favicon.ico e apple-touch-icon.
+- **Apertura dell'app installata** (`AperturaApp`): dopo lo splash di sistema (fondo carta + icona, dal manifest) compare il logo su fondo carta: il ripiano si stende (360 ms), i tre dorsi salgono uno dopo l'altro (`ease-settle`), quello di destra si appoggia di traverso, cade il segnalibro e scorre dentro «Read*able*»; a 1,6 s la schermata sfuma via (320 ms, `ease-exit`). Solo in modalità standalone, una volta per sessione (`sessionStorage`), mai con movimento ridotto. Uno script nel `<head>` imposta `html[data-apertura]` prima del primo paint, così il contenuto non lampeggia sotto.
 
 ---
 
