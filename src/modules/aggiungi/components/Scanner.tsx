@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, cx } from "@/ui/Button";
 import { IconaChiudi, IconaTorcia } from "@/ui/icone";
+import { aggiornaColoreBrowser } from "@/ui/tema/useTema";
 
 type Rilevatore = { detect: (src: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 type CostruttoreRilevatore = new (o: { formats: string[] }) => Rilevatore;
@@ -12,6 +13,11 @@ type CostruttoreRilevatore = new (o: { formats: string[] }) => Rilevatore;
  * altrimenti @zxing/browser. Si accettano solo codici 978 o 979.
  */
 export function Scanner({ onLetto, onChiudi, onNegato }: { onLetto: (isbn: string) => void; onChiudi: () => void; onNegato: () => void }) {
+  // Barra di stato nera con la fotocamera, poi di nuovo del colore del tema (su iOS altrimenti restava nera).
+  useEffect(() => {
+    aggiornaColoreBrowser("#000000");
+    return () => aggiornaColoreBrowser();
+  }, []);
   const video = useRef<HTMLVideoElement>(null);
   const [torcia, setTorcia] = useState<{ supportata: boolean; accesa: boolean }>({ supportata: false, accesa: false });
   const [letto, setLetto] = useState<string | null>(null);

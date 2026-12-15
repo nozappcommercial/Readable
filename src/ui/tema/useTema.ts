@@ -29,9 +29,12 @@ function avvisa() {
   ascoltatori.forEach((f) => f());
 }
 
-/** `theme-color` del browser = `--carta` del tema attivo. */
-export function aggiornaColoreBrowser() {
-  const carta = getComputedStyle(document.documentElement).getPropertyValue("--carta").trim();
+/**
+ * `theme-color` del browser = `--carta` del tema attivo, oppure `forzato` (es. nero mentre la fotocamera è aperta).
+ * iOS colora la zona della barra di stato da qui: senza ripristinarlo, dopo la fotocamera restava una banda nera.
+ */
+export function aggiornaColoreBrowser(forzato?: string) {
+  const carta = forzato ?? getComputedStyle(document.documentElement).getPropertyValue("--carta").trim();
   if (!carta) return;
   let metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
   if (metas.length === 0) {
