@@ -21,8 +21,9 @@ export async function getLibreria(anno: number): Promise<DatiLibreria> {
     supabase.from("shelves").select("id, name, position").order("position"),
     supabase
       .from("user_books")
-      .select(`id, status, shelf_id, position, finished_at, added_at, started_at, book:books(${CAMPI_VISUALI}), sessioni:reading_sessions(pages, read_on)`)
-      .order("position"),
+      .select(`id, status, shelf_id, position, disposizione, inclinazione, pila_id, pila_ordine, finished_at, added_at, started_at, book:books(${CAMPI_VISUALI}), sessioni:reading_sessions(pages, read_on)`)
+      .order("position")
+      .order("pila_ordine", { nullsFirst: true }),
     supabase.from("reading_preferences").select("yearly_goal").maybeSingle(),
   ]);
   if (scaffali.error) throw scaffali.error;
@@ -36,7 +37,17 @@ export async function getLibreria(anno: number): Promise<DatiLibreria> {
     ...s,
     libri: righe
       .filter((r) => (r.shelf_id ?? primo) === s.id)
-      .map(({ id, status, shelf_id, position, book }) => ({ id, status, shelf_id: shelf_id ?? s.id, position, book })),
+      .map(({ id, status, shelf_id, position, disposizione, inclinazione, pila_id, pila_ordine, book }) => ({
+        id,
+        status,
+        shelf_id: shelf_id ?? s.id,
+        position,
+        disposizione,
+        inclinazione,
+        pila_id,
+        pila_ordine,
+        book,
+      })),
   }));
 
   const inLettura = righe

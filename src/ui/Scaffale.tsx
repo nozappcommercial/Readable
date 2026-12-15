@@ -20,33 +20,46 @@ type DorsoProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   scala?: number;
   sollevato?: boolean;
   statico?: boolean;
+  /** vertical: in piedi (testo dal basso verso l'alto); horizontal: sdraiato (testo normale). */
+  orientation?: "vertical" | "horizontal";
+  /** Nome accessibile al posto di quello predefinito (per includere la disposizione). */
+  nome?: string;
 };
 
-/** Dorso 2.5D (solo CSS): titolo dal basso verso l'alto, cognome in maiuscoletto. */
+/** Dorso 2.5D (solo CSS): titolo e cognome in maiuscoletto, in piedi o sdraiato. */
 export const BookSpine = forwardRef<HTMLButtonElement, DorsoProps>(function BookSpine(
-  { libro, inLettura, scala = 1, sollevato, statico, className, style, ...rest },
+  { libro, inLettura, scala = 1, sollevato, statico, orientation = "vertical", nome: nomeDato, className, style, ...rest },
   ref,
 ) {
   const { altezza, larghezza } = misureDorso(libro, scala);
   const colore = useColoreLibro(libro.id, libro.cover_thumb_url ?? libro.cover_url);
-  const nome = `${libro.title}, ${libro.authors[0] ?? "autore sconosciuto"}${inLettura ? ", sto leggendo" : ""}`;
+  const nome = nomeDato ?? `${libro.title}, ${libro.authors[0] ?? "autore sconosciuto"}${inLettura ? ", sto leggendo" : ""}`;
+  const orizzontale = orientation === "horizontal";
+  // Stesse ombre interne del dorso in piedi, ruotate di 90°.
   const stile: CSSProperties = {
-    height: altezza,
-    width: larghezza,
-    background: `linear-gradient(90deg, rgb(0 0 0 / .22) 0%, rgb(255 255 255 / .1) 18%, transparent 40%, rgb(0 0 0 / .08) 82%, rgb(0 0 0 / .25) 100%), ${colore.fondo}`,
+    height: orizzontale ? larghezza : altezza,
+    width: orizzontale ? altezza : larghezza,
+    background: `linear-gradient(${orizzontale ? "180deg" : "90deg"}, rgb(0 0 0 / .22) 0%, rgb(255 255 255 / .1) 18%, transparent 40%, rgb(0 0 0 / .08) 82%, rgb(0 0 0 / .25) 100%), ${colore.fondo}`,
     color: colore.testo,
-    boxShadow: "inset 0 1px 0 rgb(255 255 255 / .18), inset 0 -2px 0 rgb(0 0 0 / .2), 0 1px 0 rgb(0 0 0 / .25)",
+    boxShadow: orizzontale
+      ? "inset 1px 0 0 rgb(255 255 255 / .18), inset -2px 0 0 rgb(0 0 0 / .2), 0 1px 0 rgb(0 0 0 / .25)"
+      : "inset 0 1px 0 rgb(255 255 255 / .18), inset 0 -2px 0 rgb(0 0 0 / .2), 0 1px 0 rgb(0 0 0 / .25)",
     ...style,
   };
   const contenuto = (
     <>
-      {inLettura && <span aria-hidden="true" className="absolute left-1/2 top-2 size-1.5 -translate-x-1/2 rounded-full bg-current opacity-90" />}
+      {inLettura && (
+        <span
+          aria-hidden="true"
+          className={cx("absolute size-1.5 rounded-full bg-current opacity-90", orizzontale ? "left-2 top-1/2 -translate-y-1/2" : "left-1/2 top-2 -translate-x-1/2")}
+        />
+      )}
       <span
-        className="flex h-full items-center justify-between overflow-hidden py-3"
-        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        className={cx("flex items-center justify-between overflow-hidden", orizzontale ? "h-full w-full gap-2 pl-4 pr-3" : "h-full py-3")}
+        style={orizzontale ? undefined : { writingMode: "vertical-rl", transform: "rotate(180deg)" }}
         aria-hidden="true"
       >
-        <span className="truncate font-serif font-semibold" style={{ fontSize: 12.5 * scala, maxHeight: "72%" }}>
+        <span className="min-w-0 truncate font-serif font-semibold" style={{ fontSize: 12.5 * scala, ...(orizzontale ? { maxWidth: "72%" } : { maxHeight: "72%" }) }}>
           {libro.title}
         </span>
         <span className="shrink-0 font-sans font-semibold uppercase tracking-[0.06em] opacity-85" style={{ fontSize: 9.5 * scala }}>
@@ -56,7 +69,8 @@ export const BookSpine = forwardRef<HTMLButtonElement, DorsoProps>(function Book
     </>
   );
   const classi = cx(
-    "relative flex shrink-0 flex-col items-center justify-end rounded-t-[2px] rounded-b-[1px] px-0.5 transition-[transform,margin] duration-[200ms] ease-[var(--ease-standard)]",
+    "relative flex shrink-0 transition-[transform,margin] duration-[200ms] ease-[var(--ease-standard)]",
+    orizzontale ? "items-center rounded-[1px_2px_2px_1px] py-0.5" : "flex-col items-center justify-end rounded-t-[2px] rounded-b-[1px] px-0.5",
     sollevato && "anim-solleva z-10 shadow-3",
     className,
   );

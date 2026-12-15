@@ -28,7 +28,7 @@ export function ConsigliView({ consigli }: { consigli: Consigli }) {
           <ul
             tabIndex={0}
             aria-label="Libri consigliati, scorri in orizzontale"
-            className="senza-barra -mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:overflow-visible lg:px-0"
+            className="senza-barra -mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:-mx-12 md:px-12 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:overflow-visible lg:px-0"
           >
             {libri.map((l) => (
               <li key={l.isbn13} className="relative w-[150px] shrink-0 snap-start lg:w-auto">

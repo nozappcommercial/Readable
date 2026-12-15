@@ -62,7 +62,7 @@ export function FilterChips({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={etichetta} className={cx("senza-barra -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5", className)}>
+    <div role="group" aria-label={etichetta} className={cx("senza-barra -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5", className)}>
       {opzioni.map((o) => (
         <Chip key={o.valore} selezionato={valore === o.valore} conta={o.conta} onClick={() => onCambia(o.valore)}>
           {o.etichetta}

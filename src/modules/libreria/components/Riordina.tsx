@@ -12,22 +12,28 @@ import {
   useSensors,
   type CollisionDetection,
   type DragEndEvent,
+  type DragMoveEvent,
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable";
+import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable, type SortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { IconButton, classiBottone, cx } from "@/ui/Button";
+import { ElementoScaffale } from "@/ui/Disposizioni";
 import { IconaAvanti, IconaGiu, IconaIndietro, IconaManiglia, IconaMatita, IconaSu } from "@/ui/icone";
 import { BookSpine, ShelfRow } from "@/ui/Scaffale";
 import { useToast } from "@/ui/Toast";
-import { spostaLibro } from "../actions";
-import type { LibroInScaffale, ScaffaleConLibri } from "../types";
+import { impila, impostaDisposizione, riordinaPila, sciogliPila, spostaLibro } from "../actions";
+import { costruisciElementi, ETICHETTE_DISPOSIZIONE, puoImpilare } from "../elementi";
+import { applicaDisposizione, eLibro, haAppoggio, impilabile, impilaLocale, riordinaLocale, sciogliLocale, vicinoImpilabile } from "../operazioni";
+import type { LibroInScaffale, ScaffaleConLibri, ShelfItem } from "../types";
+import { FoglioDisposizione, FoglioPila, type Scelta } from "./FogliDisposizione";
 
-type Colonne = Record<string, LibroInScaffale[]>;
+type Colonne = Record<string, ShelfItem[]>;
 
 const ERRORE = "Non riusciamo a salvare. Controlla la connessione.";
+const PIENA = "La pila è già alta quanto il ripiano";
 const CONTENITORE = "scaffale:";
 
 const collisioni: CollisionDetection = (args) => {
@@ -35,9 +41,16 @@ const collisioni: CollisionDetection = (args) => {
   return dentro.length ? dentro : closestCenter(args);
 };
 
+const daScaffali = (scaffali: ScaffaleConLibri[]): Colonne => Object.fromEntries(scaffali.map((s) => [s.id, costruisciElementi(s.libri)]));
+
+/** Primo libro della pila (quello in cima): serve alle RPC che lavorano su un libro. */
+const libroRappresentante = (it: ShelfItem) => (it.type === "pila" ? it.libri[0] : it.libro);
+const titoloItem = (it: ShelfItem) => (it.type === "pila" ? `pila di ${it.libri.length} libri` : it.libro.book.title);
+
 /**
- * Modalità «Riordina»: trascinamento dei dorsi dentro una fila e tra scaffali (@dnd-kit),
- * con alternativa da tastiera e pulsanti (barra in basso) e annunci aria-live in italiano.
+ * Modalità «Riordina»: trascinamento dei posti dentro una fila e tra scaffali (@dnd-kit),
+ * impilamento sopra un libro sdraiato o una pila, foglio «Come lo metti?» e foglio della pila,
+ * alternativa da tastiera e pulsanti (barra in basso), annunci aria-live in italiano.
  */
 export function Riordina({
   scaffali,
@@ -56,27 +69,33 @@ export function Riordina({
 }) {
   const toast = useToast();
   const [ordine, setOrdine] = useState(() => scaffali.map((s) => s.id));
-  const [colonne, setColonne] = useState<Colonne>(() => Object.fromEntries(scaffali.map((s) => [s.id, s.libri])));
+  const [colonne, setColonne] = useState<Colonne>(() => daScaffali(scaffali));
   const [attivo, setAttivo] = useState<string | null>(null);
   const [sopra, setSopra] = useState<string | null>(null);
+  const [impilaSu, setImpilaSu] = useState<string | null>(null);
   const [selezionato, setSelezionato] = useState<string | null>(null);
   const [preso, setPreso] = useState(false);
+  const [foglio, setFoglio] = useState<{ tipo: "disposizione" | "pila"; id: string; base: Colonne } | null>(null);
+  const [posato, setPosato] = useState<string | null>(null);
   const [annuncio, setAnnuncio] = useState("");
   const istantanea = useRef<Colonne | null>(null);
+  const avvisoPieno = useRef<string | null>(null);
   const fine = useRef<HTMLButtonElement>(null);
   const nomi = useMemo(() => Object.fromEntries(scaffali.map((s) => [s.id, s.name])), [scaffali]);
 
   // Riallinea quando il server restituisce dati nuovi (dopo refresh()).
-  const firma = scaffali.map((s) => `${s.id}:${s.name}:${s.libri.map((l) => l.id).join(",")}`).join("|");
+  const firma = scaffali
+    .map((s) => `${s.id}:${s.name}:${s.libri.map((l) => `${l.id}/${l.position}/${l.disposizione}/${l.inclinazione}/${l.pila_id}/${l.pila_ordine}`).join(",")}`)
+    .join("|");
   const ultimaFirma = useRef(firma);
   useEffect(() => {
-    if (ultimaFirma.current === firma || attivo || preso) return;
+    if (ultimaFirma.current === firma || attivo || preso || foglio) return;
     ultimaFirma.current = firma;
     queueMicrotask(() => {
       setOrdine(scaffali.map((s) => s.id));
-      setColonne(Object.fromEntries(scaffali.map((s) => [s.id, s.libri])));
+      setColonne(daScaffali(scaffali));
     });
-  }, [firma, scaffali, attivo, preso]);
+  }, [firma, scaffali, attivo, preso, foglio]);
 
   useEffect(() => {
     fine.current?.focus();
@@ -88,74 +107,138 @@ export function Riordina({
   );
 
   function trova(id: string): { scaffale: string; indice: number } | null {
-    if (id.startsWith(CONTENITORE)) return { scaffale: id.slice(CONTENITORE.length), indice: colonne[id.slice(CONTENITORE.length)]?.length ?? 0 };
-    for (const [s, libri] of Object.entries(colonne)) {
-      const i = libri.findIndex((l) => l.id === id);
+    if (id.startsWith(CONTENITORE)) {
+      const s = id.slice(CONTENITORE.length);
+      return { scaffale: s, indice: colonne[s]?.length ?? 0 };
+    }
+    for (const [s, items] of Object.entries(colonne)) {
+      const i = items.findIndex((x) => x.id === id);
       if (i >= 0) return { scaffale: s, indice: i };
     }
     return null;
   }
+  const item = (id: string | null) => (id ? Object.values(colonne).flat().find((x) => x.id === id) ?? null : null);
 
-  const libro = (id: string | null) => (id ? Object.values(colonne).flat().find((l) => l.id === id) ?? null : null);
+  function errore(e: { ok: false; errore: string }, prima: Colonne, riprova?: () => void) {
+    setColonne(prima);
+    toast({ testo: e.errore || ERRORE, tipo: "errore", azione: riprova ? { etichetta: "Riprova", onClick: riprova } : undefined });
+  }
 
-  async function salva(id: string, scaffale: string, indice: number, prima: Colonne) {
-    const esito = await spostaLibro(id, scaffale, indice + 1);
-    if (!esito.ok) {
-      setColonne(prima);
-      toast({ testo: ERRORE, tipo: "errore", azione: { etichetta: "Riprova", onClick: () => salva(id, scaffale, indice, prima) } });
-    }
+  async function salvaPosto(id: string, scaffale: string, indice: number, prima: Colonne) {
+    const it = item(id) ?? prima[Object.keys(prima).find((s) => prima[s].some((x) => x.id === id)) ?? ""]?.find((x) => x.id === id);
+    if (!it) return;
+    const r = await spostaLibro(libroRappresentante(it).id, scaffale, indice + 1, it.type === "pila");
+    if (!r.ok) errore(r, prima, () => salvaPosto(id, scaffale, indice, prima));
   }
 
   // ---------- Trascinamento ----------
+  /** Sopra un libro sdraiato o una pila, con il centro del libro preso nella parte centrale: si impila. */
+  function bersaglioImpila(e: DragMoveEvent | DragOverEvent): string | null {
+    const idPreso = String(e.active.id);
+    const preso = item(idPreso);
+    if (!eLibro(preso) || !e.over) return null;
+    const idSotto = String(e.over.id);
+    const sotto = item(idSotto);
+    if (!sotto || idSotto === idPreso || !impilabile(sotto)) return null;
+    const r = e.active.rect.current.translated;
+    if (!r) return null;
+    const centro = r.left + r.width / 2;
+    const o = e.over.rect;
+    if (centro < o.left + o.width * 0.2 || centro > o.right - o.width * 0.2) return null;
+    if (!puoImpilare(sotto, preso.libro)) {
+      if (avvisoPieno.current !== idSotto) {
+        avvisoPieno.current = idSotto;
+        toast({ testo: PIENA });
+      }
+      return null;
+    }
+    return idSotto;
+  }
+
   function inizio(e: DragStartEvent) {
     istantanea.current = colonne;
+    avvisoPieno.current = null;
     setAttivo(String(e.active.id));
     setSelezionato(null);
     setPreso(false);
     navigator.vibrate?.(15);
   }
 
+  function muovi(e: DragMoveEvent) {
+    setImpilaSu(bersaglioImpila(e));
+  }
+
   function sopraA(e: DragOverEvent) {
     if (!e.over) return;
+    const b = bersaglioImpila(e);
+    setImpilaSu(b);
     const da = trova(String(e.active.id));
     const a = trova(String(e.over.id));
     if (!da || !a) return;
     setSopra(a.scaffale);
-    if (da.scaffale === a.scaffale) return;
+    if (b || da.scaffale === a.scaffale) return;
     setColonne((c) => {
       const sorgente = [...c[da.scaffale]];
       const [mosso] = sorgente.splice(da.indice, 1);
       const destinazione = [...c[a.scaffale]];
-      destinazione.splice(a.indice, 0, { ...mosso, shelf_id: a.scaffale });
+      destinazione.splice(a.indice, 0, mosso);
       return { ...c, [da.scaffale]: sorgente, [a.scaffale]: destinazione };
     });
   }
 
   function fineTrascina(e: DragEndEvent) {
     const id = String(e.active.id);
+    const suPila = impilaSu;
     setAttivo(null);
     setSopra(null);
+    setImpilaSu(null);
     const prima = istantanea.current ?? colonne;
     istantanea.current = null;
     if (!e.over) {
       setColonne(prima);
       return;
     }
+
+    if (suPila) {
+      const pos = trova(suPila);
+      const libro = item(id);
+      const sotto = item(suPila);
+      if (!pos || !eLibro(libro) || !sotto) return;
+      const scaffaleLibro = trova(id)!.scaffale;
+      const senza = { ...colonne, [scaffaleLibro]: colonne[scaffaleLibro].filter((x) => x.id !== id) };
+      const conLibro = [...senza[pos.scaffale]];
+      const dopo = impilaLocale([libro, ...conLibro], id, suPila);
+      setColonne({ ...senza, [pos.scaffale]: dopo });
+      const n = sotto.type === "pila" ? sotto.libri.length + 1 : 2;
+      const titoloSotto = sotto.type === "pila" ? sotto.libri[0].book.title : sotto.libro.book.title;
+      setAnnuncio(`Sopra «${titoloSotto}» · pila di ${n}`);
+      const nuova = dopo.find((x) => x.type === "pila" && x.libri.some((l) => l.id === id));
+      if (nuova) {
+        setPosato(nuova.id);
+        setTimeout(() => setPosato(null), 400);
+      }
+      impila(id, libroRappresentante(sotto).id).then((r) => {
+        if (!r.ok) errore(r, prima);
+      });
+      return;
+    }
+
     const da = trova(id);
     const a = trova(String(e.over.id));
     if (!da || !a) return;
-    let finale = colonne;
     let indice = da.indice;
     if (da.scaffale === a.scaffale && !String(e.over.id).startsWith(CONTENITORE) && da.indice !== a.indice) {
-      finale = { ...colonne, [da.scaffale]: arrayMove(colonne[da.scaffale], da.indice, a.indice) };
+      setColonne({ ...colonne, [da.scaffale]: arrayMove(colonne[da.scaffale], da.indice, a.indice) });
       indice = a.indice;
-      setColonne(finale);
     }
     const origine = Object.entries(prima).find(([, l]) => l.some((x) => x.id === id));
     const indiceOrigine = origine?.[1].findIndex((x) => x.id === id);
     if (origine?.[0] === da.scaffale && indiceOrigine === indice) return;
-    salva(id, da.scaffale, indice, prima);
+    salvaPosto(id, da.scaffale, indice, prima);
   }
+
+  // Mentre si impila, gli altri posti non si spostano.
+  const strategia: SortingStrategy = (args) => (impilaSu ? null : horizontalListSortingStrategy(args));
 
   // ---------- Alternativa senza trascinamento ----------
   function sposta(id: string, delta: -1 | 1, salvaSubito: boolean) {
@@ -165,42 +248,47 @@ export function Riordina({
     const n = pos.indice + delta;
     if (n < 0 || n >= fila.length) return;
     const prima = colonne;
-    const dopo = { ...colonne, [pos.scaffale]: arrayMove(fila, pos.indice, n) };
-    setColonne(dopo);
+    setColonne({ ...colonne, [pos.scaffale]: arrayMove(fila, pos.indice, n) });
     setAnnuncio(`Spostato in posizione ${n + 1}.`);
-    if (salvaSubito) salva(id, pos.scaffale, n, prima);
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-riordina-libro="${id}"]`)?.scrollIntoView({ inline: "nearest", block: "nearest" }));
+    if (salvaSubito) salvaPosto(id, pos.scaffale, n, prima);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-riordina="${id}"]`)?.scrollIntoView({ inline: "nearest", block: "nearest" }));
   }
 
-  function tastoDorso(e: KeyboardEvent, l: LibroInScaffale) {
-    const pos = trova(l.id);
+  function apriFoglio(it: ShelfItem) {
+    istantanea.current = colonne;
+    setFoglio({ tipo: it.type === "pila" ? "pila" : "disposizione", id: it.id, base: colonne });
+  }
+
+  function tastoPosto(e: KeyboardEvent, it: ShelfItem) {
+    const pos = trova(it.id);
     if (!pos) return;
     const n = colonne[pos.scaffale].length;
+    const titolo = titoloItem(it);
     if (e.key === "Enter") {
       e.preventDefault();
-      setSelezionato(l.id);
+      if (selezionato === it.id) apriFoglio(it);
+      else setSelezionato(it.id);
     } else if (e.key === " ") {
       e.preventDefault();
-      setSelezionato(l.id);
+      setSelezionato(it.id);
       if (!preso) {
         istantanea.current = colonne;
         setPreso(true);
-        setAnnuncio(`Hai preso ${l.book.title}. Posizione ${pos.indice + 1} di ${n} su ${nomi[pos.scaffale]}.`);
+        setAnnuncio(`Hai preso ${titolo}. Posizione ${pos.indice + 1} di ${n} su ${nomi[pos.scaffale]}.`);
       } else {
         setPreso(false);
-        setAnnuncio(`${l.book.title} lasciato in posizione ${pos.indice + 1} su ${nomi[pos.scaffale]}.`);
+        setAnnuncio(`${titolo} lasciato in posizione ${pos.indice + 1} su ${nomi[pos.scaffale]}.`);
         const prima = istantanea.current ?? colonne;
         istantanea.current = null;
-        salva(l.id, pos.scaffale, pos.indice, prima);
+        salvaPosto(it.id, pos.scaffale, pos.indice, prima);
       }
-    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && preso && selezionato === l.id) {
+    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && preso && selezionato === it.id) {
       e.preventDefault();
-      sposta(l.id, e.key === "ArrowLeft" ? -1 : 1, false);
+      sposta(it.id, e.key === "ArrowLeft" ? -1 : 1, false);
     } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
-      const fila = colonne[pos.scaffale];
-      const altro = fila[pos.indice + (e.key === "ArrowLeft" ? -1 : 1)];
-      if (altro) document.querySelector<HTMLElement>(`[data-riordina-libro="${altro.id}"]`)?.focus();
+      const altro = colonne[pos.scaffale][pos.indice + (e.key === "ArrowLeft" ? -1 : 1)];
+      if (altro) document.querySelector<HTMLElement>(`[data-riordina="${altro.id}"]`)?.focus();
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
@@ -227,13 +315,68 @@ export function Riordina({
     requestAnimationFrame(() => document.getElementById(`riordina-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   }
 
-  const scelto = libro(selezionato);
+  // ---------- Foglio «Come lo metti?» ----------
+  function contestoFoglio() {
+    if (!foglio || foglio.tipo !== "disposizione") return null;
+    const base = foglio.base;
+    const sid = Object.keys(base).find((s) => base[s].some((x) => x.id === foglio.id));
+    if (!sid) return null;
+    const items = base[sid];
+    const i = items.findIndex((x) => x.id === foglio.id);
+    const it = items[i];
+    if (!eLibro(it)) return null;
+    return { sid, items, i, it };
+  }
+  const ctx = contestoFoglio();
+
+  function anteprima(s: Scelta) {
+    if (!ctx) return;
+    let nuovi: ShelfItem[];
+    if (s.disposizione === "pila") {
+      const j = vicinoImpilabile(ctx.items, ctx.i);
+      nuovi = j === null ? ctx.items : impilaLocale(ctx.items, ctx.it.id, ctx.items[j].id);
+    } else nuovi = applicaDisposizione(ctx.items, ctx.it.id, s.disposizione, s.inclinazione);
+    setColonne({ ...(foglio?.base ?? colonne), [ctx.sid]: nuovi });
+  }
+
+  async function salvaScelta(s: Scelta) {
+    if (!ctx) return false;
+    const prima = istantanea.current ?? colonne;
+    const titolo = ctx.it.libro.book.title;
+    let r;
+    if (s.disposizione === "pila") {
+      const j = vicinoImpilabile(ctx.items, ctx.i);
+      if (j === null) return false;
+      r = await impila(ctx.it.id, libroRappresentante(ctx.items[j]).id);
+    } else {
+      r = await impostaDisposizione(ctx.it.id, s.disposizione, s.inclinazione);
+    }
+    istantanea.current = null;
+    setFoglio(null);
+    if (!r.ok) {
+      errore(r, prima);
+      return false;
+    }
+    setAnnuncio(`${titolo}: ${ETICHETTE_DISPOSIZIONE[s.disposizione].toLowerCase()}.`);
+    return true;
+  }
+
+  function annullaFoglio() {
+    if (istantanea.current) setColonne(istantanea.current);
+    istantanea.current = null;
+    setFoglio(null);
+  }
+
+  const pilaAperta = foglio?.tipo === "pila" ? item(foglio.id) : null;
+  const scaffaleDi = (id: string) => trova(id)?.scaffale ?? "";
+
+  const scelto = item(selezionato);
   const posScelto = selezionato ? trova(selezionato) : null;
-  const inMano = libro(attivo);
+  const inMano = item(attivo);
 
   return (
     <div className="pb-40">
-      <header className="sticky top-0 z-20 -mx-5 flex items-center gap-3 border-b border-linea bg-carta/95 px-5 py-3 backdrop-blur lg:mx-0 lg:px-0">
+      <header className="sticky top-0 z-20 -mx-4 flex items-center gap-3 border-b border-linea bg-carta/95 px-4 py-3 backdrop-blur md:mx-0 md:px-0">
         <h1 className="flex-1 font-serif text-h1 font-semibold">Riordina</h1>
         <button ref={fine} type="button" onClick={onFine} className={classiBottone("primario", true)}>
           Fine
@@ -243,16 +386,25 @@ export function Riordina({
         Tieni premuto un dorso e trascinalo. Per spostare uno scaffale usa le frecce accanto al nome.
       </p>
 
-      <DndContext sensors={sensori} collisionDetection={collisioni} onDragStart={inizio} onDragOver={sopraA} onDragEnd={fineTrascina} onDragCancel={() => {
-        if (istantanea.current) setColonne(istantanea.current);
-        setAttivo(null);
-        setSopra(null);
-      }}>
+      <DndContext
+        sensors={sensori}
+        collisionDetection={collisioni}
+        onDragStart={inizio}
+        onDragMove={muovi}
+        onDragOver={sopraA}
+        onDragEnd={fineTrascina}
+        onDragCancel={() => {
+          if (istantanea.current) setColonne(istantanea.current);
+          setAttivo(null);
+          setSopra(null);
+          setImpilaSu(null);
+        }}
+      >
         <div className="mt-6 flex flex-col gap-9">
           {ordine.map((sid, i) => {
             const s = scaffali.find((x) => x.id === sid);
             if (!s) return null;
-            const libri = colonne[sid] ?? [];
+            const items = colonne[sid] ?? [];
             return (
               <section key={sid} id={`riordina-${sid}`} aria-label={`Scaffale ${s.name}`}>
                 <div className="mb-2 flex items-center gap-1">
@@ -268,20 +420,25 @@ export function Riordina({
                     <IconaMatita size={20} />
                   </IconButton>
                 </div>
-                <FilaOrdinabile id={sid} nome={s.name} evidenziata={!!attivo && sopra === sid}>
-                  <SortableContext items={libri.map((l) => l.id)} strategy={horizontalListSortingStrategy}>
-                    {libri.map((l) => (
-                      <DorsoOrdinabile
-                        key={l.id}
-                        libro={l}
-                        selezionato={selezionato === l.id}
-                        preso={preso && selezionato === l.id}
-                        onSeleziona={() => setSelezionato(l.id === selezionato ? null : l.id)}
-                        onTasto={(e) => tastoDorso(e, l)}
+                <FilaOrdinabile id={sid} nome={s.name} evidenziata={!!attivo && !impilaSu && sopra === sid}>
+                  <SortableContext items={items.map((x) => x.id)} strategy={strategia}>
+                    {items.map((it) => (
+                      <PostoOrdinabile
+                        key={it.id}
+                        item={it}
+                        selezionato={selezionato === it.id}
+                        preso={preso && selezionato === it.id}
+                        zonaImpila={impilaSu === it.id}
+                        posato={posato === it.id}
+                        onSeleziona={() => {
+                          setSelezionato(it.id);
+                          apriFoglio(it);
+                        }}
+                        onTasto={(e) => tastoPosto(e, it)}
                       />
                     ))}
                   </SortableContext>
-                  {libri.length === 0 && <p className="mb-8 self-center text-piccolo text-inchiostro-2">Trascina qui un libro</p>}
+                  {items.length === 0 && <p className="mb-8 self-center text-piccolo text-inchiostro-2">Trascina qui un libro</p>}
                 </FilaOrdinabile>
               </section>
             );
@@ -290,24 +447,30 @@ export function Riordina({
         <DragOverlay dropAnimation={{ duration: 320, easing: "cubic-bezier(.34,1.4,.64,1)" }}>
           {inMano ? (
             <div style={{ transform: "translateY(-22px) rotate(-7deg)" }} className="drop-shadow-[0_24px_24px_rgb(50_30_10/.3)]">
-              <BookSpine libro={inMano.book} statico inLettura={inMano.status === "reading"} />
+              {inMano.type === "book" ? (
+                <div className="giro-libro" style={{ transform: impilaSu ? "rotate(90deg)" : "rotate(0deg)", transformOrigin: "center bottom" }}>
+                  <BookSpine libro={inMano.libro.book} statico inLettura={inMano.libro.status === "reading"} />
+                </div>
+              ) : (
+                <ElementoScaffale item={inMano} tabIndex={-1} aria-hidden="true" />
+              )}
             </div>
           ) : null}
         </DragOverlay>
       </DndContext>
 
       <span id="istruzioni-riordina" className="sr-only">
-        Invio seleziona. Spazio prende o lascia, frecce spostano, Esc annulla.
+        Invio seleziona; di nuovo Invio apre «Come lo metti?». Spazio prende o lascia, frecce spostano, Esc annulla.
       </span>
       <p aria-live="assertive" className="sr-only">
         {annuncio}
       </p>
 
-      {scelto && posScelto && (
-        <div className="anim-toast fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl rounded-l bg-inchiostro p-4 text-carta shadow-3 lg:left-[calc(248px+24px)]">
-          <p className="truncate font-serif text-[17px] font-semibold">{scelto.book.title}</p>
-          <p className="text-didascalia text-carta/75 tabular">
-            {nomi[posScelto.scaffale]} · posizione {posScelto.indice + 1} di {colonne[posScelto.scaffale].length}
+      {scelto && posScelto && !foglio && (
+        <div className="anim-toast fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl rounded-l bg-inchiostro p-4 text-carta shadow-3 md:left-[calc(280px+24px)]">
+          <p className="truncate font-serif text-[17px] font-semibold">{scelto.type === "pila" ? `Pila di ${scelto.libri.length} libri` : scelto.libro.book.title}</p>
+          <p className="text-didascalia text-carta/75 tabular" role="status">
+            {annuncio.startsWith("Sopra «") ? annuncio : `${nomi[posScelto.scaffale]} · posizione ${posScelto.indice + 1} di ${colonne[posScelto.scaffale].length}`}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -326,11 +489,60 @@ export function Riordina({
             >
               Sposta a destra <IconaAvanti size={18} />
             </button>
-            <button type="button" onClick={() => onAltroScaffale(scelto)} className="inline-flex h-11 items-center rounded-m bg-carta/10 px-3 text-piccolo font-semibold">
-              Sposta su un altro scaffale
+            <button type="button" onClick={() => apriFoglio(scelto)} className="inline-flex h-11 items-center rounded-m bg-carta/10 px-3 text-piccolo font-semibold">
+              {scelto.type === "pila" ? "Ordine della pila" : "Come lo metti?"}
             </button>
+            {scelto.type === "book" && (
+              <button type="button" onClick={() => onAltroScaffale(scelto.libro)} className="inline-flex h-11 items-center rounded-m bg-carta/10 px-3 text-piccolo font-semibold">
+                Sposta su un altro scaffale
+              </button>
+            )}
           </div>
         </div>
+      )}
+
+      {ctx && (
+        <FoglioDisposizione
+          key={ctx.it.id}
+          libro={ctx.it.libro}
+          scaffale={nomi[ctx.sid]}
+          iniziale={{ disposizione: ctx.it.disposizione, inclinazione: ctx.it.inclinazione }}
+          appoggio={{ sinistra: haAppoggio(ctx.items, ctx.i, -1), destra: haAppoggio(ctx.items, ctx.i, 1) }}
+          impilabile={vicinoImpilabile(ctx.items, ctx.i) !== null}
+          onAnteprima={anteprima}
+          onFatto={salvaScelta}
+          onAnnulla={annullaFoglio}
+        />
+      )}
+      {pilaAperta && pilaAperta.type === "pila" && (
+        <FoglioPila
+          key={pilaAperta.id}
+          libri={pilaAperta.libri}
+          onChiudi={annullaFoglio}
+          onRiordina={async (nuovo) => {
+            const sid = scaffaleDi(pilaAperta.id);
+            const prima = istantanea.current ?? colonne;
+            setColonne({ ...colonne, [sid]: riordinaLocale(colonne[sid], pilaAperta.id, nuovo) });
+            istantanea.current = null;
+            setFoglio(null);
+            const r = await riordinaPila(pilaAperta.pilaId, nuovo);
+            if (!r.ok) errore(r, prima);
+            else setAnnuncio(`Pila riordinata: in cima «${pilaAperta.libri.find((l) => l.id === nuovo[0])?.book.title}».`);
+            return r.ok;
+          }}
+          onSciogli={async () => {
+            const sid = scaffaleDi(pilaAperta.id);
+            const prima = istantanea.current ?? colonne;
+            setColonne({ ...colonne, [sid]: sciogliLocale(colonne[sid], pilaAperta.id) });
+            istantanea.current = null;
+            setFoglio(null);
+            setSelezionato(null);
+            const r = await sciogliPila(pilaAperta.pilaId);
+            if (!r.ok) errore(r, prima);
+            else setAnnuncio(`Pila sciolta: ${pilaAperta.libri.length} libri sdraiati.`);
+            return r.ok;
+          }}
+        />
       )}
       {fogli}
     </div>
@@ -348,33 +560,42 @@ function FilaOrdinabile({ id, nome, evidenziata, children }: { id: string; nome:
   );
 }
 
-function DorsoOrdinabile({
-  libro,
+function PostoOrdinabile({
+  item,
   selezionato,
   preso,
+  zonaImpila,
+  posato,
   onSeleziona,
   onTasto,
 }: {
-  libro: LibroInScaffale;
+  item: ShelfItem;
   selezionato: boolean;
   preso: boolean;
+  zonaImpila: boolean;
+  posato: boolean;
   onSeleziona: () => void;
   onTasto: (e: KeyboardEvent) => void;
 }) {
-  const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({ id: libro.id });
+  const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({ id: item.id });
   return (
     <div
       ref={setNodeRef}
-      className="relative"
+      className={cx("relative flex items-end", posato && "posa-pila")}
       style={{ transform: CSS.Translate.toString(transform), transition: transition ?? "transform 200ms var(--ease-standard)" }}
     >
-      {isDragging && (
-        <span aria-hidden="true" className="anim-pulsa absolute inset-y-2 left-1/2 z-10 w-[3px] -translate-x-1/2 rounded-full bg-ambra" />
+      {isDragging && <span aria-hidden="true" className="anim-pulsa absolute inset-y-2 left-1/2 z-10 w-[3px] -translate-x-1/2 rounded-full bg-ambra" />}
+      {zonaImpila && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-1.5 -top-9 bottom-0 z-10 flex items-start justify-center rounded-m border-2 border-dashed border-ambra bg-ambra-tenue/45"
+        >
+          <span className="mt-1 whitespace-nowrap rounded-full bg-ambra px-2 py-0.5 text-[11px] font-semibold text-su-ambra">Rilascia per impilare</span>
+        </span>
       )}
-      <BookSpine
-        libro={libro.book}
-        inLettura={libro.status === "reading"}
-        data-riordina-libro={libro.id}
+      <ElementoScaffale
+        item={item}
+        data-riordina={item.id}
         aria-pressed={selezionato}
         aria-describedby="istruzioni-riordina"
         sollevato={preso || (selezionato && !isDragging)}

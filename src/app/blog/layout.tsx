@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { utenteVeloce } from "@/modules/blog/queries";
-import { BottomNav, Sidebar } from "@/ui/Navigazione";
+import { GuscioApp } from "@/core/components/GuscioApp";
 import { PublicFooter, PublicHeader } from "@/ui/PublicHeader";
 
 /** I visitatori vedono l'header pubblico; chi ha fatto l'accesso, la navigazione dell'app. */
@@ -15,15 +15,7 @@ async function Guscio({ children }: { children: React.ReactNode }) {
       </>
     );
   }
-  return (
-    <>
-      <Sidebar />
-      <div className="lg:pl-[248px]">
-        <main className="pb-nav mx-auto w-full max-w-[1180px] px-5 pt-6 lg:px-10 lg:pt-10">{children}</main>
-      </div>
-      <BottomNav />
-    </>
-  );
+  return <GuscioApp larghezza={1180}>{children}</GuscioApp>;
 }
 
 export default function BlogLayout({ children }: LayoutProps<"/blog">) {

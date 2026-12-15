@@ -4,13 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/ui/Button";
 import { PasswordField, TextField } from "@/ui/Campi";
-import { IconaAvviso } from "@/ui/icone";
+import { IconaAereo, IconaAvviso } from "@/ui/icone";
+import { TimedNotice } from "@/ui/TimedNotice";
+import { SchedeAuth, type Scheda } from "@/modules/auth/components/SchedeAuth";
 import { Marchio } from "@/ui/Marchio";
-import { Segmented } from "@/ui/Segmented";
 import { useToast } from "@/ui/Toast";
 import { accedi, accediConGoogle, inviaDiNuovo, registrati, reimpostaPassword } from "@/modules/auth/actions";
 
-type Scheda = "accedi" | "registrati";
 type Errori = Partial<Record<"nome" | "email" | "password" | "ripeti", string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -40,17 +40,26 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
-  const scheda: Scheda = params.get("scheda") === "registrati" ? "registrati" : "accedi";
+  const daUrl: Scheda = params.get("scheda") === "registrati" ? "registrati" : "accedi";
+  const [scheda, setScheda] = useState<Scheda>(daUrl);
+  // Indietro/avanti del browser: la scheda segue l'URL.
+  useEffect(() => {
+    queueMicrotask(() => setScheda(daUrl));
+  }, [daUrl]);
   const next = params.get("next") ?? undefined;
   const [v, setV] = useState({ nome: "", email: "", password: "", ripeti: "" });
   const [errori, setErrori] = useState<Errori>({});
   const [avviso, setAvviso] = useState<string | null>(params.get("errore") ? "Il link non è più valido o l'accesso con Google non è riuscito. Riprova." : null);
-  const [conferma, setConferma] = useState<string | null>(null);
+  const [creato, setCreato] = useState<{ email: string; sessione: boolean } | null>(null);
+  const [nota, setNota] = useState<{ email: string; inviataAlle: number | null } | null>(null);
   const [pending, start] = useTransition();
   const [googlePending, startGoogle] = useTransition();
-  const form = useRef<HTMLFormElement>(null);
+  const rifAccedi = useRef<HTMLFormElement>(null);
+  const rifRegistrati = useRef<HTMLFormElement>(null);
+  const form = scheda === "accedi" ? rifAccedi : rifRegistrati;
 
   function cambiaScheda(s: Scheda) {
+    setScheda(s);
     const p = new URLSearchParams(params);
     p.set("scheda", s);
     p.delete("errore");
@@ -84,14 +93,14 @@ export function LoginForm() {
       if (scheda === "accedi") {
         const r = await accedi(v.email, v.password, next);
         if (r?.errore === "credenziali") setAvviso("Email o password non corretti. Riprova o reimposta la password.");
-        else if (r?.errore === "non_confermata") setConferma(v.email);
+        else if (r?.errore === "non_confermata") setNota({ email: v.email.trim(), inviataAlle: null });
         else if (r?.errore) setAvviso("Non riusciamo a collegarci. Controlla la connessione e riprova.");
       } else {
         const r = await registrati(v.nome, v.email, v.password, next);
         if (r?.errore === "esistente") setAvviso("Esiste già un account con questa email. Accedi.");
         else if (r?.errore === "debole") setErrori({ password: "Almeno 8 caratteri." });
         else if (r?.errore) setAvviso("Non riusciamo a collegarci. Controlla la connessione e riprova.");
-        else if (r?.conferma) setConferma(v.email);
+        else if (r?.conferma || r?.sessione) setCreato({ email: v.email.trim(), sessione: !!r.sessione });
       }
     });
   }
@@ -106,51 +115,72 @@ export function LoginForm() {
     toast(r.ok ? { testo: "Ti abbiamo scritto: apri il link per scegliere una nuova password." } : { testo: "Non riusciamo a salvare. Controlla la connessione.", tipo: "errore" });
   }
 
-  if (conferma) return <ControllaEmail email={conferma} onAltra={() => setConferma(null)} />;
+  /** Allo scadere (o alla chiusura) del popup: scheda Accedi con l'email, oppure onboarding se c'è già la sessione. */
+  function dopoAvviso() {
+    if (!creato) return;
+    if (creato.sessione) {
+      router.push("/onboarding");
+      return;
+    }
+    const email = creato.email;
+    setCreato(null);
+    cambiaScheda("accedi");
+    setV({ nome: "", email, password: "", ripeti: "" });
+    setNota({ email, inviataAlle: Date.now() });
+  }
 
-  const reg = scheda === "registrati";
-  return (
-    <div className="w-full">
-      <Marchio />
-      <p className="mt-6 font-serif text-h2 font-semibold">La tua libreria ti aspetta.</p>
-      <Segmented
-        className="mt-6"
-        ruolo="tablist"
-        etichetta="Accedi o registrati"
-        valore={scheda}
-        onCambia={cambiaScheda}
-        opzioni={[
-          { valore: "accedi", etichetta: "Accedi", id: "tab-accedi", controlla: "pannello-auth" },
-          { valore: "registrati", etichetta: "Registrati", id: "tab-registrati", controlla: "pannello-auth" },
-        ]}
-      />
-      <form ref={form} id="pannello-auth" role="tabpanel" aria-labelledby={reg ? "tab-registrati" : "tab-accedi"} noValidate onSubmit={invia} className="mt-6 flex flex-col gap-4">
-        {avviso && (
-          <p role="alert" className="flex items-start gap-2 rounded-m bg-errore-tenue p-3 text-piccolo text-errore">
-            <IconaAvviso size={18} className="mt-0.5 shrink-0" />
-            <span>
-              {avviso}
-              {avviso.endsWith("Accedi.") && (
-                <button type="button" onClick={() => cambiaScheda("accedi")} className="ml-1 font-semibold underline">
-                  Vai ad Accedi
-                </button>
-              )}
-            </span>
-          </p>
-        )}
-        {reg && <TextField name="nome" etichetta="Nome" autoComplete="name" aiuto="Lo vedrai nella tua libreria." {...campo("nome")} />}
-        <TextField name="email" etichetta="Email" type="email" inputMode="email" autoComplete="email" {...campo("email")} />
-        <PasswordField name="password" etichetta="Password" autoComplete={reg ? "new-password" : "current-password"} {...campo("password")} />
-        {reg && <PasswordField name="ripeti" etichetta="Ripeti la password" autoComplete="new-password" {...campo("ripeti")} />}
-        {!reg && (
-          <button type="button" onClick={dimenticata} className="-mt-1 self-start py-2 text-piccolo font-semibold text-ambra hover:underline">
-            Hai dimenticato la password?
+  const avvisoBox = avviso && (
+    <p role="alert" className="flex items-start gap-2 rounded-m bg-errore-tenue p-3 text-piccolo text-errore">
+      <IconaAvviso size={18} className="mt-0.5 shrink-0" />
+      <span>
+        {avviso}
+        {avviso.endsWith("Accedi.") && (
+          <button type="button" onClick={() => cambiaScheda("accedi")} className="ml-1 font-semibold underline">
+            Vai ad Accedi
           </button>
         )}
-        <Button type="submit" largo loading={pending}>
-          {pending ? (reg ? "Creazione dell'account…" : "Accesso in corso…") : reg ? "Crea il tuo account" : "Accedi"}
-        </Button>
-      </form>
+      </span>
+    </p>
+  );
+
+  const formAccedi = (
+    <form ref={rifAccedi} noValidate onSubmit={invia} className="flex flex-col gap-4">
+      {scheda === "accedi" && avvisoBox}
+      {nota && <NotaConferma email={nota.email} inviataAlle={nota.inviataAlle} />}
+      <TextField name="email" etichetta="Email" type="email" inputMode="email" autoComplete="email" {...campo("email")} />
+      <PasswordField name="password" etichetta="Password" autoComplete="current-password" {...campo("password")} />
+      <button type="button" onClick={dimenticata} className="-mt-1 self-start py-2 text-piccolo font-semibold text-ambra hover:underline">
+        Hai dimenticato la password?
+      </button>
+      <Button type="submit" largo loading={pending && scheda === "accedi"}>
+        {pending && scheda === "accedi" ? "Accesso in corso…" : "Accedi"}
+      </Button>
+    </form>
+  );
+
+  const formRegistrati = (
+    <form ref={rifRegistrati} noValidate onSubmit={invia} className="flex flex-col gap-4">
+      {scheda === "registrati" && avvisoBox}
+      <TextField name="nome" etichetta="Nome" autoComplete="name" aiuto="Lo vedrai nella tua libreria." {...campo("nome")} />
+      <TextField name="email" etichetta="Email" type="email" inputMode="email" autoComplete="email" {...campo("email")} />
+      <PasswordField name="password" etichetta="Password" autoComplete="new-password" {...campo("password")} />
+      <PasswordField name="ripeti" etichetta="Ripeti la password" autoComplete="new-password" {...campo("ripeti")} />
+      <Button type="submit" largo loading={pending && scheda === "registrati"}>
+        {pending && scheda === "registrati" ? "Creazione dell'account…" : "Crea il tuo account"}
+      </Button>
+    </form>
+  );
+
+  return (
+    <div className="w-full">
+      {creato && (
+        <TimedNotice title="Account creato" onExpire={dopoAvviso} onClose={dopoAvviso}>
+          Ti abbiamo scritto a <strong className="font-semibold text-inchiostro">{creato.email}</strong>: apri il link per confermare.
+        </TimedNotice>
+      )}
+      <Marchio />
+      <p className="mt-6 font-serif text-h2 font-semibold">La tua libreria ti aspetta.</p>
+      <SchedeAuth className="mt-6" scheda={scheda} onCambia={cambiaScheda} pannelli={{ accedi: formAccedi, registrati: formRegistrati }} />
       <div className="my-6 flex items-center gap-3 text-piccolo text-inchiostro-3" aria-hidden="true">
         <span className="h-px flex-1 bg-linea" />
         oppure
@@ -166,35 +196,36 @@ export function LoginForm() {
   );
 }
 
-function ControllaEmail({ email, onAltra }: { email: string; onAltra: () => void }) {
-  const [attesa, setAttesa] = useState(60);
+/** Nota fissa sopra i campi di Accedi: conferma l'email, con «Invia di nuovo» (60 s tra un invio e l'altro). */
+export function NotaConferma({ email, inviataAlle }: { email: string; inviataAlle: number | null }) {
   const toast = useToast();
+  const [ultimo, setUltimo] = useState<number | null>(inviataAlle);
+  const [ora, setOra] = useState(() => Date.now());
+  const restanti = ultimo ? Math.max(0, 60 - Math.floor((ora - ultimo) / 1000)) : 0;
   useEffect(() => {
-    if (attesa <= 0) return;
-    const t = setTimeout(() => setAttesa((a) => a - 1), 1000);
+    if (restanti <= 0) return;
+    const t = setTimeout(() => setOra(Date.now()), 1000);
     return () => clearTimeout(t);
-  }, [attesa]);
+  }, [restanti, ora]);
   return (
-    <div className="w-full text-center">
-      <Marchio />
-      <h1 className="mt-8 font-serif text-h1 font-semibold">Controlla la tua email</h1>
-      <p className="mt-3 text-inchiostro-2">Abbiamo scritto a {email}. Apri il link per confermare l&apos;account e iniziare.</p>
-      <div className="mt-8 flex flex-col gap-3">
-        <Button
-          variante="secondario"
-          disabled={attesa > 0}
+    <p className="flex items-start gap-2 rounded-m bg-letto-tenue p-3 text-piccolo text-letto">
+      <IconaAereo size={18} className="mt-0.5 shrink-0" />
+      <span>
+        Conferma l&apos;email che ti abbiamo mandato, poi accedi.{" "}
+        <button
+          type="button"
+          disabled={restanti > 0}
           onClick={async () => {
+            setUltimo(Date.now());
+            setOra(Date.now());
             const r = await inviaDiNuovo(email);
-            toast(r.ok ? { testo: "Email inviata di nuovo." } : { testo: "Non riusciamo a salvare. Controlla la connessione.", tipo: "errore" });
-            setAttesa(60);
+            if (!r.ok) toast({ testo: "Non riusciamo a salvare. Controlla la connessione.", tipo: "errore" });
           }}
+          className="font-semibold underline underline-offset-2 disabled:no-underline disabled:opacity-70"
         >
-          {attesa > 0 ? `Invia di nuovo (${attesa} s)` : "Invia di nuovo"}
-        </Button>
-        <Button variante="testo" onClick={onAltra}>
-          Usa un&apos;altra email
-        </Button>
-      </div>
-    </div>
+          {restanti > 0 ? `Invia di nuovo (${restanti})` : "Invia di nuovo"}
+        </button>
+      </span>
+    </p>
   );
 }

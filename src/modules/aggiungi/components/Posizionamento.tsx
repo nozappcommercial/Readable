@@ -5,7 +5,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransitio
 import { IconButton, cx } from "@/ui/Button";
 import { BookCover } from "@/ui/Copertine";
 import { IconaAvanti, IconaIndietro } from "@/ui/icone";
-import { Asse, BookSpine } from "@/ui/Scaffale";
+import { Asse } from "@/ui/Scaffale";
+import { ElementoScaffale } from "@/ui/Disposizioni";
+import { costruisciElementi } from "@/modules/libreria/elementi";
 import { useToast } from "@/ui/Toast";
 import type { StatoLibro } from "@/ui/Stato";
 import type { LibroVisuale } from "@/modules/libro/types";
@@ -41,7 +43,9 @@ export function Posizionamento({
   const indiceScaffale = Math.max(0, scaffali.findIndex((s) => s.id === scelto));
   const scaffale = scaffali[indiceScaffale];
   const prossimo = scaffali[indiceScaffale + 1] ?? null;
-  const n = scaffale.libri.length;
+  // Si conta per posti: una pila è un posto solo.
+  const elementi = costruisciElementi(scaffale.libri);
+  const n = elementi.length;
   const [pos, setPos] = useState(n); // in fondo
   const [trascina, setTrascina] = useState<{ x: number; y: number } | null>(null);
   const [mano, setMano] = useState<number | null>(null);
@@ -63,8 +67,9 @@ export function Posizionamento({
     (id: string) => {
       setScelto(id);
       const s = scaffali.find((x) => x.id === id);
-      setPos(s ? s.libri.length : 0);
-      setAnnuncio(`${s?.name}: posizione ${(s?.libri.length ?? 0) + 1} di ${(s?.libri.length ?? 0) + 1}.`);
+      const posti = s ? costruisciElementi(s.libri).length : 0;
+      setPos(posti);
+      setAnnuncio(`${s?.name}: posizione ${posti + 1} di ${posti + 1}.`);
     },
     [scaffali],
   );
@@ -203,7 +208,7 @@ export function Posizionamento({
       <div className="flex-1 overflow-y-auto px-5 pb-48 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <p className="text-piccolo text-inchiostro-2">Trascina il libro tra due dorsi; vicino al bordo lo scaffale scorre. Puoi anche toccare un punto o usare le frecce.</p>
-          <div role="radiogroup" aria-label="Scaffale" className="senza-barra -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-0.5">
+          <div role="radiogroup" aria-label="Scaffale" className="senza-barra -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-0.5">
             {scaffali.map((s) => {
               const sel = s.id === scaffale.id;
               return (
@@ -256,13 +261,12 @@ export function Posizionamento({
             >
               <div ref={fila} onScroll={misura} className="senza-barra overflow-x-auto overscroll-x-contain">
                 <div className="flex min-h-[196px] w-max min-w-full items-end px-4 pt-5" style={{ transform: "perspective(700px) rotateX(5deg)", transformOrigin: "bottom" }}>
-                  {scaffale.libri.map((l, i) => (
-                    <span key={l.id} className="flex items-end">
+                  {elementi.map((item, i) => (
+                    <span key={item.id} className="flex items-end">
                       {i === pos && <Varco rif={varco} />}
-                      <BookSpine
-                        data-dorso
-                        libro={l.book}
-                        inLettura={l.status === "reading"}
+                      <ElementoScaffale
+                        data-dorso=""
+                        item={item}
                         className="mx-[1.5px]"
                         onClick={() => {
                           setPos(i);
@@ -292,9 +296,11 @@ export function Posizionamento({
             <div ref={zonaProssimo} className="mt-10 opacity-55" aria-hidden="true">
               <p className="mb-2 font-serif text-h3 font-semibold">{prossimo.name}</p>
               <div className="flex min-h-[150px] items-end gap-[3px] overflow-hidden rounded-t-m bg-parete px-4 pt-4">
-                {prossimo.libri.slice(0, 24).map((l) => (
-                  <BookSpine key={l.id} libro={l.book} statico scala={0.8} />
-                ))}
+                {costruisciElementi(prossimo.libri)
+                  .slice(0, 24)
+                  .map((item) => (
+                    <ElementoScaffale key={item.id} item={item} scala={0.8} tabIndex={-1} />
+                  ))}
               </div>
               <Asse />
             </div>

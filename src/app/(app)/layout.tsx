@@ -1,20 +1,11 @@
-import { Suspense } from "react";
-import { BottomNav, Sidebar } from "@/ui/Navigazione";
+import { GuscioApp } from "@/core/components/GuscioApp";
 import { InvitoInstallazione } from "@/core/components/InvitoInstallazione";
 
-/** App dei lettori: Sidebar da 1024 px, BottomNav sotto. Il contenuto scorre sotto la pillola. */
+/** App dei lettori: AppNav (pannello flottante da 768 px, pillola in basso sotto). */
 export default function AppLayout({ children, modal }: LayoutProps<"/"> & { modal: React.ReactNode }) {
   return (
     <>
-      <Suspense>
-        <Sidebar />
-      </Suspense>
-      <div className="lg:pl-[248px]">
-        <main className="pb-nav mx-auto w-full max-w-[1280px] px-5 pt-6 lg:px-10 lg:pt-10">{children}</main>
-      </div>
-      <Suspense>
-        <BottomNav />
-      </Suspense>
+      <GuscioApp>{children}</GuscioApp>
       <InvitoInstallazione />
       {modal}
     </>

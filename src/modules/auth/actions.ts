@@ -28,7 +28,7 @@ export async function accedi(email: string, password: string, next?: string): Pr
   redirect(destinazione(next));
 }
 
-export type EsitoRegistrazione = { errore?: "esistente" | "debole" | "rete"; conferma?: boolean } | undefined;
+export type EsitoRegistrazione = { errore?: "esistente" | "debole" | "rete"; conferma?: boolean; sessione?: boolean } | undefined;
 
 /** Registrazione: il nome va in profilo.nome_visualizzato (trigger). */
 export async function registrati(nome: string, email: string, password: string, next?: string): Promise<EsitoRegistrazione> {
@@ -49,7 +49,8 @@ export async function registrati(nome: string, email: string, password: string, 
   }
   // Supabase non dice se l'email esiste già quando la conferma è attiva: identities vuote = già registrata.
   if (data.user && data.user.identities?.length === 0) return { errore: "esistente" };
-  if (data.session) redirect("/onboarding");
+  // Con la conferma email disattivata c'è già una sessione: il client va a /onboarding allo scadere del popup.
+  if (data.session) return { sessione: true };
   return { conferma: true };
 }
 

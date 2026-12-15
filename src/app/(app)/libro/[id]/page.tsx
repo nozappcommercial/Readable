@@ -19,7 +19,7 @@ async function Contenuto({ params }: { params: Promise<{ id: string }> }) {
 
 function Scheletro() {
   return (
-    <div className="-mx-5 -mt-6 lg:-mx-10 lg:-mt-10 lg:flex">
+    <div className="-mx-4 -mt-6 md:-mx-12 md:-mt-10 lg:flex">
       <Annuncio>Caricamento del libro</Annuncio>
       <div className="flex h-[400px] items-center justify-center bg-carta-bassa lg:h-screen lg:w-[45%]" style={{ perspective: 600 }}>
         <Skeleton className="h-[220px] w-[146px]" style={{ transform: "rotateY(24deg)" }} />

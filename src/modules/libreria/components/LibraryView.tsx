@@ -7,7 +7,10 @@ import { Button, LinkButton, cx } from "@/ui/Button";
 import { Chip } from "@/ui/Chip";
 import { BookCover } from "@/ui/Copertine";
 import { IconaCodiceBarre, IconaPiu, IconaTastiera } from "@/ui/icone";
-import { BookSpine, DorsoMancante, ShelfRow, Vano } from "@/ui/Scaffale";
+import { DorsoMancante, ShelfRow, Vano } from "@/ui/Scaffale";
+import { ElementoScaffale } from "@/ui/Disposizioni";
+import { createPortal } from "react-dom";
+import { costruisciElementi, postoInPila } from "../elementi";
 import { useToast } from "@/ui/Toast";
 import { Avatar, Card, EmptyState, ProgressBar } from "@/ui/Varie";
 import type { StatoLibro } from "@/ui/Stato";
@@ -60,7 +63,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
       .filter((s) => filtro === "tutti" || s.libri.length > 0);
   }, [dati.scaffali, filtro, scaffaleParam]);
 
-  // La BottomNav si nasconde in modalità riordina.
+  // Su mobile la navigazione in basso si nasconde in modalità riordina.
   useEffect(() => {
     document.documentElement.toggleAttribute("data-riordina", riordina);
     return () => document.documentElement.removeAttribute("data-riordina");
@@ -147,7 +150,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
               </Button>
             </div>
           )}
-          <Link href="/profilo" aria-label={`Profilo di ${nome ?? "lettore"}`} className="rounded-full lg:hidden">
+          <Link href="/profilo" aria-label={`Profilo di ${nome ?? "lettore"}`} className="rounded-full md:hidden">
             <Avatar nome={nome} size={44} />
           </Link>
         </header>
@@ -157,7 +160,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
         ) : (
           <>
             <div className="mt-5 lg:flex lg:items-center lg:gap-4">
-              <div role="group" aria-label="Filtra per stato" className="senza-barra -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 lg:mx-0 lg:px-0">
+              <div role="group" aria-label="Filtra per stato" className="senza-barra -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 md:-mx-12 md:px-12 lg:mx-0 lg:px-0">
                 {FILTRI.map((f) => (
                   <Chip key={f.valore} selezionato={filtro === f.valore} conta={conta[f.valore]} onClick={() => setFiltro(f.valore)}>
                     {f.etichetta}
@@ -283,21 +286,38 @@ function Scaffale({
   onLungaPressione: () => void;
   onTutti: () => void;
 }) {
+  const elementi = useMemo(() => costruisciElementi(scaffale.libri), [scaffale.libri]);
   const [attivo, setAttivo] = useState(0);
+  const [menuPila, setMenuPila] = useState<string | null>(null);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const lunga = useRef<{ t: ReturnType<typeof setTimeout>; scattata: boolean } | null>(null);
   const router = useRouter();
 
   function tasto(e: KeyboardEvent<HTMLDivElement>) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    if (!(e.target instanceof HTMLButtonElement) || !e.target.dataset.libro) return;
+    if (!(e.target instanceof HTMLButtonElement) || !e.target.dataset.posto) return;
     e.preventDefault();
-    const n = Math.max(0, Math.min(scaffale.libri.length - 1, attivo + (e.key === "ArrowRight" ? 1 : -1)));
+    const n = Math.max(0, Math.min(elementi.length - 1, attivo + (e.key === "ArrowRight" ? 1 : -1)));
     setAttivo(n);
     const el = refs.current[n];
     el?.focus();
     el?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }
+
+  const pressione = {
+    onPointerDown: () => {
+      const t = setTimeout(() => {
+        if (lunga.current) lunga.current.scattata = true;
+        navigator.vibrate?.(20);
+        onLungaPressione();
+      }, 500);
+      lunga.current = { t, scattata: false };
+    },
+    onPointerUp: () => lunga.current && clearTimeout(lunga.current.t),
+    onPointerLeave: () => lunga.current && clearTimeout(lunga.current.t),
+    onPointerCancel: () => lunga.current && clearTimeout(lunga.current.t),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
 
   return (
     <section id={`scaffale-${scaffale.id}`} aria-label={`Scaffale ${scaffale.name}`} className="scroll-mt-6">
@@ -307,7 +327,7 @@ function Scaffale({
           {plurLibri(scaffale.libri.length)} ›
         </button>
       </div>
-      {scaffale.libri.length === 0 ? (
+      {elementi.length === 0 ? (
         <Vano>
           <DorsoMancante>
             <IconaPiu size={18} />
@@ -316,40 +336,90 @@ function Scaffale({
         </Vano>
       ) : (
         <ShelfRow nome={scaffale.name} onTasto={tasto}>
-          {scaffale.libri.map((l, i) => (
-            <ViewTransition key={l.id} name={`libro-${l.id}`}>
-              <BookSpine
-                ref={(el) => {
-                  refs.current[i] = el;
-                }}
-                data-libro={l.id}
-                libro={l.book}
-                inLettura={l.status === "reading"}
-                tabIndex={i === attivo ? 0 : -1}
-                className={cx("hover:-translate-y-1.5", evidenzia === l.id && "posa-libro")}
-                onFocus={() => setAttivo(i)}
-                onPointerDown={() => {
-                  const t = setTimeout(() => {
-                    if (lunga.current) lunga.current.scattata = true;
-                    navigator.vibrate?.(20);
-                    onLungaPressione();
-                  }, 500);
-                  lunga.current = { t, scattata: false };
-                }}
-                onPointerUp={() => lunga.current && clearTimeout(lunga.current.t)}
-                onPointerLeave={() => lunga.current && clearTimeout(lunga.current.t)}
-                onPointerCancel={() => lunga.current && clearTimeout(lunga.current.t)}
-                onContextMenu={(e) => e.preventDefault()}
-                onClick={() => {
-                  if (lunga.current?.scattata) return;
-                  router.push(`/libro/${l.id}`);
-                }}
-              />
-            </ViewTransition>
-          ))}
+          {elementi.map((item, i) => {
+            const comune = {
+              ref: (el: HTMLButtonElement | null) => {
+                refs.current[i] = el;
+              },
+              "data-posto": item.id,
+              tabIndex: i === attivo ? 0 : -1,
+              onFocus: () => setAttivo(i),
+              ...pressione,
+            };
+            if (item.type === "pila") {
+              return (
+                <div key={item.id} className="relative">
+                  <ElementoScaffale
+                    item={item}
+                    {...comune}
+                    aria-haspopup="menu"
+                    aria-expanded={menuPila === item.id}
+                    className={cx("hover:-translate-y-1", item.libri.some((l) => l.id === evidenzia) && "posa-libro")}
+                    onClick={() => {
+                      if (lunga.current?.scattata) return;
+                      setMenuPila(menuPila === item.id ? null : item.id);
+                    }}
+                  />
+                  {menuPila === item.id && <MenuPila libri={item.libri} onChiudi={() => setMenuPila(null)} />}
+                </div>
+              );
+            }
+            const l = item.libro;
+            return (
+              <ViewTransition key={item.id} name={`libro-${l.id}`}>
+                <ElementoScaffale
+                  item={item}
+                  {...comune}
+                  data-libro={l.id}
+                  className={cx("hover:-translate-y-1.5", evidenzia === l.id && "posa-libro")}
+                  onClick={() => {
+                    if (lunga.current?.scattata) return;
+                    router.push(`/libro/${l.id}`);
+                  }}
+                />
+              </ViewTransition>
+            );
+          })}
         </ShelfRow>
       )}
     </section>
+  );
+}
+
+/** Fuori da «Riordina», toccare una pila apre un piccolo menu con i suoi libri. */
+function MenuPila({ libri, onChiudi }: { libri: LibroInScaffale[]; onChiudi: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    const fuori = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && onChiudi();
+    const tasto = (e: globalThis.KeyboardEvent) => {
+      const voci = [...(ref.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
+      const i = voci.indexOf(document.activeElement as HTMLElement);
+      if (e.key === "Escape") onChiudi();
+      else if (e.key === "ArrowDown") voci[(i + 1) % voci.length]?.focus();
+      else if (e.key === "ArrowUp") voci[(i - 1 + voci.length) % voci.length]?.focus();
+    };
+    document.addEventListener("pointerdown", fuori);
+    document.addEventListener("keydown", tasto);
+    return () => {
+      document.removeEventListener("pointerdown", fuori);
+      document.removeEventListener("keydown", tasto);
+    };
+  }, [onChiudi]);
+  return createPortal(
+    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-l border border-linea bg-carta-alta p-1.5 shadow-3">
+      <p className="px-3 pb-1 pt-2 text-didascalia font-semibold text-inchiostro-2">Pila di {libri.length} libri</p>
+      {libri.map((l, i) => (
+        <Link key={l.id} role="menuitem" href={`/libro/${l.id}`} className="flex min-h-12 items-center gap-3 rounded-m px-3 hover:bg-carta-bassa focus:bg-carta-bassa">
+          <BookCover libro={l.book} larghezza={28} className="w-7 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-piccolo font-semibold">{l.book.title}</span>
+            <span className="block text-didascalia text-inchiostro-3">{postoInPila(i, libri.length)}</span>
+          </span>
+        </Link>
+      ))}
+    </div>,
+    document.body,
   );
 }
 
