@@ -19,6 +19,7 @@ import type { DatiLibreria, InLettura, LibroInScaffale, ScaffaleConLibri } from 
 import { FoglioNomeScaffale, FoglioSpostaScaffale } from "./FogliScaffale";
 import { Riordina } from "./Riordina";
 import { SelettoreScaffale } from "./SelettoreScaffale";
+import { Presenza } from "@/ui/presenza";
 
 type Filtro = "tutti" | Extract<StatoLibro, "reading" | "to_read" | "read">;
 
@@ -357,7 +358,7 @@ function Scaffale({
                       setMenuPila(menuPila === item.id ? null : item.id);
                     }}
                   />
-                  {menuPila === item.id && <MenuPila libri={item.libri} onChiudi={() => setMenuPila(null)} />}
+                  <Presenza aperto={menuPila === item.id}>{(uscita) => <MenuPila libri={item.libri} uscita={uscita} onChiudi={() => setMenuPila(null)} />}</Presenza>
                 </div>
               );
             }
@@ -384,7 +385,7 @@ function Scaffale({
 }
 
 /** Fuori da «Riordina», toccare una pila apre un piccolo menu con i suoi libri. */
-function MenuPila({ libri, onChiudi }: { libri: LibroInScaffale[]; onChiudi: () => void }) {
+function MenuPila({ libri, onChiudi, uscita }: { libri: LibroInScaffale[]; onChiudi: () => void; uscita: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
@@ -404,7 +405,7 @@ function MenuPila({ libri, onChiudi }: { libri: LibroInScaffale[]; onChiudi: () 
     };
   }, [onChiudi]);
   return createPortal(
-    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
+    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} data-uscita={uscita || undefined} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
       <p className="px-3 pb-1 pt-2 text-didascalia font-semibold text-inchiostro-2">Pila di {libri.length} libri</p>
       {libri.map((l, i) => (
         <Link key={l.id} role="menuitem" href={`/libro/${l.id}`} className="flex min-h-12 items-center gap-3 rounded-m px-3 hover:bg-carta-bassa focus:bg-carta-bassa">

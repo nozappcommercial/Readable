@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./Button";
+import { usePresenza } from "./presenza";
 
 const FOCALIZZABILI = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -48,29 +49,6 @@ function useModale(aperto: boolean, onChiudi: () => void, contenitore: RefObject
   }, [aperto, onChiudi, contenitore, focusIniziale]);
 }
 
-/** Mantiene montato il contenuto durante l'animazione d'uscita. */
-function usePresenza(aperto: boolean, durata = 300) {
-  const [montato, setMontato] = useState(aperto);
-  const [uscita, setUscita] = useState(false);
-  useEffect(() => {
-    if (aperto) {
-      queueMicrotask(() => {
-        setMontato(true);
-        setUscita(false);
-      });
-      return;
-    }
-    if (!montato) return;
-    queueMicrotask(() => setUscita(true));
-    const t = setTimeout(() => {
-      setMontato(false);
-      setUscita(false);
-    }, durata);
-    return () => clearTimeout(t);
-  }, [aperto, montato, durata]);
-  return { montato, uscita };
-}
-
 type ModaleProps = {
   aperto: boolean;
   onChiudi: () => void;
@@ -89,7 +67,7 @@ export function Dialog({ aperto, onChiudi, titolo, descrizione, children, azioni
   const ref = useRef<HTMLDivElement>(null);
   const idTitolo = useId();
   const idDesc = useId();
-  const { montato, uscita } = usePresenza(aperto, 200);
+  const { montato, uscita } = usePresenza(aperto, 240);
   useModale(aperto, onChiudi, ref, focusIniziale);
   if (!montato) return null;
 

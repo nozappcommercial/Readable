@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const chiudi = useCallback((id: number) => {
     setVoci((v) => v.map((x) => (x.id === id ? { ...x, uscita: true } : x)));
-    setTimeout(() => setVoci((v) => v.filter((x) => x.id !== id)), 240);
+    setTimeout(() => setVoci((v) => v.filter((x) => x.id !== id)), 260);
   }, []);
 
   const mostra = useCallback((t: ToastOpzioni) => {
