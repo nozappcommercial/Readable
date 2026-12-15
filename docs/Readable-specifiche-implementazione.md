@@ -564,7 +564,7 @@ BookDetailPage
 - **Accesso:** utente autenticato.
 - **Struttura:**
   - header «Consigli» + «Scelti dai tuoi gusti: {generi_preferiti}»;
-  - **«Dai tuoi autori preferiti»:** carosello orizzontale (`ul`, card larghe 150, gap 16, scroll‑snap start) di libri degli `autori_preferiti` e degli autori dei `libri_amati`, escludendo quelli già in libreria. Ogni card ha copertina 150, titolo, autore, la riga «perché» (icona lampadina ambra + testo) e il pulsante secondario «Aggiungi», che apre `/aggiungi/{isbn}`;
+  - **«Dai tuoi autori preferiti»:** carosello orizzontale (`ul`, card larghe 116 su mobile e 116–128 nella griglia desktop, gap 16, scroll‑snap start; strette apposta perché le copertine di Google Books sono miniature di circa 128 px e più grandi si vedono sgranate) di libri degli `autori_preferiti` e degli autori dei `libri_amati`, escludendo quelli già in libreria. Ogni card ha copertina 150, titolo, autore, la riga «perché» (icona lampadina ambra + testo) e il pulsante secondario «Aggiungi», che apre `/aggiungi/{isbn}`;
   - **«Dal blog, sui generi che ami»:** `ArticleCard` di articoli pubblicati con genere in `generi_preferiti`, con la riga «perché»;
   - card finale «I consigli non ti somigliano?» / «Aggiorna generi e autori preferiti» → `/profilo#gusti`.
 - **Regole e testi «perché te lo consigliamo»:**
