@@ -12,7 +12,7 @@ import { ElementoScaffale } from "@/ui/Disposizioni";
 import { createPortal } from "react-dom";
 import { costruisciElementi, postoInPila } from "../elementi";
 import { useToast } from "@/ui/Toast";
-import { Avatar, Card, EmptyState, ProgressBar } from "@/ui/Varie";
+import { Card, EmptyState, ProgressBar } from "@/ui/Varie";
 import type { StatoLibro } from "@/ui/Stato";
 import { spostaScaffale } from "../actions";
 import type { DatiLibreria, InLettura, LibroInScaffale, ScaffaleConLibri } from "../types";
@@ -31,7 +31,7 @@ const FILTRI: { valore: Filtro; etichetta: string }[] = [
 
 const plurLibri = (n: number) => (n === 1 ? "1 libro" : `${n} libri`);
 
-export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string | null }) {
+export function LibraryView({ dati }: { dati: DatiLibreria }) {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
@@ -150,9 +150,6 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
               </Button>
             </div>
           )}
-          <Link href="/profilo" aria-label={`Profilo di ${nome ?? "lettore"}`} className="rounded-full md:hidden">
-            <Avatar nome={nome} size={44} />
-          </Link>
         </header>
 
         {vuota ? (
