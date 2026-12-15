@@ -205,7 +205,6 @@ function Libro({ libro, rot, ridotto, onPronto }: { libro: LibroScena; rot: Muta
       }
     }
     g.rotation.set(rad(r.x + ox), rad(r.y + oy), 0);
-    g.scale.setScalar(r.zoom);
     if (animando) invalidate();
   });
 
@@ -214,6 +213,30 @@ function Libro({ libro, rot, ridotto, onPronto }: { libro: LibroScena; rot: Muta
       <mesh geometry={geometria} material={materiali} castShadow />
     </group>
   );
+}
+
+/**
+ * Libro e ombra nello stesso gruppo: lo zoom scala il gruppo, quindi l'ombra resta appoggiata sotto il libro
+ * e cresce o si riduce con lui (prima scalava solo il libro: ingrandendo affondava nel piano, rimpicciolendo restava sospeso).
+ * La scala raggiunge `rot.zoom` con un'interpolazione morbida (istantanea con movimento ridotto).
+ */
+function Palco({ rot, ridotto, children }: { rot: MutableRefObject<Rotazione>; ridotto: boolean; children: React.ReactNode }) {
+  const gruppo = useRef<THREE.Group>(null);
+  useFrame((stato, delta) => {
+    const g = gruppo.current;
+    if (!g) return;
+    const obiettivo = rot.current.zoom;
+    const attuale = g.scale.x;
+    if (Math.abs(obiettivo - attuale) < 0.0005) {
+      if (attuale !== obiettivo) g.scale.setScalar(obiettivo);
+      return;
+    }
+    // Circa il 90 % della distanza in 160 ms, indipendente dai fotogrammi al secondo.
+    const k = ridotto ? 1 : 1 - Math.pow(0.0005, delta);
+    g.scale.setScalar(attuale + (obiettivo - attuale) * k);
+    stato.invalidate();
+  });
+  return <group ref={gruppo}>{children}</group>;
 }
 
 export default function Scena({
@@ -251,8 +274,11 @@ export default function Scena({
       <directionalLight color="#fff1dc" intensity={1.1} position={[3, 4, 5]} />
       <directionalLight intensity={0.35} position={[-4, 1, 2]} />
       {conAmbiente && <hemisphereLight args={["#fff6ea", "#d6c09f", 0.3]} />}
-      <Libro libro={libro} rot={rot} ridotto={ridotto} onPronto={onPronto} />
-      <ContactShadows position={[0, -h / 2 - 0.05, 0]} opacity={0.35} blur={2.5} far={4} frames={1} scale={6} />
+      <Palco rot={rot} ridotto={ridotto}>
+        <Libro libro={libro} rot={rot} ridotto={ridotto} onPronto={onPronto} />
+        {/* Ricalcolata a ogni fotogramma disegnato (la scena disegna solo quando si muove): segue rotazione e zoom. */}
+        <ContactShadows position={[0, -h / 2 - 0.05, 0]} opacity={0.35} blur={2.5} far={4} frames={Infinity} resolution={256} scale={6} />
+      </Palco>
     </Canvas>
   );
 }

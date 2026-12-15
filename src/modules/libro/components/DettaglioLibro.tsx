@@ -144,15 +144,10 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
 
         <section>
           <h2 className="mb-1 text-piccolo font-semibold">Il tuo voto</h2>
-          <div className="-ml-2.5 flex items-center gap-2">
-            <RatingStars valore={voto} onCambia={nuovoVoto} />
-            {voto ? (
-              <span aria-hidden="true" className="text-piccolo text-inchiostro-2 tabular">
-                {voto.toLocaleString("it-IT", { minimumFractionDigits: 1 })}
-              </span>
-            ) : null}
+          <div className="-ml-2.5">
+            <RatingStars valore={voto} onCambia={nuovoVoto} mostraValore />
           </div>
-          <p className="mt-1 text-didascalia text-inchiostro-3">Tocca la metà sinistra di una stella per la mezza stella.</p>
+          <p className="mt-1 text-didascalia text-inchiostro-3">Tocca di nuovo la stessa stella per il mezzo voto.</p>
         </section>
 
         <dl className="divide-y divide-linea rounded-lg border border-linea bg-carta-alta">

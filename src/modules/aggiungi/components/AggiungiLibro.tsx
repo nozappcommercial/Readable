@@ -9,9 +9,10 @@ import { Segmented } from "@/ui/Segmented";
 import { cercaLibro } from "../actions";
 import { formattaIsbn, isbnValido, soloCifre } from "../isbn";
 import { FotocameraNegata, Scanner } from "./Scanner";
+import { RicercaTitolo } from "./RicercaTitolo";
 import { precaricaScena, quandoLibero } from "@/modules/libro3d/precarica";
 
-type Modo = "scansione" | "isbn";
+type Modo = "scansione" | "isbn" | "titolo";
 type Stato = { fase: "pronto" } | { fase: "cerco"; isbn: string } | { fase: "non_trovato" } | { fase: "servizio"; isbn: string };
 
 function haFotocamera() {
@@ -20,13 +21,13 @@ function haFotocamera() {
 
 /**
  * «Aggiungi un libro»: a pieno schermo su mobile (senza navigazione), dialogo di 560 px su desktop.
- * Schede «Scansiona» | «Inserisci ISBN» sincronizzate con ?modo=.
+ * Schede «Scansiona» | «ISBN» | «Titolo» sincronizzate con ?modo=.
  */
 export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const richiesto = params.get("modo");
-  const [modo, setModo] = useState<Modo>(() => (richiesto === "scansione" || richiesto === "isbn" ? richiesto : haFotocamera() ? "scansione" : "isbn"));
+  const [modo, setModo] = useState<Modo>(() => (richiesto === "scansione" || richiesto === "isbn" || richiesto === "titolo" ? richiesto : haFotocamera() ? "scansione" : "isbn"));
   const [camera, setCamera] = useState<"spenta" | "attiva" | "negata">("spenta");
   // Mentre si cerca il libro, il motore dell'anteprima 3D si scarica in background.
   useEffect(() => quandoLibero(() => void precaricaScena()), []);
@@ -150,7 +151,8 @@ export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
               onCambia={cambiaModo}
               opzioni={[
                 { valore: "scansione", etichetta: "Scansiona", controlla: "pannello-aggiungi" },
-                { valore: "isbn", etichetta: "Inserisci ISBN", controlla: "pannello-aggiungi" },
+                { valore: "isbn", etichetta: "ISBN", controlla: "pannello-aggiungi" },
+                { valore: "titolo", etichetta: "Titolo", controlla: "pannello-aggiungi" },
               ]}
             />
             <div id="pannello-aggiungi" role="tabpanel" className="mt-6">
@@ -165,6 +167,8 @@ export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
                     </Button>
                   </div>
                 )
+              ) : modo === "titolo" ? (
+                <RicercaTitolo onScegli={(codice) => cerca(codice)} />
               ) : (
                 <form
                   noValidate

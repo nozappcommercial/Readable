@@ -228,12 +228,22 @@ export const BookModel3D = forwardRef<ControlliModello, Props>(function BookMode
     vaiA(r.x, r.y + 180, ridotto ? 1 : 480);
   }
 
-  function rotella(e: React.WheelEvent) {
-    if (!interattivo) return;
-    const r = rot.current;
-    r.zoom = Math.max(0.8, Math.min(1.6, r.zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
-    r.sveglia?.();
-  }
+  // Rotella e trackpad: lo zoom resta sul modello e la pagina non scorre. React registra `wheel` come passivo
+  // (da lì `preventDefault` non ferma lo scorrimento), quindi l'ascoltatore è nativo e non passivo.
+  useEffect(() => {
+    const el = contenitore.current;
+    if (!el || !interattivo) return;
+    function rotella(e: WheelEvent) {
+      e.preventDefault();
+      const r = rot.current;
+      // Proporzionale a quanto si gira (i trackpad mandano tanti piccoli passi), con un tetto per tacca.
+      const passo = Math.max(-60, Math.min(60, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY));
+      r.zoom = Math.max(0.8, Math.min(1.6, r.zoom * Math.exp(-passo * 0.0025)));
+      r.sveglia?.();
+    }
+    el.addEventListener("wheel", rotella, { passive: false });
+    return () => el.removeEventListener("wheel", rotella);
+  }, [interattivo]);
 
   return (
     <div
@@ -246,7 +256,6 @@ export const BookModel3D = forwardRef<ControlliModello, Props>(function BookMode
       onPointerUp={su}
       onPointerCancel={su}
       onDoubleClick={interattivo ? gira : undefined}
-      onWheel={rotella}
     >
       {supporto === "webgl" ? (
         <>

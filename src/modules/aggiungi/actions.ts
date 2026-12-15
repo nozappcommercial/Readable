@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { impostaToast } from "@/core/auth";
 import { createClient } from "@/lib/supabase/server";
-import { libroPerIsbn } from "@/modules/libro/catalogo";
+import { cercaGoogleBooks, libroPerIsbn, type RisultatoLibro } from "@/modules/libro/catalogo";
 import type { StatoLibro } from "@/ui/Stato";
 import { normalizeIsbn } from "./isbn";
 
@@ -26,6 +26,24 @@ export async function cercaLibro(isbn: string): Promise<EsitoCerca> {
   const r = await libroPerIsbn(isbn13);
   if ("errore" in r) return { esito: r.errore };
   return { esito: "trovato", isbn13 };
+}
+
+export type RisultatoTitolo = RisultatoLibro & { isbn13: string };
+
+/**
+ * Ricerca per titolo (e autore) su Google Books, per chi non ha il libro in mano.
+ * Tiene solo i risultati con un ISBN valido (servono per l'anteprima e lo scaffale), senza doppioni.
+ */
+export async function cercaPerTitolo(q: string): Promise<RisultatoTitolo[]> {
+  const testo = q.trim().slice(0, 120);
+  if (testo.length < 3) return [];
+  const risultati = await cercaGoogleBooks(testo, 20);
+  const visti = new Set<string>();
+  return risultati.filter((r): r is RisultatoTitolo => {
+    if (!r.isbn13 || visti.has(r.isbn13)) return false;
+    visti.add(r.isbn13);
+    return true;
+  }).slice(0, 12);
 }
 
 export async function giaInLibreria(isbn13: string) {

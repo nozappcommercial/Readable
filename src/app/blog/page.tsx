@@ -89,7 +89,7 @@ export default function BlogPage(props: PageProps<"/blog">) {
   return (
     <>
       <header className="mb-5">
-        <h1 className="font-serif text-h1 font-semibold">Blog</h1>
+        <h1 className="spazio-angolo font-serif text-h1 font-semibold">Blog</h1>
         <p className="mt-1 text-inchiostro-2">Dalla redazione di Readable</p>
       </header>
       <ConfineErrore

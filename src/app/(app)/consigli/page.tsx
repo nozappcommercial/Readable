@@ -36,7 +36,7 @@ export default function ConsigliPage() {
   return (
     <>
       <header className="mb-8">
-        <h1 className="font-serif text-h1 font-semibold">Consigli</h1>
+        <h1 className="spazio-angolo font-serif text-h1 font-semibold">Consigli</h1>
       </header>
       <ConfineErrore titolo="Nessun consiglio per ora" testo="Qualcosa non ha funzionato mentre preparavamo i consigli. Riprova tra poco.">
         <Suspense fallback={<Scheletro />}>

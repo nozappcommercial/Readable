@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Cormorant_Garamond, Instrument_Sans, Newsreader } from "next/font/google";
 import { ToastProvider } from "@/ui/Toast";
@@ -5,6 +6,7 @@ import { ServiceWorker } from "@/core/components/ServiceWorker";
 import { AperturaApp, SCRIPT_APERTURA } from "@/core/components/AperturaApp";
 import { SCRIPT_TEMA } from "@/lib/tema";
 import { SincroTema } from "@/ui/tema/SincroTema";
+import { NavigazioneLettore } from "@/core/components/NavigazioneLettore";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -55,6 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SincroTema />
         <AperturaApp />
         <ToastProvider>{children}</ToastProvider>
+        <Suspense>
+          <NavigazioneLettore />
+        </Suspense>
         <ServiceWorker />
       </body>
     </html>

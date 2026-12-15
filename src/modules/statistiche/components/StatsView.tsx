@@ -61,7 +61,7 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
 
   const header = (
     <header>
-      <h1 className="font-serif text-h1 font-semibold">Statistiche</h1>
+      <h1 className="spazio-angolo font-serif text-h1 font-semibold">Statistiche</h1>
       <p className="mt-1 text-piccolo text-inchiostro-2">Aggiornate all&apos;ultima sessione</p>
     </header>
   );
