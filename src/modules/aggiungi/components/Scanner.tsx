@@ -95,11 +95,11 @@ export function Scanner({ onLetto, onChiudi, onNegato }: { onLetto: (isbn: strin
   return (
     <div className="fixed inset-0 z-[60] bg-black text-white">
       <video ref={video} className="absolute inset-0 size-full object-cover" muted playsInline aria-hidden="true" />
-      {/* Mirino 290×170 con l'esterno oscurato al 50 % */}
+      {/* Mirino 290×170: fuori dal riquadro una tinta unita nera, così si vede solo la zona da inquadrare. */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           className={cx("relative h-[170px] w-[290px] rounded-[18px] transition-colors duration-[200ms]", letto && "bg-letto/30")}
-          style={{ boxShadow: "0 0 0 100vmax rgb(0 0 0 / .5)" }}
+          style={{ boxShadow: "0 0 0 100vmax #000" }}
         >
           {(["left-0 top-0 border-l-4 border-t-4 rounded-tl-[18px]", "right-0 top-0 border-r-4 border-t-4 rounded-tr-[18px]", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-[18px]", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-[18px]"] as const).map((c) => (
             <span key={c} aria-hidden="true" className={cx("absolute size-8", letto ? "border-[#86c8a5]" : "border-white", c)} />
@@ -108,7 +108,7 @@ export function Scanner({ onLetto, onChiudi, onNegato }: { onLetto: (isbn: strin
         </div>
       </div>
       <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(12px+env(safe-area-inset-top))]">
-        <button type="button" onClick={onChiudi} aria-label="Chiudi" className="flex size-11 items-center justify-center rounded-full bg-black/40">
+        <button type="button" onClick={onChiudi} aria-label="Chiudi" className="flex size-11 items-center justify-center rounded-full bg-white/10">
           <IconaChiudi />
         </button>
         {torcia.supportata && (
@@ -117,14 +117,14 @@ export function Scanner({ onLetto, onChiudi, onNegato }: { onLetto: (isbn: strin
             onClick={cambiaTorcia}
             aria-label="Accendi la torcia"
             aria-pressed={torcia.accesa}
-            className={cx("flex size-11 items-center justify-center rounded-full", torcia.accesa ? "bg-white text-black" : "bg-black/40")}
+            className={cx("flex size-11 items-center justify-center rounded-full", torcia.accesa ? "bg-white text-black" : "bg-white/10")}
           >
             <IconaTorcia />
           </button>
         )}
       </div>
       <div className="absolute inset-x-0 top-[calc(50%-170px)] -translate-y-full px-6 text-center">
-        <p className="font-serif text-[22px] leading-[28px] [text-shadow:0_1px_8px_rgb(0_0_0/.6)]">Inquadra il codice a barre sul retro del libro</p>
+        <p className="font-serif text-[22px] leading-[28px]">Inquadra il codice a barre sul retro del libro</p>
       </div>
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-6 pb-[calc(24px+env(safe-area-inset-bottom))] text-center">
         <p role="status" className="text-piccolo font-semibold">
