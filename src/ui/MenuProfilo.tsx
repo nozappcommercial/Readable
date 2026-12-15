@@ -18,7 +18,8 @@ function voci(menu: HTMLElement | null) {
 }
 
 /**
- * Menu del profilo, sotto la pillola (desktop) o sotto l'avatar (mobile). Si apre come una goccia che cade dal pulsante
+ * Menu del profilo: `direzione="giu"` sotto l'avatar (mobile), `"su"` sopra l'avatar in basso a sinistra (desktop, `NavDesktop`).
+ * Si apre come una goccia che parte dal pulsante (cade verso il basso o sale verso l'alto)
  * (anime.js, `./animazioni/goccia`): entrata e uscita partono sempre dai valori correnti, quindi si possono interrompere.
  * `role="menu"`: frecce su/giù (anche Home/Fine) tra le voci, Esc chiude e torna al pulsante, clic fuori chiude.
  * All'apertura il focus va alla prima voce.
@@ -30,6 +31,7 @@ export function MenuProfilo({
   pulsante,
   id,
   origine,
+  direzione = "giu",
   children,
 }: {
   profilo: DatiProfilo;
@@ -39,6 +41,8 @@ export function MenuProfilo({
   id: string;
   /** Punto da cui cade la goccia (centro del pulsante, relativo al menu). */
   origine?: string;
+  /** `giu`: sotto il pulsante, allineato a destra (272 px). `su`: sopra il pulsante, allineato a sinistra (240 px). */
+  direzione?: "giu" | "su";
   /** Righe aggiuntive (tema) tra «Impostazioni» ed «Esci». */
   children?: ReactNode;
 }) {
@@ -108,8 +112,12 @@ export function MenuProfilo({
       aria-label="Profilo e impostazioni"
       data-uscita={uscita || undefined}
       onKeyDown={tasto}
-      style={{ transformOrigin: origine ?? "calc(100% - 22px) -30px" }}
-      className="absolute right-0 top-[calc(100%+8px)] z-50 w-[272px] max-w-[calc(100vw-32px)] rounded-lg border [--raggio-pannello:var(--radius-lg)] border-linea bg-carta-alta p-2 text-inchiostro shadow-3"
+      data-direzione={direzione}
+      style={{ transformOrigin: origine ?? (direzione === "su" ? "32px calc(100% + 48px)" : "calc(100% - 22px) -30px") }}
+      className={cx(
+        "absolute z-50 max-w-[calc(100vw-32px)] rounded-lg border [--raggio-pannello:var(--radius-lg)] border-linea bg-carta-alta p-2 text-inchiostro shadow-3",
+        direzione === "su" ? "bottom-[calc(100%+16px)] left-0 w-[240px]" : "right-0 top-[calc(100%+8px)] w-[272px]",
+      )}
     >
       <div className="flex items-center gap-3 px-2 pb-3 pt-2">
         <Avatar nome={profilo.nome} size={40} />

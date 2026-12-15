@@ -105,8 +105,9 @@ export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
   const valido = isbnValido(isbn);
   const mostraErrore = erroreFormato || ((cifre.length === 13 || (cifre.length === 10 && !cifre.startsWith("97"))) && !valido);
 
+  // Su mobile lo sfondo è pieno: iOS prende il colore della barra di stato dagli elementi fissi in alto.
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center lg:items-center lg:p-6">
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-carta lg:items-center lg:bg-transparent lg:p-6">
       <div className="anim-velo absolute inset-0 hidden bg-[rgb(25_15_5/.45)] lg:block" onClick={chiudi} aria-hidden="true" />
       <div
         role="dialog"

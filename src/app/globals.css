@@ -322,6 +322,50 @@ html[data-apertura] { overflow: hidden; }
 @keyframes apertura-scritta { from { transform: translateX(-8px); opacity: 0; } }
 @keyframes apertura-esce { to { opacity: 0; visibility: hidden; } }
 
+/* ---------- NavDesktop: navigazione desktop a pillola sospesa (§2) ---------- */
+/* Vetro comune a pillola e profilo: carta-alta all'84 % con sfocatura, bordo linea, ombra morbida. */
+.vetro-desktop {
+  background: var(--color-carta-alta); border: 1px solid var(--color-linea);
+  box-shadow: 0 10px 30px rgb(60 40 20 / .16), 0 2px 6px rgb(60 40 20 / .07);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vetro-desktop {
+    background: color-mix(in oklab, var(--color-carta-alta) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+}
+[data-luna="scura"] .vetro-desktop { box-shadow: 0 10px 30px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3); }
+/* Al centro della finestra, ma sempre ad almeno 24 px dal logo (in alto) e dall'avatar (in basso). */
+.pillola-desktop {
+  position: fixed; left: 24px; z-index: 40; width: 64px; padding: 8px; border-radius: 32px;
+  top: max(50%, 236px); transform: translateY(-50%);
+}
+.voce-desktop {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+  border-radius: 9999px; color: var(--color-inchiostro-2);
+  transition: background-color 180ms var(--ease-standard), color 180ms var(--ease-standard);
+}
+.voce-desktop:not(.voce-desktop-attiva):not(.barra-aggiungi):hover { background: var(--color-carta-bassa); color: var(--color-inchiostro); }
+.voce-desktop-attiva { background: var(--color-inchiostro); color: var(--color-carta); }
+.voce-desktop:focus-visible { outline-offset: 3px; }
+/* Etichetta della voce: a destra della pillola (18 px dal bordo), con la freccina verso la voce. */
+@keyframes tooltip-entra { from { opacity: 0; transform: translate(-6px, -50%); } }
+@keyframes tooltip-esce { to { opacity: 0; transform: translate(-6px, -50%); } }
+.tooltip-voce {
+  position: absolute; left: calc(100% + 8px + 18px); top: 50%; transform: translateY(-50%); z-index: 50; pointer-events: none;
+  padding: 8px 12px; border-radius: 9999px; white-space: nowrap;
+  background: var(--color-inchiostro); color: var(--color-carta); font-family: var(--font-sans); font-size: 13px; line-height: 1; font-weight: 600;
+  box-shadow: var(--shadow-2);
+  animation: tooltip-entra 160ms var(--ease-standard) both;
+}
+.tooltip-voce::before {
+  content: ""; position: absolute; left: -4px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  background: inherit; transform: rotate(45deg); border-radius: 1px;
+}
+.tooltip-voce[data-uscita] { animation: tooltip-esce 120ms var(--ease-exit) both; }
+html[data-riordina] .nav-desktop { display: none !important; }
+
 /* ---------- BarraNav: navigazione mobile, «Etichetta sulla voce attiva» (§2) ---------- */
 .barra-nav {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40;
@@ -485,6 +529,8 @@ html[data-apertura] { overflow: hidden; }
   .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro, .anim-sorge { animation: none !important; }
   .interruttore-luna, .interruttore-luna::before, .interruttore-luna-pomello, .interruttore-luna-ombra { transition: none !important; }
   .barra-voce, .barra-voce-nome, .barra-voce-nome > .lbl { transition: none !important; }
+  .voce-desktop { transition: none !important; }
+  .tooltip-voce, .tooltip-voce[data-uscita] { animation: none !important; }
   /* Cambio di tema: colori in dissolvenza (tranne il pomello dell'interruttore, che ha la sua transizione). */
   html.cambio-tema, html.cambio-tema *:not(.interruttore-luna-pomello, .interruttore-luna-ombra) { transition: none !important; }
   ::view-transition-group(*) { animation-duration: 120ms; }

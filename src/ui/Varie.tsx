@@ -104,14 +104,14 @@ export function Occhiello({ children, className }: { children: ReactNode; classN
   return <p className={cx("occhiello text-ambra", className)}>{children}</p>;
 }
 
-export function Avatar({ nome, size = 44, className }: { nome: string | null | undefined; size?: number; className?: string }) {
+export function Avatar({ nome, size = 44, testo, className }: { nome: string | null | undefined; size?: number; /** Corpo delle iniziali in px (predefinito: 40 % del lato). */ testo?: number; className?: string }) {
   const parti = (nome ?? "").trim().split(/\s+/).filter(Boolean);
   const ini = parti.length === 0 ? "R" : (parti[0][0] + (parti.length > 1 ? parti[parti.length - 1][0] : "")).toUpperCase();
   return (
     <span
       aria-hidden="true"
       className={cx("inline-flex shrink-0 items-center justify-center rounded-full bg-ambra-tenue font-serif font-semibold text-ambra", className)}
-      style={{ width: size, height: size, fontSize: size * 0.4 }}
+      style={{ width: size, height: size, fontSize: testo ?? size * 0.4 }}
     >
       {ini}
     </span>

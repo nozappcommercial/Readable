@@ -19,12 +19,12 @@ async function Contenuto({ params }: { params: Promise<{ id: string }> }) {
 
 function Scheletro() {
   return (
-    <div className="-mx-4 -mt-[calc(36px+env(safe-area-inset-top))] md:-mx-12 md:-mt-10 lg:flex">
+    <div className="-mx-4 -mt-[calc(36px+env(safe-area-inset-top))] md:m-0 lg:flex lg:gap-2">
       <Annuncio>Caricamento del libro</Annuncio>
-      <div className="flex h-[400px] items-center justify-center bg-carta-bassa lg:h-screen lg:w-[45%]" style={{ perspective: 600 }}>
+      <div className="flex h-[400px] items-center justify-center bg-carta-bassa md:h-[460px] md:rounded-lg lg:h-[calc(100vh-128px)] lg:w-[45%]" style={{ perspective: 600 }}>
         <Skeleton className="h-[220px] w-[146px]" style={{ transform: "rotateY(24deg)" }} />
       </div>
-      <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 px-5 pt-6 lg:px-10 lg:pt-12">
+      <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 px-5 pt-6 md:px-0 lg:px-10 lg:pt-2">
         <Skeleton className="h-9 w-3/4" />
         <Skeleton className="h-5 w-1/2" />
         <Skeleton className="mt-4 h-24 w-full rounded-m" />

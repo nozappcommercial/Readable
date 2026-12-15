@@ -1,7 +1,8 @@
 import type { SVGProps } from "react";
 
 /** Icone a tratto (24×24, stroke 1,75), decorative: aria-hidden di default. */
-type Props = SVGProps<SVGSVGElement> & { size?: number };
+export type PropsIcona = SVGProps<SVGSVGElement> & { size?: number };
+type Props = PropsIcona;
 
 function Icona({ size = 24, children, ...rest }: Props) {
   return (
