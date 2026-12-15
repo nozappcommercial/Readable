@@ -46,8 +46,9 @@ Ogni area è un modulo in `src/modules/<nome>/` (`components/`, `queries.ts`, `a
 
 ```
 src/ui/          Button, IconButton, TextField, PasswordField, TextArea, Chip, FilterChips,
-                 StatusBadge, Segmented, Card, BookCard, ArticleCard, BottomNav, Sidebar,
-                 BookCover, PlainCover, BookSpine, Shelf, RatingStars, Toast, Dialog, Sheet,
+                 StatusBadge, Segmented, Card, BookCard, ArticleCard, AppNav, TimedNotice,
+                 BookCover, PlainCover, BookSpine, LeaningSpine, BookStack, FaceOutBook,
+                 Shelf, RatingStars, Toast, Dialog, Sheet,
                  Skeleton, EmptyState, ErrorState, ProgressBar, GoalRing, Stepper
 src/modules/libreria, aggiungi, libro, statistiche, consigli, profilo, blog, redazione, admin, onboarding
 src/modules/libro3d   BookModel3D, generaDorso.ts, generaRetro.ts, coloreDominante.ts
@@ -222,13 +223,14 @@ Il tema scuro si applica con uno script inline in `<head>` prima del paint, lett
 | `Chip` | h 44, raggio pieno, bordo 1,5 px. `aria-pressed` per i filtri; selezionato = inchiostro pieno con spunta. Contatore opzionale (`conta`, cifre tabellari). |
 | `StatusBadge` | h 28, icona 14 + etichetta: Sto leggendo (libro aperto), Da leggere (segnalibro), Letto (spunta nel cerchio), Abbandonato (trattino nel cerchio). |
 | `Segmented` | `radiogroup` o `tablist`, celle ≥ 44, selezionata con fondo carta‑alta e ombra 1. |
-| `BottomNav` | sotto 1024 px. **Pillola flottante** staccata dai bordi: `left/right: 12px`, `bottom: calc(18px + env(safe-area-inset-bottom))`, altezza 68, padding 6, raggio 34, bordo 1 px linea, fondo carta‑alta all'82 % con `backdrop-filter: blur(16px) saturate(1.4)`, ombra `0 10px 30px rgb(60 40 20 / .18), 0 2px 6px rgb(60 40 20 / .08)`. 5 posti: Libreria, Statistiche, **+** (cerchio 52×52, ambra, dentro la pillola, `aria-label="Aggiungi un libro"`), Consigli, Blog. Voce attiva: testo ambra su capsula ambra‑tenue (raggio 28), `aria-current="page"`. Il contenuto scorre sotto la pillola: padding-bottom delle pagine 100 px + safe area. |
-| `AppNav` (ex `Sidebar`) | da 768 px: **pannello flottante** sticky (top 16, margine 16, largo 248, raggio 24, bordo linea, ombra 1): marchio, «Aggiungi un libro» a pillola, voci a pillola (46 px; attiva = pillola inchiostro con testo carta), spazio, scheda profilo in fondo (avatar 38 + nome + «Profilo e impostazioni»). Sotto 768 px lo stesso componente diventa la pillola flottante in basso (`BottomNav`). |
+| `AppNav`, presentazione mobile (ex `BottomNav`) | sotto 768 px. **Pillola flottante** staccata dai bordi: `left/right: 12px`, `bottom: calc(24px + env(safe-area-inset-bottom))`, raggio pieno, bordo 1 px linea, fondo carta‑alta traslucido con `backdrop-filter: blur(16px) saturate(1.4)`, ombra `shadow-3`. Posti nell'ordine: Libreria, Statistiche, **+** (cerchio 52×52, ambra, `aria-label="Aggiungi un libro"`), Consigli, Blog, avatar del profilo. Voci verticali (icona sopra, etichetta 11 px), minimo 52×52; voce attiva ambra su fondo trasparente, `aria-current="page"`. Marchio e spazio flessibile nascosti. Contenuto con padding `24px 16px 120px` (+ safe area). |
+| `AppNav` (ex `Sidebar`) | **un solo componente** `nav aria-label="Navigazione principale"` con due presentazioni via CSS (`md:`); l'ordine di tabulazione segue sempre quello visivo (il «+» è nel DOM in due punti, uno solo visibile). Da 768 px: **pannello flottante** sticky (top 16, margine 16, largo 248, raggio 24, bordo linea, ombra 1): marchio, «Aggiungi un libro» a pillola, voci a pillola (46 px; attiva = pillola inchiostro con testo carta), spazio, scheda profilo in fondo (altezza 60, raggio 18, fondo carta‑bassa, hover linea; avatar 38 + nome + «Profilo e impostazioni», `aria-label="Profilo e impostazioni, {nome}"`): la voce «Profilo» separata non c'è più. Voci: altezza 46, padding 0 14, Instrument Sans 500 15, icona 20, gap 12, inchiostro‑2; hover carta‑bassa; transizione 160 ms. Contenuto con padding `40px 48px 64px`. Sotto 768 px lo stesso componente diventa la pillola flottante in basso (riga precedente). |
 | `BookCover` | rapporto 2:3, raggio 3/6/6/3, ombra 2, filo d'ombra al 4 % dal bordo sinistro (cerniera). Usa `copertina_grande` se c'è, altrimenti `miniatura` (vedi sotto), altrimenti `PlainCover`. |
 | `PlainCover` | fondo `tinta-N`; titolo in Newsreader 600 al 14 % della larghezza, filetto di 2 px largo il 28 %, autore in maiuscoletto Instrument Sans 600 al 7,5 %. Padding in proporzione alla larghezza (14/10/12/16 %). |
 | `BookSpine` | vedi §8. Testo dal basso verso l'alto (convenzione italiana). |
 | `RatingStars` | `radiogroup` con 5 `radio` da 44×44 (stella 28). Frecce ←/→ cambiano voto; toccare il voto attuale lo azzera. Variante sola lettura 14 px con `role="img" aria-label="Voto N su 5"`. |
-| `Toast` | in basso, sopra la BottomNav (bottom 100 px su mobile), max‑width 420. Fondo inchiostro, testo carta; errore con fondo errore. Entra dal basso (200 ms, ease-standard). |
+| `TimedNotice` | popup a tempo in alto (§4): `role="status"`, barra di 4 px che si consuma in `durationMs` (default 6000), pausa con mouse sopra o focus dentro, `Esc` chiude, non sposta il focus. Props `title`, `children`, `durationMs`, `tone` (`success` · `info`), `onExpire`, `onClose`. |
+| `Toast` | in basso, sopra la pillola di navigazione (bottom 100 px su mobile), max‑width 420. Fondo inchiostro, testo carta; errore con fondo errore. Entra dal basso (200 ms, ease-standard). |
 | `Sheet` | foglio dal basso, raggio 24 in alto, maniglia 40×5, velo `rgb(25 15 5 / .45)`. Entra in 320 ms, si chiude con trascinamento verso il basso oltre il 30 % o con velocità > 0,5 px/ms. Da 768 px diventa un `Dialog` centrato largo 480. |
 | `Skeleton` | fondo carta‑bassa con riflesso che scorre (1,4 s). Sempre con un testo `role="status"` nascosto, per esempio «Caricamento della libreria». |
 
@@ -280,7 +282,7 @@ Il tema scuro si applica con uno script inline in `<head>` prima del paint, lett
 
 ## 5. Blog · `/blog`
 
-- **Accesso:** pubblico. La BottomNav compare solo per gli utenti autenticati; i visitatori vedono `PublicHeader`.
+- **Accesso:** pubblico. La navigazione dell'app (`AppNav`) compare solo per gli utenti autenticati; i visitatori vedono `PublicHeader`.
 - **Struttura:** titolo «Blog» + «Dalla redazione di Readable» → `FilterChips` dei generi (Tutti + generi presenti negli articoli pubblicati, scorrimento orizzontale) → primo articolo come `ArticleCard` grande → gli altri come righe (`ArticleRow`: immagine 96×112, occhiello genere, titolo serif 18/23, data · minuti).
 - **Dati:** `articolo` pubblicati, ordine `data_pubblicazione` decrescente, filtro `?genere=` (in URL, condivisibile). Paginazione a 12 con «Carica altri articoli».
 - **Interazioni:** il chip cambia l'URL con `router.replace` (senza scroll in cima) e i risultati si dissolvono in 200 ms.
@@ -338,7 +340,7 @@ LibraryPage
 ├─ ShelfList
 │   └─ Shelf × S      intestazione (nome h3, «{n} libri ›») + ShelfRow (dorsi) + Plank
 ├─ NewShelfButton     «+ Nuovo scaffale» (in fondo e nel menu)
-└─ BottomNav / Sidebar
+└─ AppNav
 ```
 
 - **Dati:** `scaffale` (ordine) + `libro_utente` (scaffale, posizione, stato) + `libro` (titolo, autori, pagine, altezza_cm, copertina/miniatura per il colore) + sessioni del libro in lettura (pagina attuale).
@@ -356,7 +358,23 @@ LibraryPage
     - a ogni apertura lo scaffale parte dall'inizio, tranne con `?evidenzia=` (scorre fino al libro, 320 ms, centrato);
     - desktop: al passaggio del mouse compaiono ai bordi due pulsanti tondi da 44 px «Scorri a sinistra» / «Scorri a destra» (scorrono dell'80 % della larghezza); Shift + rotella e il trackpad scorrono in orizzontale;
     - tastiera: il vano è focalizzabile (`tabindex="0"`, `aria-label="Libri dello scaffale {nome}, scorri in orizzontale"`), ←/→ spostano tra i dorsi e lo scaffale segue il focus (`scrollIntoView({ inline: 'nearest' })`).
-- **Disposizioni dei libri** (artboard «Disposizioni dei libri» nel canvas): ogni libro può stare *in piedi*, *inclinato* (8–16°, a sinistra o a destra, appoggiato a un vicino in piedi), *sdraiato*, *in pila* (2–6 libri sdraiati, un solo posto sullo scaffale, altezza ≤ ripiano) o *in vetrina* (copertina in vista). Nuovi campi `libro_utente.disposizione`, `inclinazione`, `pila_id`, `pila_ordine`; nuove RPC `imposta_disposizione`, `impila`, `riordina_pila`, `sciogli_pila`. In modalità Riordina: tocco su un libro → foglio «Come lo metti?»; trascinare su uno sdraiato → «Rilascia per impilare»; tocco su una pila → foglio «Pila di {n} libri» con ordine e «Sciogli la pila». Dettagli completi nel prompt «Prompt-Claude-Code-Readable-modifiche.md», punto 3.
+- **Disposizioni dei libri** (artboard «Disposizioni dei libri» nel canvas). Ogni libro sta in uno di questi modi (vista 2.5D, solo CSS):
+
+  | Disposizione | Valore | Resa |
+  |---|---|---|
+  | In piedi | `verticale` | dorso alto `altezza_cm × 7,6` px, largo `clamp(22, 4 + pagine × 0,065, 56)` px |
+  | Inclinato | `inclinato` | dorso ruotato tra 8° e 16° (default 12°) verso sinistra o destra, perno sullo spigolo in basso dal lato in cui pende; occupa `w·cos θ + h·sin θ` |
+  | Sdraiato | `sdraiato` | disteso sull'asse: largo quanto l'altezza del libro, alto quanto lo spessore; testo orizzontale (titolo a sinistra, cognome a destra) |
+  | In pila | `pila` | 2–6 libri sdraiati uno sull'altro, sfalsamento fisso ±2–6 px per pila, altezza totale ≤ 178 px; **un solo posto** sullo scaffale |
+  | In vetrina | `vetrina` | copertina 2:3 alta quanto il libro meno 4 px, `perspective(500px) rotateX(5deg)`, ombra sotto |
+
+  - **Dati** (`user_books`): `disposizione` (default `verticale`), `inclinazione` (gradi con segno, negativi = sinistra, `null` = 12° a destra), `pila_id`, `pila_ordine` (0 = in cima). I libri di una pila hanno la stessa `position`; le posizioni sono numerate **per posto** (libro singolo o pila).
+  - **RPC** (in transazione, con rinumerazione): `imposta_disposizione(libro_utente_id, disposizione, inclinazione)`, `impila(libro_utente_id, sopra_libro_utente_id)` (massimo 6 libri e altezza ≤ ripiano, errore `pila_piena`), `riordina_pila(pila_id, ordine uuid[])`, `sciogli_pila(pila_id)` (i libri tornano sdraiati uno accanto all'altro). `sposta_libro` accetta `p_tutta_la_pila` per spostare la pila intera; un libro spostato fuori da una pila torna in piedi, e una pila di un solo libro si scioglie.
+  - **Regola dell'appoggio:** un libro inclinato deve avere un vicino in piedi dal lato in cui pende; se lo perde (per uno spostamento o un cambio di disposizione) torna in piedi. Vale nel database e nelle anteprime.
+  - **Componenti:** `ShelfItem` (`book` | `pila`) costruito con `costruisciElementi()`; `larghezzaElemento()` per lo scorrimento orizzontale; `BookSpine` con `orientation`; `LeaningSpine`, `BookStack` (`role="group"`, «Pila di {n} libri»), `FaceOutBook`.
+  - **In modalità Riordina:** tocco su un libro (o Invio sul dorso selezionato) → foglio **«Come lo metti?»** (copertina, «{titolo} · {scaffale}», radiogroup di 5 card con pittogramma; per «Inclinato» il segmentato «Verso sinistra / Verso destra», solo dal lato con appoggio; «In pila» attivo solo accanto a un libro sdraiato o a una pila, altrimenti «Mettilo accanto a un libro sdraiato»), anteprima mentre scegli (280 ms) e salvataggio con «Fatto». Trascinando un libro sopra uno sdraiato o una pila: il libro ruota in orizzontale (200 ms), la zona tratteggiata ambra mostra «Rilascia per impilare», al rilascio la barra annuncia «Sopra «{titolo}» · pila di {n}» e il libro si posa con `ease-settle` (320 ms); pila piena → toast «La pila è già alta quanto il ripiano». Tocco su una pila → foglio **«Pila di {n} libri»** («L'ordine è dall'alto in basso. Trascina le righe o usa le frecce.», righe con maniglia, «In cima / In mezzo / Alla base», «Sposta {titolo} su/giù», «Sciogli la pila», «Fatto»).
+  - **Fuori da Riordina:** un libro apre `/libro/[id]`; una pila apre un piccolo menu con i suoi libri.
+  - **Accessibilità:** nomi con la disposizione («{titolo}, {autore}, inclinato», «…, in pila, 2 di 4 dall'alto», «…, in vetrina»); tutto è possibile senza trascinare; annunci `aria-live` in italiano. Con movimento ridotto i cambi sono istantanei.
 - **Interazioni:**
   - tocco su un dorso: apre `/libro/[id]`. Il dorso (shared element, `layoutId` di Motion o View Transitions API) si stacca di 12 px, ruota da `rotateY(90deg)` a `rotateY(28deg)` crescendo fino alla posizione del modello nel dettaglio (480 ms, ease-standard). Al montaggio del canvas R3F c'è una dissolvenza incrociata di 120 ms;
   - filtro di stato: i dorsi non corrispondenti si nascondono (gli scaffali si compattano, 200 ms) e gli scaffali vuoti per quel filtro spariscono. Con un filtro attivo, il contatore nell'intestazione mostra i libri filtrati;
@@ -364,7 +382,7 @@ LibraryPage
   - «{n} libri ›» porta a `?scaffale={id}`.
 - **Modalità «Riordina»:**
   - si attiva dal pulsante o con una pressione lunga (500 ms) su un dorso;
-  - l'header diventa «Riordina» + pulsante primario «Fine»; la BottomNav si nasconde; compare un avviso «Tieni premuto un dorso e trascinalo. Per spostare uno scaffale usa le frecce accanto al nome.»;
+  - l'header diventa «Riordina» + pulsante primario «Fine»; su mobile la pillola di navigazione si nasconde; compare un avviso «Tieni premuto un dorso e trascinalo. Per spostare uno scaffale usa le frecce accanto al nome.»;
   - ogni scaffale ha maniglia, «Sposta {nome} su/giù» (↑ disattivato sul primo, ↓ sull'ultimo) e «Rinomina {nome}»;
   - trascinamento con `@dnd-kit/core` + `@dnd-kit/sortable`, orizzontale dentro una fila e tra scaffali. Il dorso preso si alza (translateY −22 px, rotazione −7°, ombra 3), il punto d'arrivo ha un indicatore ambra di 3 px con alone ambra‑tenue e lo scaffale di destinazione ha un contorno tratteggiato ambra. Al rilascio il dorso si posa con `ease-settle` in 320 ms;
   - salvataggio subito, in modo ottimistico, tramite RPC `sposta_libro(libro_utente_id, scaffale_id, nuova_posizione)` che rinumera le posizioni in una transazione. In caso di errore il libro torna al suo posto con il toast di errore generico;
@@ -376,14 +394,14 @@ LibraryPage
   - filtro senza risultati (esempio Sto leggendo): «Nessun libro in lettura», «Ne hai {n} che aspettano. Aprine uno e segna "Sto leggendo".», pulsante «Mostra i {n} da leggere». Varianti: Da leggere → «Nessun libro da leggere» / «Quando aggiungi un libro, scegli "Da leggere".»; Letti → «Ancora nessun libro finito» / «Quando finisci un libro, segnalo come "Letto": finirà qui e nelle statistiche.»;
   - errore: «Non riusciamo ad aprire la libreria» / «Sembra che la connessione si sia interrotta. I tuoi libri sono al sicuro: riprova tra poco.» + «Riprova».
 - **Responsive:**
-  - < 1024 px: BottomNav, NowReadingCard sotto la toolbar;
-  - ≥ 1024 px: Sidebar, H1 40/46, filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» («{letti} di {obiettivo} libri», barra verde, «Vedi le statistiche»);
+  - < 768 px: pillola di navigazione in basso; < 1024 px NowReadingCard sotto la toolbar;
+  - ≥ 768 px: pannello `AppNav`; ≥ 1024 px: H1 40/46, filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» («{letti} di {obiettivo} libri», barra verde, «Vedi le statistiche»);
   - le file degli scaffali usano tutta la larghezza disponibile.
 - **Accessibilità:** ogni scaffale è una `section` con `aria-label="Scaffale {nome}"`; i dorsi sono `<button>` con nome «{titolo}, {autore}[, sto leggendo]»; frecce ←/→ tra i dorsi della stessa fila (roving tabindex), Invio apre.
 
 ## 9. Aggiungi un libro · `/aggiungi`
 
-- **Accesso:** utente autenticato. Si apre dal «+» (BottomNav/Sidebar), dagli stati vuoti e dai libri citati. Su mobile è una schermata a pieno schermo, senza BottomNav, con «Chiudi» (X) che torna alla pagina precedente. Su desktop è un dialogo di 560 px sopra la pagina (intercepting route `@modal/(.)aggiungi`).
+- **Accesso:** utente autenticato. Si apre dal «+» (`AppNav`), dagli stati vuoti e dai libri citati. Su mobile è una schermata a pieno schermo, senza navigazione, con «Chiudi» (X) che torna alla pagina precedente. Su desktop è un dialogo di 560 px sopra la pagina (intercepting route `@modal/(.)aggiungi`).
 - **Struttura:** `Segmented` a schede «Scansiona» | «Inserisci ISBN» (`?modo=scansione|isbn`). Il default è «Scansiona» sui dispositivi con fotocamera e «Inserisci ISBN» sugli altri.
 - **Inserisci ISBN:**
   - campo «ISBN» con `inputmode="numeric"` e `autocomplete="off"`, Newsreader 24/30 con lettere spaziate +4 %, alto 60;
@@ -509,7 +527,7 @@ BookDetailPage
   - **MonthlyChart:** barre mensili G–D, alte 190, con schede Pagine | Libri. Il mese corrente è ambra, gli altri legno‑scuro al 55 %, con valore etichettato solo sul mese corrente. Sotto, la frase «{Mese} finora: {n} pagine. Il mese migliore è {mese}, con {n}.» e il pulsante «Mostra come tabella», che alterna con una `<table>` (Mese, Pagine, Libri);
   - **GenreBars:** «Generi più letti», top 4 con barre orizzontali alte 10 e la riga «{n} libri · {p}%»;
   - **Ultime sessioni:** 3 righe con copertina 30 e il link «Tutte»;
-  - pulsante primario fisso «Registra una sessione» sopra la BottomNav: apre il foglio di §11 con in più il campo «Libro» (select dei libri «Sto leggendo», poi gli altri).
+  - pulsante primario fisso «Registra una sessione» sopra la pillola di navigazione: apre il foglio di §11 con in più il campo «Libro» (select dei libri «Sto leggendo», poi gli altri).
 - **Calcoli** (query SQL o vista):
   - «libri letti» = `libro_utente.stato = letto` con `data_fine` nel periodo;
   - pagine e minuti = somma delle `sessione` nel periodo;
@@ -545,7 +563,7 @@ BookDetailPage
 
 ## 14. Profilo e impostazioni · `/profilo`
 
-- **Accesso:** utente autenticato (dall'avatar in alto a destra; voce «Profilo» nella Sidebar).
+- **Accesso:** utente autenticato (dall'avatar in alto a destra o dalla scheda profilo in fondo ad `AppNav`).
 - **Struttura:**
   - topbar «Indietro» + «Profilo»;
   - avatar con le iniziali (72 px, ambra‑tenue/ambra, Newsreader), nome H2 e badge del ruolo («Lettore», «Editor» in blu, «Admin» in inchiostro);
@@ -561,7 +579,7 @@ BookDetailPage
   - piè di pagina «Readable · versione {x}».
 - **Esci (AlertDialog):** «Vuoi uscire?» / «La tua libreria resta salvata: la ritrovi quando accedi di nuovo.» + «Annulla» / «Esci». Poi `signOut` e redirect a `/`.
 - **Stati:** caricamento: avatar e righe in scheletro; errore di salvataggio: toast errore «Il nome non è stato salvato. Controlla la connessione.» + «Riprova».
-- **Responsive:** colonna max 560; ≥ 1024 px dentro il layout con Sidebar.
+- **Responsive:** colonna max 560; ≥ 768 px dentro il layout con il pannello `AppNav`.
 - **Accessibilità:** le iniziali dell'avatar sono `aria-hidden`; il gruppo Aspetto ha l'etichetta «Aspetto».
 
 ---
