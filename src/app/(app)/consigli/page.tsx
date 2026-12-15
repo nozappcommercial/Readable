@@ -20,7 +20,7 @@ function Scheletro() {
       <Skeleton className="h-7 w-64" />
       <div className="mt-4 flex gap-4">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="w-[150px] shrink-0">
+          <div key={i} className="w-[116px] shrink-0">
             <Skeleton className="aspect-[2/3] w-full rounded-[3px_6px_6px_3px]" />
             <Skeleton className="mt-2 h-4 w-28" />
             <Skeleton className="mt-1 h-3 w-20" />
