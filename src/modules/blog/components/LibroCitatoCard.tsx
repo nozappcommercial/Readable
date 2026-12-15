@@ -28,7 +28,7 @@ export function LibroCitatoCard({ libro, slug, autenticato, className }: { libro
     );
   }
   return (
-    <div className={cx("not-prose flex gap-4 rounded-l border border-linea bg-carta-alta p-4 font-sans shadow-1", className)}>
+    <div className={cx("not-prose flex gap-4 rounded-lg border border-linea bg-carta-alta p-4 font-sans shadow-1", className)}>
       <BookCover libro={libro} larghezza={64} className="w-16 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <p className="font-serif text-[18px] font-semibold leading-snug">{libro.title}</p>

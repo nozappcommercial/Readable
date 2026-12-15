@@ -36,7 +36,7 @@ function Scheletro() {
         <Skeleton className="h-8 w-48" />
         {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-m" />)}
       </div>
-      <Skeleton className="mt-6 h-96 flex-1 rounded-l lg:mt-0" />
+      <Skeleton className="mt-6 h-96 flex-1 rounded-lg lg:mt-0" />
     </div>
   );
 }

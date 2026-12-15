@@ -54,7 +54,7 @@ export function InvitoInstallazione() {
 
   if (mostra === "banner") {
     return (
-      <div className="anim-cala fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-[75] mx-auto flex max-w-md items-center gap-3 rounded-l bg-carta-alta p-3 shadow-3">
+      <div className="anim-cala fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-[75] mx-auto flex max-w-md items-center gap-3 rounded-lg bg-carta-alta p-3 shadow-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- icona SVG statica */}
         <img src="/icons/icon.svg" alt="" width={44} height={44} className="size-11 shrink-0 rounded-m shadow-1" />
         <div className="flex-1">

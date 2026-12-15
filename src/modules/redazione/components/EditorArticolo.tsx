@@ -208,7 +208,7 @@ export function EditorArticolo({
       title={scorciatoia ? `${etichetta} (${scorciatoia.replace("Meta", "⌘")})` : etichetta}
       onClick={azione}
       disabled={!modificabile}
-      className={cx("flex size-11 items-center justify-center rounded-s text-inchiostro-2 hover:bg-carta-bassa hover:text-inchiostro disabled:opacity-40", attivo && "bg-carta-bassa text-inchiostro")}
+      className={cx("flex size-11 items-center justify-center rounded-sm text-inchiostro-2 hover:bg-carta-bassa hover:text-inchiostro disabled:opacity-40", attivo && "bg-carta-bassa text-inchiostro")}
     >
       {icona}
     </button>
@@ -283,7 +283,7 @@ export function EditorArticolo({
               type="button"
               onClick={() => setCercaLibro(true)}
               disabled={!modificabile}
-              className="ml-1 inline-flex h-11 items-center gap-1.5 rounded-s px-3 text-piccolo font-semibold text-ambra hover:bg-ambra-tenue disabled:opacity-40"
+              className="ml-1 inline-flex h-11 items-center gap-1.5 rounded-sm px-3 text-piccolo font-semibold text-ambra hover:bg-ambra-tenue disabled:opacity-40"
             >
               <IconaLibroAperto size={18} /> Inserisci un libro
             </button>

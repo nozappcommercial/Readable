@@ -70,7 +70,7 @@ function Scheletro() {
   return (
     <div>
       <Annuncio>Caricamento degli articoli</Annuncio>
-      <Skeleton className="aspect-[16/8] w-full rounded-l" />
+      <Skeleton className="aspect-[16/8] w-full rounded-lg" />
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex gap-4 py-4">
           <Skeleton className="h-[112px] w-24 rounded-m" />

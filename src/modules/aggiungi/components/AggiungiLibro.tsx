@@ -230,7 +230,7 @@ export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
                       <Button type="submit" largo className="mt-6" disabled={!valido}>
                         Cerca il libro
                       </Button>
-                      <div className="mt-6 flex items-center gap-4 rounded-l bg-carta-bassa p-4">
+                      <div className="mt-6 flex items-center gap-4 rounded-lg bg-carta-bassa p-4">
                         <CodiceBarre />
                         <p className="text-piccolo text-inchiostro-2">
                           Lo trovi sul retro del libro, sopra il codice a barre. Inizia quasi sempre con 978 o 979.

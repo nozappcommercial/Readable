@@ -253,7 +253,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
 
 function CardInLettura({ libro }: { libro: InLettura }) {
   return (
-    <Link href={`/libro/${libro.id}`} className="flex gap-4 rounded-l border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
+    <Link href={`/libro/${libro.id}`} className="flex gap-4 rounded-lg border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
       <BookCover libro={libro.libro} larghezza={56} className="w-14 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="occhiello text-leggendo">Sto leggendo</p>
@@ -407,7 +407,7 @@ function MenuPila({ libri, onChiudi }: { libri: LibroInScaffale[]; onChiudi: () 
     };
   }, [onChiudi]);
   return createPortal(
-    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-l border border-linea bg-carta-alta p-1.5 shadow-3">
+    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
       <p className="px-3 pb-1 pt-2 text-didascalia font-semibold text-inchiostro-2">Pila di {libri.length} libri</p>
       {libri.map((l, i) => (
         <Link key={l.id} role="menuitem" href={`/libro/${l.id}`} className="flex min-h-12 items-center gap-3 rounded-m px-3 hover:bg-carta-bassa focus:bg-carta-bassa">

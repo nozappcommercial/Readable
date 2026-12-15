@@ -3,7 +3,7 @@ import { cx } from "./Button";
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx("rounded-l border border-linea bg-carta-alta p-5 shadow-1", className)} {...rest}>
+    <div className={cx("rounded-lg border border-linea bg-carta-alta p-5 shadow-1", className)} {...rest}>
       {children}
     </div>
   );
@@ -60,7 +60,7 @@ export function GoalRing({ letti, obiettivo, size = 132 }: { letti: number; obie
 
 /** Scheletro con riflesso, sempre accompagnato da un testo nascosto role="status" nella pagina. */
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return <div aria-hidden="true" className={cx("scheletro rounded-s", className)} style={style} />;
+  return <div aria-hidden="true" className={cx("scheletro rounded-sm", className)} style={style} />;
 }
 
 export function Annuncio({ children }: { children: ReactNode }) {

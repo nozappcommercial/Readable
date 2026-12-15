@@ -108,7 +108,7 @@ function ToastVoce({ voce, onChiudi }: { voce: Voce; onChiudi: () => void }) {
             voce.azione!.onClick();
             onChiudi();
           }}
-          className={cx("min-h-11 rounded-s px-3 text-piccolo font-semibold", errore ? "underline" : "text-ambra-tenue hover:underline dark:text-ambra")}
+          className={cx("min-h-11 rounded-sm px-3 text-piccolo font-semibold", errore ? "underline" : "text-ambra-tenue hover:underline dark:text-ambra")}
         >
           {voce.azione.etichetta}
         </button>

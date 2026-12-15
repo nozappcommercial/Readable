@@ -74,10 +74,10 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
             </IconButton>
             {menu && (
               <Menu onChiudi={() => setMenu(false)}>
-                <button role="menuitem" type="button" className="flex min-h-11 w-full items-center rounded-s px-3 text-left hover:bg-carta-bassa" onClick={() => { setMenu(false); setSposta(true); }}>
+                <button role="menuitem" type="button" className="flex min-h-11 w-full items-center rounded-sm px-3 text-left hover:bg-carta-bassa" onClick={() => { setMenu(false); setSposta(true); }}>
                   Sposta su un altro scaffale
                 </button>
-                <button role="menuitem" type="button" className="flex min-h-11 w-full items-center rounded-s px-3 text-left text-errore hover:bg-errore-tenue" onClick={() => { setMenu(false); setRimuovi(true); }}>
+                <button role="menuitem" type="button" className="flex min-h-11 w-full items-center rounded-sm px-3 text-left text-errore hover:bg-errore-tenue" onClick={() => { setMenu(false); setRimuovi(true); }}>
                   Rimuovi dalla libreria
                 </button>
               </Menu>
@@ -139,7 +139,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
           </div>
         </section>
 
-        <dl className="divide-y divide-linea rounded-l border border-linea bg-carta-alta">
+        <dl className="divide-y divide-linea rounded-lg border border-linea bg-carta-alta">
           <RigaMeta etichetta="Iniziato il" valore={dati.started_at ? dataLunga(dati.started_at) : null} azione={dati.started_at ? "Modifica" : "Aggiungi"} onAzione={() => setData("started_at")} />
           <RigaMeta etichetta="Finito il" valore={dati.finished_at ? dataLunga(dati.finished_at) : null} azione={dati.finished_at ? "Modifica" : "Aggiungi"} onAzione={() => setData("finished_at")} />
           <RigaMeta
@@ -186,7 +186,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
           )}
         </section>
 
-        <div aria-disabled="true" className="flex items-center gap-4 rounded-l border border-dashed border-linea-forte p-4 opacity-70">
+        <div aria-disabled="true" className="flex items-center gap-4 rounded-lg border border-dashed border-linea-forte p-4 opacity-70">
           <span className="flex size-11 items-center justify-center rounded-m bg-carta-bassa text-inchiostro-2" aria-hidden="true">
             <IconaFile />
           </span>

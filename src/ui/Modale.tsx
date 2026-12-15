@@ -104,7 +104,7 @@ export function Dialog({ aperto, onChiudi, titolo, descrizione, children, azioni
         aria-describedby={descrizione ? idDesc : undefined}
         tabIndex={-1}
         data-uscita={uscita || undefined}
-        className="anim-dialogo relative max-h-[calc(100dvh-32px)] w-full overflow-y-auto rounded-l bg-carta-alta p-6 shadow-3 outline-none"
+        className="anim-dialogo relative max-h-[calc(100dvh-32px)] w-full overflow-y-auto rounded-lg bg-carta-alta p-6 shadow-3 outline-none"
         style={{ maxWidth: larghezza }}
       >
         <h2 id={idTitolo} className={nascondiTitolo ? "sr-only" : "font-serif text-h2 font-semibold"}>
@@ -171,7 +171,7 @@ export function Sheet({ aperto, onChiudi, titolo, descrizione, children, azioni,
         aria-describedby={descrizione ? idDesc : undefined}
         tabIndex={-1}
         data-uscita={uscita || undefined}
-        className="anim-foglio relative flex max-h-[92dvh] w-full flex-col rounded-t-[24px] bg-carta-alta shadow-3 outline-none md:max-h-[calc(100dvh-32px)] md:rounded-l"
+        className="anim-foglio relative flex max-h-[92dvh] w-full flex-col rounded-t-[24px] bg-carta-alta shadow-3 outline-none md:max-h-[calc(100dvh-32px)] md:rounded-lg"
         style={{ maxWidth: larghezza, transform: dy ? `translateY(${dy}px)` : undefined, transition: dy ? "none" : undefined }}
       >
         <div

@@ -15,7 +15,7 @@ export function ScheletroLibreria() {
           <Skeleton key={i} className="h-11 rounded-full" style={{ width: w }} />
         ))}
       </div>
-      <Skeleton className="mt-5 h-28 w-full rounded-l lg:hidden" />
+      <Skeleton className="mt-5 h-28 w-full rounded-lg lg:hidden" />
       {[0, 1].map((s) => (
         <div key={s} className="mt-10">
           <Skeleton className="mb-3 h-6 w-40" />

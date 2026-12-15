@@ -52,7 +52,7 @@
   --text-occhiello: 0.75rem;    --text-occhiello--line-height: 1rem;  --text-occhiello--letter-spacing: 0.08em;
 
   /* Raggi */
-  --radius-xs: 4px; --radius-s: 8px; --radius-m: 12px; --radius-l: 20px; --radius-xl: 28px;
+  --radius-xs: 4px; --radius-sm: 8px; --radius-m: 12px; --radius-lg: 20px; --radius-xl: 28px;
 
   /* Ombre (calde) */
   --shadow-1: 0 1px 2px rgb(60 40 20 / .08), 0 1px 1px rgb(60 40 20 / .04);

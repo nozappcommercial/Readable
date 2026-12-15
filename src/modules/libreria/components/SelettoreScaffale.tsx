@@ -81,7 +81,7 @@ export function SelettoreScaffale({ scaffali, valore, onCambia }: { scaffali: Sc
               aria-selected={i === indiceScelto}
               onClick={() => scegli(i)}
               onPointerMove={() => setAttivo(i)}
-              className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-s px-3 text-piccolo", i === attivo && "bg-carta-bassa", i === indiceScelto && "font-semibold")}
+              className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 text-piccolo", i === attivo && "bg-carta-bassa", i === indiceScelto && "font-semibold")}
             >
               <span className="w-4">{i === indiceScelto && <IconaSpunta size={16} />}</span>
               {o.name}
