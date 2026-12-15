@@ -21,7 +21,7 @@ async function Guscio({ children }: { children: React.ReactNode }) {
           <Logo size={22} />
         </Link>
         <span className="rounded-full bg-inchiostro px-2.5 py-1 text-didascalia font-semibold text-carta">Redazione</span>
-        <Link href="/libreria" className="ml-auto hidden h-11 items-center gap-1 rounded-m px-3 text-piccolo font-semibold text-inchiostro-2 hover:text-inchiostro sm:inline-flex">
+        <Link href="/libreria" className="ml-auto hidden h-11 items-center gap-1 rounded-pulsante px-3 text-piccolo font-semibold text-inchiostro-2 hover:text-inchiostro sm:inline-flex">
           <IconaIndietro size={18} /> Torna alla libreria
         </Link>
         <AngoloStaff profilo={{ nome: profilo.display_name, ruolo: ETICHETTE_RUOLO[profilo.role], email: profilo.email }} />

@@ -60,7 +60,8 @@ export function GoalRing({ letti, obiettivo, size = 132 }: { letti: number; obie
 
 /** Scheletro con riflesso, sempre accompagnato da un testo nascosto role="status" nella pagina. */
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return <div aria-hidden="true" className={cx("scheletro rounded-sm", className)} style={style} />;
+  // Il raggio predefinito vale solo se chi lo usa non ne dà uno (due classi rounded-* in conflitto vincerebbe l'ordine del CSS).
+  return <div aria-hidden="true" className={cx("scheletro", !/\brounded-/.test(className ?? "") && "rounded-sm", className)} style={style} />;
 }
 
 export function Annuncio({ children }: { children: ReactNode }) {

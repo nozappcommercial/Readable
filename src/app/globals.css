@@ -117,6 +117,10 @@
 
   /* Raggi */
   --radius-xs: 4px; --radius-sm: 8px; --radius-m: 12px; --radius-lg: 20px; --radius-xl: 28px;
+  /* Tutto ciò che si preme (pulsanti, chip, selettori, voci di navigazione) è una pillola, in ogni tema; campi, schede e fogli usano i raggi qui sopra. */
+  --radius-pulsante: 9999px;
+  /* Gruppi di pulsanti (Segmented): mezza altezza di una cella da 44 + 4 di padding. */
+  --radius-gruppo: 26px;
 
   /* Ombre (calde) */
   --shadow-1: 0 1px 2px rgb(60 40 20 / .08), 0 1px 1px rgb(60 40 20 / .04);
@@ -318,6 +322,32 @@ html[data-apertura] { overflow: hidden; }
 @keyframes apertura-scritta { from { transform: translateX(-8px); opacity: 0; } }
 @keyframes apertura-esce { to { opacity: 0; visibility: hidden; } }
 
+/*
+ * Menu del profilo come una goccia (anim-goccia): parte dall'avatar piccola e tonda, cade, si allarga con un leggero
+ * rimbalzo fino al pannello; il contenuto compare quando la forma è aperta. All'uscita torna goccia e risale.
+ * L'origine (--origine-goccia) è il centro del pulsante che l'ha aperta.
+ */
+@keyframes goccia-entra {
+  0%   { opacity: 0; transform: translateY(-18px) scale(.1, .14); border-radius: 50%; }
+  30%  { opacity: 1; transform: translateY(6px) scale(.16, .2); border-radius: 50%; }
+  62%  { transform: translateY(0) scale(1.03, .97); border-radius: 28px; }
+  82%  { transform: scale(.99, 1.01); }
+  100% { transform: none; border-radius: var(--radius-lg); }
+}
+@keyframes goccia-esce {
+  0%   { opacity: 1; transform: none; border-radius: var(--radius-lg); }
+  60%  { opacity: 1; transform: translateY(4px) scale(.16, .2); border-radius: 50%; }
+  100% { opacity: 0; transform: translateY(-16px) scale(.08, .1); border-radius: 50%; }
+}
+@keyframes goccia-contenuto { from { opacity: 0; transform: translateY(-4px); } }
+.anim-goccia {
+  transform-origin: var(--origine-goccia, calc(100% - 22px) -22px);
+  animation: goccia-entra 520ms var(--ease-standard) both;
+}
+.anim-goccia > * { animation: goccia-contenuto 200ms var(--ease-standard) 260ms both; }
+.anim-goccia[data-uscita] { animation: goccia-esce 260ms var(--ease-exit) both; }
+.anim-goccia[data-uscita] > * { animation: velo-esce 100ms linear both; }
+
 /* ---------- BarraNav: navigazione mobile, «Etichetta sulla voce attiva» (§2) ---------- */
 .barra-nav {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40;
@@ -477,6 +507,8 @@ html[data-apertura] { overflow: hidden; }
   .avviso-tempo[data-uscita] { animation: velo-esce 120ms linear both !important; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }
   .anim-foglio[data-uscita], .anim-dialogo[data-uscita], .anim-toast[data-uscita], .anim-cala[data-uscita] { animation-name: velo-esce !important; }
+  .anim-goccia, .anim-goccia > * { animation: dissolvi 120ms linear both !important; }
+  .anim-goccia[data-uscita], .anim-goccia[data-uscita] > * { animation: velo-esce 120ms linear both !important; }
   .anim-barra, .anim-colonna, .anim-stella, .posa-libro { animation: none !important; }
   .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro, .anim-sorge { animation: none !important; }
   .interruttore-luna, .interruttore-luna::before, .interruttore-luna-pomello, .interruttore-luna-ombra { transition: none !important; }
@@ -487,9 +519,14 @@ html[data-apertura] { overflow: hidden; }
 }
 
 /* ---------- Testo degli articoli (blog, editor, approvazioni) ---------- */
+/* Testi lunghi da leggere (articoli, trame): Newsreader in tutti i temi; il serif dei titoli cambia con il tema. */
+.testo-lettura { font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif; }
 .prosa { font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif; font-size: var(--text-lettura); line-height: var(--text-lettura--line-height); }
 .prosa > * + * { margin-top: 1.1em; }
+/* Indirizzi e parole lunghissime vanno a capo invece di uscire dal bordo. */
+.prosa { overflow-wrap: anywhere; }
 .prosa h2 { font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.875rem; font-weight: 600; margin-top: 1.6em; letter-spacing: -0.01em; }
+.prosa h3 { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.625rem; font-weight: 600; margin-top: 1.4em; }
 .prosa a { color: var(--color-ambra); text-decoration: underline; text-underline-offset: 3px; }
 .prosa ul { list-style: disc; padding-left: 1.4em; }
 .prosa ol { list-style: decimal; padding-left: 1.4em; }

@@ -477,7 +477,7 @@ export function Riordina({
               type="button"
               disabled={posScelto.indice === 0}
               onClick={() => sposta(scelto.id, -1, true)}
-              className="inline-flex h-11 items-center gap-1 rounded-m bg-carta/10 px-3 text-piccolo font-semibold disabled:opacity-40"
+              className="inline-flex h-11 items-center gap-1 rounded-pulsante bg-carta/10 px-3 text-piccolo font-semibold disabled:opacity-40"
             >
               <IconaIndietro size={18} /> Sposta a sinistra
             </button>
@@ -485,15 +485,15 @@ export function Riordina({
               type="button"
               disabled={posScelto.indice === colonne[posScelto.scaffale].length - 1}
               onClick={() => sposta(scelto.id, 1, true)}
-              className="inline-flex h-11 items-center gap-1 rounded-m bg-carta/10 px-3 text-piccolo font-semibold disabled:opacity-40"
+              className="inline-flex h-11 items-center gap-1 rounded-pulsante bg-carta/10 px-3 text-piccolo font-semibold disabled:opacity-40"
             >
               Sposta a destra <IconaAvanti size={18} />
             </button>
-            <button type="button" onClick={() => apriFoglio(scelto)} className="inline-flex h-11 items-center rounded-m bg-carta/10 px-3 text-piccolo font-semibold">
+            <button type="button" onClick={() => apriFoglio(scelto)} className="inline-flex h-11 items-center rounded-pulsante bg-carta/10 px-3 text-piccolo font-semibold">
               {scelto.type === "pila" ? "Ordine della pila" : "Come lo metti?"}
             </button>
             {scelto.type === "book" && (
-              <button type="button" onClick={() => onAltroScaffale(scelto.libro)} className="inline-flex h-11 items-center rounded-m bg-carta/10 px-3 text-piccolo font-semibold">
+              <button type="button" onClick={() => onAltroScaffale(scelto.libro)} className="inline-flex h-11 items-center rounded-pulsante bg-carta/10 px-3 text-piccolo font-semibold">
                 Sposta su un altro scaffale
               </button>
             )}

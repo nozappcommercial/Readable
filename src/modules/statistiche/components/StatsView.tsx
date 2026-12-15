@@ -11,6 +11,7 @@ import { Card, EmptyState } from "@/ui/Varie";
 import { INIZIALI_MESI, MESI, dataBreve, numero } from "@/lib/formato";
 import { FoglioSessione, type LibroSessione } from "@/modules/libro/components/FoglioSessione";
 import type { DatiStatistiche } from "../queries";
+import { generiLeggibili } from "@/lib/generi";
 
 type Periodo = "corrente" | "precedente" | "sempre";
 
@@ -49,7 +50,7 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
       };
     });
     const generi = new Map<string, number>();
-    letti.forEach((l) => new Set(l.categories).forEach((g) => generi.set(g, (generi.get(g) ?? 0) + 1)));
+    letti.forEach((l) => generiLeggibili(l.categories, 8).forEach((g) => generi.set(g, (generi.get(g) ?? 0) + 1)));
     const topGeneri = [...generi.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
     return { letti: letti.length, sessioni, pagine, minuti, mesi, annoGrafico, topGeneri };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,7 +80,7 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
         <EmptyState
           titolo="I tuoi numeri iniziano qui"
           testo="Registra la prima sessione di lettura: bastano i minuti e le pagine. Il resto lo calcoliamo noi."
-          azioni={libriSessione.length > 0 ? <Button onClick={() => setFoglio(true)}>Registra la prima sessione</Button> : <Link href="/aggiungi" className="inline-flex h-12 items-center justify-center rounded-m bg-ambra px-5 font-semibold text-su-ambra">Aggiungi un libro</Link>}
+          azioni={libriSessione.length > 0 ? <Button onClick={() => setFoglio(true)}>Registra la prima sessione</Button> : <Link href="/aggiungi" className="inline-flex h-12 items-center justify-center rounded-pulsante bg-ambra px-5 font-semibold text-su-ambra">Aggiungi un libro</Link>}
         />
         {foglioSessione}
       </div>
@@ -90,7 +91,7 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
   const giorniMancanti = Math.ceil((new Date(annoCorrente, 11, 31).getTime() - ora.getTime()) / 86_400_000) + 1;
   const obiettivo = dati.obiettivo;
   const mancano = obiettivo ? Math.max(0, obiettivo - lettiAnno) : 0;
-  const ogni = mancano > 0 ? Math.max(1, Math.floor(giorniMancanti / mancano)) : 0;
+  const ritmo = mancano > 0 ? fraseRitmo(mancano, giorniMancanti) : "";
 
   return (
     <div className="anim-entra pb-20">
@@ -117,7 +118,7 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
                 <h2 className="font-serif text-h3 font-semibold">{mancano > 0 ? `Ancora ${mancano === 1 ? "1 libro" : `${mancano} libri`}` : "Obiettivo raggiunto"}</h2>
                 {mancano > 0 && (
                   <p className="mt-1 text-piccolo text-inchiostro-2">
-                    Mancano {giorniMancanti} giorni: ce la fai con un libro ogni {ogni} giorni.
+                    {ritmo}
                   </p>
                 )}
                 <Link href="/profilo#obiettivo" className="mt-2 inline-flex min-h-11 items-center text-piccolo font-semibold text-ambra hover:underline">
@@ -314,4 +315,14 @@ function UltimeSessioni({ sessioni }: { sessioni: DatiStatistiche["sessioni"] })
       )}
     </Card>
   );
+}
+
+/** «Mancano 17 giorni: ce la fai con un libro ogni 3 giorni.» Con meno di un giorno a libro dice quanti al giorno, senza «ogni 1 giorni». */
+export function fraseRitmo(mancano: number, giorni: number) {
+  const inizio = giorni === 1 ? "Manca 1 giorno" : `Mancano ${giorni} giorni`;
+  const ogni = Math.floor(giorni / mancano);
+  if (ogni >= 2) return `${inizio}: ce la fai con un libro ogni ${ogni} giorni.`;
+  if (ogni === 1) return `${inizio}: ce la fai con un libro al giorno.`;
+  const alGiorno = Math.ceil(mancano / Math.max(1, giorni));
+  return `${inizio}: servirebbero ${alGiorno} libri al giorno. Puoi sempre cambiare l'obiettivo.`;
 }

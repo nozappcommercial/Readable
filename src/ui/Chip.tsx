@@ -13,7 +13,7 @@ export function Chip({ selezionato, conta, icona, className, children, ...rest }
       type="button"
       aria-pressed={selezionato}
       className={cx(
-        "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-piccolo font-semibold transition-colors duration-[120ms] ease-[var(--ease-standard)]",
+        "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pulsante border-[1.5px] px-4 text-piccolo font-semibold transition-colors duration-[120ms] ease-[var(--ease-standard)]",
         selezionato
           ? "border-inchiostro bg-inchiostro text-carta"
           : "border-linea-forte bg-carta-alta text-inchiostro hover:border-inchiostro-3",
@@ -31,7 +31,7 @@ export function Chip({ selezionato, conta, icona, className, children, ...rest }
 /** Chip rimovibile (autori preferiti). */
 export function ChipRimovibile({ testo, onRimuovi }: { testo: string; onRimuovi: () => void }) {
   return (
-    <span className="inline-flex h-11 items-center gap-1 rounded-full border-[1.5px] border-inchiostro bg-inchiostro pl-4 pr-1 text-piccolo font-semibold text-carta">
+    <span className="inline-flex h-11 items-center gap-1 rounded-pulsante border-[1.5px] border-inchiostro bg-inchiostro pl-4 pr-1 text-piccolo font-semibold text-carta">
       {testo}
       <button
         type="button"

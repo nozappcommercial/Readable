@@ -22,7 +22,7 @@ function Scheletro() {
       <Annuncio>Caricamento delle statistiche</Annuncio>
       <Skeleton className="h-9 w-48" />
       <Skeleton className="mt-2 h-4 w-56" />
-      <Skeleton className="mt-5 h-12 w-full max-w-md rounded-m" />
+      <Skeleton className="mt-5 h-[52px] w-full max-w-md rounded-gruppo" />
       <div className="mt-6 grid gap-4 lg:grid-cols-12">
         <div className="flex items-center gap-5 rounded-lg border border-linea p-5 lg:col-span-4">
           <Skeleton className="size-[132px] rounded-full" />

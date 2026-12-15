@@ -19,6 +19,9 @@ type Props = {
 
 const FORMA = "relative aspect-[2/3] overflow-hidden rounded-[3px_6px_6px_3px] shadow-2";
 
+/** Google Books aggiunge l'effetto «pagina arrotolata» con `edge=curl`: lo togliamo anche dagli indirizzi già salvati. */
+export const senzaArricciatura = (url: string | null | undefined) => url?.replace(/([?&])edge=curl(&|$)/, (_, a, b) => (b ? a : "")) ?? null;
+
 /** Filo d'ombra della cerniera, al 4 % dal bordo sinistro. */
 function Cerniera() {
   return (
@@ -61,8 +64,8 @@ export function PlainCover({ libro, className, alt }: Omit<Props, "larghezza"> &
  */
 export function BookCover({ libro, larghezza, className, priority, alt = "" }: Props) {
   const [rotta, setRotta] = useState(false);
-  const grande = libro.cover_url;
-  const miniatura = libro.cover_thumb_url;
+  const grande = senzaArricciatura(libro.cover_url);
+  const miniatura = senzaArricciatura(libro.cover_thumb_url);
   const src = !rotta ? (grande ?? miniatura) : null;
   const soloMiniatura = !grande && !!miniatura && larghezza > 256;
   const colore = useColoreLibro(libro.id, soloMiniatura ? miniatura : null);

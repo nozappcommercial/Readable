@@ -150,10 +150,10 @@ export function SchedeAuth({
   const indice = ORDINE.indexOf(scheda);
   return (
     <div className={className}>
-      <div role="tablist" aria-label="Accedi o registrati" onKeyDown={tasto} className="relative grid grid-cols-2 gap-1 rounded-m bg-carta-bassa p-1">
+      <div role="tablist" aria-label="Accedi o registrati" onKeyDown={tasto} className="relative grid grid-cols-2 gap-1 rounded-gruppo bg-carta-bassa p-1">
         <span
           aria-hidden="true"
-          className="pillola-scheda absolute inset-y-1 left-1 rounded-[9px] bg-carta-alta shadow-1"
+          className="pillola-scheda absolute inset-y-1 left-1 rounded-pulsante bg-carta-alta shadow-1"
           style={{ width: "calc(50% - 6px)", transform: indice ? "translateX(calc(100% + 4px))" : "translateX(0)" }}
         />
         {ORDINE.map((s) => {

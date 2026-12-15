@@ -51,6 +51,12 @@ export function minutiDiLettura(html: string) {
   return Math.max(1, Math.ceil(parole / 200));
 }
 
+/** «1 minuto di lettura», «4 minuti di lettura». */
+export function tempoDiLettura(html: string) {
+  const m = minutiDiLettura(html);
+  return m === 1 ? "1 minuto di lettura" : `${m} minuti di lettura`;
+}
+
 export function contaParole(html: string) {
   return html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
 }

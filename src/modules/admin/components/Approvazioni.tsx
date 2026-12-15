@@ -10,7 +10,7 @@ import { Dialog } from "@/ui/Modale";
 import { Badge } from "@/ui/Stato";
 import { useToast } from "@/ui/Toast";
 import { EmptyState } from "@/ui/Varie";
-import { fa, minutiDiLettura } from "@/lib/formato";
+import { fa, tempoDiLettura } from "@/lib/formato";
 import { approva, rimandaIndietro } from "@/modules/redazione/actions";
 import type { ArticoloRedazione, LibroDaCitare } from "@/modules/redazione/types";
 
@@ -100,7 +100,7 @@ export function Approvazioni({ coda, libri, corpi }: { coda: ArticoloRedazione[]
             </Button>
           </div>
           <article className="mx-auto max-w-[760px] py-8">
-            <p className="occhiello text-ambra">{[attivo.tags[0], `${minutiDiLettura(attivo.content)} minuti di lettura`].filter(Boolean).join(" · ")}</p>
+            <p className="occhiello text-ambra">{[attivo.tags[0], tempoDiLettura(attivo.content)].filter(Boolean).join(" · ")}</p>
             <h2 className="mt-3 font-serif font-semibold leading-[1.08]" style={{ fontSize: "clamp(32px, 4vw, 52px)" }}>
               {attivo.title}
             </h2>

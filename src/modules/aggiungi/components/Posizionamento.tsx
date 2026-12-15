@@ -365,7 +365,7 @@ export function Posizionamento({
             onClick={conferma}
             disabled={pending}
             aria-busy={pending || undefined}
-            className="ml-auto inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-m bg-ambra px-6 font-semibold text-su-ambra hover:bg-ambra-hover disabled:opacity-60 lg:flex-none"
+            className="ml-auto inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-pulsante bg-ambra px-6 font-semibold text-su-ambra hover:bg-ambra-hover disabled:opacity-60 lg:flex-none"
           >
             {pending ? <span className="anim-gira inline-block size-[18px] rounded-full border-[3px] border-current border-r-transparent" aria-hidden="true" /> : null}
             Metti qui

@@ -21,7 +21,7 @@ export function AngoloApp({ profilo }: { profilo: DatiProfilo }) {
         <ProfiloAngolo profilo={profilo} righeMenu={<RigheTema />} />
       </div>
       {sezionePrincipale(path) && (
-        <div className="absolute right-4 top-6 z-30 flex items-center gap-2 md:hidden">
+        <div className="absolute right-4 top-[calc(32px+env(safe-area-inset-top))] z-30 flex items-center gap-2 md:hidden">
           <PulsanteLuna />
           <ProfiloAngolo profilo={profilo} variante="compatta" righeMenu={<RigheTema />} />
         </div>

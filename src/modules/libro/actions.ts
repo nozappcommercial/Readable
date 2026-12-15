@@ -26,7 +26,9 @@ export async function cambiaStato(id: string, stato: StatoLibro, inizioAttuale: 
   return aggiorna(id, patch);
 }
 
+/** Voto da 0,5 a 5 a mezzi punti; `null` lo toglie. */
 export async function salvaVoto(id: string, voto: number | null) {
+  if (voto !== null && !(voto >= 0.5 && voto <= 5 && Number.isInteger(voto * 2))) return { ok: false as const, errore: "Voto non valido." };
   return aggiorna(id, { rating: voto });
 }
 

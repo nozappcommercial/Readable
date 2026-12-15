@@ -19,6 +19,7 @@ import type { DettaglioLibro as Dati } from "../queries";
 import { cambiaStato, rimuoviDallaLibreria, salvaData, salvaNote, salvaVoto } from "../actions";
 import { FoglioSessione } from "./FoglioSessione";
 import { Presenza } from "@/ui/presenza";
+import { generiLeggibili } from "@/lib/generi";
 
 const ERRORE = "Non riusciamo a salvare. Controlla la connessione.";
 
@@ -58,7 +59,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
   }
 
   return (
-    <div className="-mx-4 -mt-6 md:-mx-12 md:-mt-10 lg:flex lg:items-start">
+    <div className="-mx-4 -mt-[calc(36px+env(safe-area-inset-top))] md:-mx-12 md:-mt-10 lg:flex lg:items-start">
       {/* Palco */}
       <div className="relative h-[400px] bg-carta-bassa lg:sticky lg:top-0 lg:h-[calc(100vh-0px)] lg:w-[45%]">
         <ViewTransition name={`libro-${dati.id}`}>
@@ -97,9 +98,9 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
           {libro.subtitle && <p className="mt-1 font-serif text-[18px] italic text-inchiostro-2">{libro.subtitle}</p>}
           {libro.authors.length > 0 && <p className="mt-2 text-corpo font-semibold">{libro.authors.join(", ")}</p>}
           {riga && <p className="mt-1 text-piccolo text-inchiostro-3">{riga}</p>}
-          {libro.categories.length > 0 && (
+          {generiLeggibili(libro.categories).length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {libro.categories.slice(0, 4).map((g) => (
+              {generiLeggibili(libro.categories).map((g) => (
                 <Badge key={g}>{g}</Badge>
               ))}
             </div>
@@ -143,9 +144,15 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
 
         <section>
           <h2 className="mb-1 text-piccolo font-semibold">Il tuo voto</h2>
-          <div className="-ml-2.5">
+          <div className="-ml-2.5 flex items-center gap-2">
             <RatingStars valore={voto} onCambia={nuovoVoto} />
+            {voto ? (
+              <span aria-hidden="true" className="text-piccolo text-inchiostro-2 tabular">
+                {voto.toLocaleString("it-IT", { minimumFractionDigits: 1 })}
+              </span>
+            ) : null}
           </div>
+          <p className="mt-1 text-didascalia text-inchiostro-3">Tocca la metà sinistra di una stella per la mezza stella.</p>
         </section>
 
         <dl className="divide-y divide-linea rounded-lg border border-linea bg-carta-alta">
@@ -153,7 +160,8 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
           <RigaMeta etichetta="Finito il" valore={dati.finished_at ? dataLunga(dati.finished_at) : null} azione={dati.finished_at ? "Modifica" : "Aggiungi"} onAzione={() => setData("finished_at")} />
           <RigaMeta
             etichetta="Scaffale"
-            valore={dati.scaffale ? `${dati.scaffale.nome} · posizione ${dati.scaffale.posizione} di ${dati.scaffale.totale}` : null}
+            valore={dati.scaffale ? dati.scaffale.nome : null}
+            dettaglio={dati.scaffale ? `posizione ${dati.scaffale.posizione} di ${dati.scaffale.totale}` : undefined}
             azione="Sposta"
             onAzione={() => setSposta(true)}
           />
@@ -164,7 +172,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
         {libro.description && (
           <section>
             <h2 className="font-serif text-h3 font-semibold">Trama</h2>
-            <p className="mt-2 whitespace-pre-line font-serif text-[17px] leading-[27px] text-inchiostro">{libro.description}</p>
+            <p className="testo-lettura mt-2 whitespace-pre-line text-[17px] leading-[27px] text-inchiostro">{libro.description}</p>
           </section>
         )}
 
@@ -241,7 +249,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
         descrizione={`"${libro.title}" uscirà dalla tua libreria insieme a voto, note e ${dati.sessioni.length === 1 ? "1 sessione" : `${dati.sessioni.length} sessioni`} di lettura. Non si può annullare.`}
         azioni={
           <>
-            <button ref={annulla} type="button" onClick={() => setRimuovi(false)} className="inline-flex h-12 items-center justify-center rounded-m border-[1.5px] border-linea-forte bg-carta-alta px-5 font-semibold">
+            <button ref={annulla} type="button" onClick={() => setRimuovi(false)} className="inline-flex h-12 items-center justify-center rounded-pulsante border-[1.5px] border-linea-forte bg-carta-alta px-5 font-semibold">
               Annulla
             </button>
             <RimuoviConferma id={dati.id} titolo={libro.title} />
@@ -272,12 +280,15 @@ function RimuoviConferma({ id, titolo }: { id: string; titolo: string }) {
   );
 }
 
-function RigaMeta({ etichetta, valore, azione, onAzione }: { etichetta: string; valore: string | null; azione: string; onAzione: () => void }) {
+function RigaMeta({ etichetta, valore, dettaglio, azione, onAzione }: { etichetta: string; valore: string | null; dettaglio?: string; azione: string; onAzione: () => void }) {
   return (
     <div className="flex min-h-14 items-center gap-3 px-4">
       <dt className="w-24 shrink-0 text-piccolo text-inchiostro-2">{etichetta}</dt>
       <dd className="flex flex-1 items-center gap-2">
-        <span className={cx("flex-1 text-piccolo", valore ? "font-semibold" : "text-inchiostro-3")}>{valore ?? "—"}</span>
+        <span className="min-w-0 flex-1 py-2">
+          <span className={cx("block text-piccolo", valore ? "font-semibold" : "text-inchiostro-3")}>{valore ?? "—"}</span>
+          {dettaglio && <span className="block text-didascalia text-inchiostro-2">{dettaglio}</span>}
+        </span>
         <button type="button" onClick={onAzione} className="min-h-11 px-2 text-piccolo font-semibold text-ambra hover:underline" aria-label={`${azione}: ${etichetta.toLowerCase()}`}>
           {azione}
         </button>

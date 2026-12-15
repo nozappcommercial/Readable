@@ -12,7 +12,7 @@ export function ScheletroLibreria() {
       <Skeleton className="mt-2 h-4 w-40" />
       <div className="mt-5 flex gap-2">
         {[72, 112, 100, 68].map((w, i) => (
-          <Skeleton key={i} className="h-11 rounded-full" style={{ width: w }} />
+          <Skeleton key={i} className="h-11 rounded-pulsante" style={{ width: w }} />
         ))}
       </div>
       <Skeleton className="mt-5 h-28 w-full rounded-lg lg:hidden" />

@@ -10,10 +10,10 @@ export function PublicHeader() {
         <Logo />
       </Link>
       <nav aria-label="Navigazione pubblica" className="ml-auto flex items-center gap-1 sm:gap-2">
-        <Link href="/blog" className="hidden h-11 items-center rounded-m px-3 font-semibold text-inchiostro-2 hover:text-inchiostro sm:inline-flex">
+        <Link href="/blog" className="hidden h-11 items-center rounded-pulsante px-3 font-semibold text-inchiostro-2 hover:text-inchiostro sm:inline-flex">
           Blog
         </Link>
-        <Link href="/login" className="inline-flex h-11 items-center rounded-m px-3 font-semibold text-inchiostro hover:text-ambra">
+        <Link href="/login" className="inline-flex h-11 items-center rounded-pulsante px-3 font-semibold text-inchiostro hover:text-ambra">
           Accedi
         </Link>
         <Link href="/login?scheda=registrati" className={classiBottone("primario", true)}>

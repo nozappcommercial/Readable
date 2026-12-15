@@ -1,15 +1,37 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { cx } from "./Button";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { IconaMeno, IconaPiu, IconaStella } from "./icone";
 
+/** «3,5 stelle», «1 stella», «mezza stella». */
+export function testoVoto(v: number) {
+  if (v === 0.5) return "mezza stella";
+  const n = v.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+  return v === 1 ? "1 stella" : `${n} stelle`;
+}
+
+/** Una stella piena, mezza (metà sinistra) o vuota. */
+function Stella({ riempimento, size }: { riempimento: 0 | 0.5 | 1; size: number }) {
+  return (
+    <span className="relative inline-flex" style={{ width: size, height: size }}>
+      <IconaStella size={size} className="absolute inset-0 text-linea-forte" />
+      {riempimento > 0 && (
+        <span className="absolute inset-y-0 left-0 overflow-hidden text-ambra" style={{ width: riempimento === 1 ? size : size / 2 }}>
+          <IconaStella size={size} piena />
+        </span>
+      )}
+    </span>
+  );
+}
+
+const riempimento = (v: number, n: number): 0 | 0.5 | 1 => (v >= n ? 1 : v >= n - 0.5 ? 0.5 : 0);
+
 /**
- * Voto a stelle: radiogroup di 5 radio da 44×44. ←/→ cambiano il voto,
- * toccare il voto attuale lo azzera.
+ * Voto a stelle con le mezze stelle: un solo controllo `role="slider"` (0,5–5, passo 0,5) largo 5 × 44 px.
+ * Tocco o clic sulla metà sinistra di una stella = mezza stella, sulla destra = stella intera;
+ * toccare il voto attuale lo azzera. Frecce ±0,5, Home/Fine, Canc o Backspace per togliere il voto.
  */
 export function RatingStars({ valore, onCambia, etichetta = "Il tuo voto" }: { valore: number | null; onCambia: (v: number | null) => void; etichetta?: string }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const [animato, setAnimato] = useState<number | null>(null);
   const v = valore ?? 0;
 
@@ -19,51 +41,64 @@ export function RatingStars({ valore, onCambia, etichetta = "Il tuo voto" }: { v
   }
 
   function tasto(e: KeyboardEvent) {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    let n: number | null | undefined;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") n = Math.min(5, (v || 0) + 0.5);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") n = Math.max(0.5, (v || 1) - 0.5);
+    else if (e.key === "Home") n = 0.5;
+    else if (e.key === "End") n = 5;
+    else if (e.key === "Delete" || e.key === "Backspace") n = null;
+    if (n === undefined) return;
     e.preventDefault();
-    const su = e.key === "ArrowRight" || e.key === "ArrowUp";
-    const n = Math.max(1, Math.min(5, (v || (su ? 0 : 2)) + (su ? 1 : -1)));
     scegli(n);
-    refs.current[n - 1]?.focus();
+  }
+
+  function tocco(e: MouseEvent<HTMLButtonElement>, stella: number) {
+    const r = e.currentTarget.getBoundingClientRect();
+    // Da tastiera (clic senza coordinate) vale la stella intera.
+    const meta = e.clientX > 0 && e.clientX - r.left < r.width / 2;
+    const n = meta ? stella - 0.5 : stella;
+    scegli(n === v ? null : n);
   }
 
   return (
-    <div role="radiogroup" aria-label={etichetta} onKeyDown={tasto} className="flex">
-      {[1, 2, 3, 4, 5].map((n) => {
-        const piena = n <= v;
-        return (
-          <button
-            key={n}
-            ref={(el) => {
-              refs.current[n - 1] = el;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={n === v}
-            aria-label={n === 1 ? "1 stella" : `${n} stelle`}
-            tabIndex={n === (v || 1) ? 0 : -1}
-            onClick={() => scegli(n === v ? null : n)}
-            className={cx("flex size-11 items-center justify-center rounded-full", piena ? "text-ambra" : "text-linea-forte hover:text-inchiostro-3")}
+    <div
+      role="slider"
+      tabIndex={0}
+      aria-label={etichetta}
+      aria-valuemin={0.5}
+      aria-valuemax={5}
+      aria-valuenow={valore ?? undefined}
+      aria-valuetext={valore ? testoVoto(valore) : "nessun voto"}
+      onKeyDown={tasto}
+      className="inline-flex rounded-pulsante"
+    >
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={(e) => tocco(e, n)}
+          className="flex size-11 items-center justify-center rounded-full hover:bg-carta-bassa"
+        >
+          <span
+            key={animato !== null && n <= Math.ceil(animato) ? `a${animato}` : "f"}
+            className={animato !== null && n <= Math.ceil(animato) ? "anim-stella" : undefined}
+            style={{ animationDelay: `${(n - 1) * 90}ms` }}
           >
-            <span
-              key={animato !== null && n <= animato ? `a${animato}` : "f"}
-              className={animato !== null && n <= animato ? "anim-stella" : undefined}
-              style={{ animationDelay: `${(n - 1) * 90}ms` }}
-            >
-              <IconaStella size={28} piena={piena} />
-            </span>
-          </button>
-        );
-      })}
+            <Stella riempimento={riempimento(v, n)} size={28} />
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
 
 export function StelleLettura({ valore }: { valore: number }) {
   return (
-    <span role="img" aria-label={`Voto ${valore} su 5`} className="inline-flex text-ambra">
+    <span role="img" aria-label={`Voto ${valore.toLocaleString("it-IT")} su 5`} className="inline-flex">
       {[1, 2, 3, 4, 5].map((n) => (
-        <IconaStella key={n} size={14} piena={n <= valore} className={n <= valore ? "" : "text-linea-forte"} />
+        <Stella key={n} riempimento={riempimento(valore, n)} size={14} />
       ))}
     </span>
   );
