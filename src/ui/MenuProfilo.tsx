@@ -17,7 +17,7 @@ function voci(menu: HTMLElement | null) {
 }
 
 /**
- * Menu del profilo, sotto la pillola (desktop) o sotto l'avatar (mobile).
+ * Menu del profilo, sotto la pillola (desktop) o sotto l'avatar (mobile). Si apre come una goccia che cade dal pulsante (`anim-goccia`).
  * `role="menu"`: frecce su/giù (anche Home/Fine) tra le voci, Esc chiude e torna al pulsante, clic fuori chiude.
  * All'apertura il focus va alla prima voce.
  */
@@ -27,6 +27,7 @@ export function MenuProfilo({
   onChiudi,
   pulsante,
   id,
+  origine,
   children,
 }: {
   profilo: DatiProfilo;
@@ -34,6 +35,8 @@ export function MenuProfilo({
   onChiudi: (tornaAlPulsante?: boolean) => void;
   pulsante: RefObject<HTMLButtonElement | null>;
   id: string;
+  /** Punto da cui cade la goccia (centro del pulsante, relativo al menu). */
+  origine?: string;
   /** Righe aggiuntive (tema) tra «Impostazioni» ed «Esci». */
   children?: ReactNode;
 }) {
@@ -77,7 +80,8 @@ export function MenuProfilo({
       aria-label="Profilo e impostazioni"
       data-uscita={uscita || undefined}
       onKeyDown={tasto}
-      className="anim-foglio absolute right-0 top-[calc(100%+8px)] z-50 w-[272px] max-w-[calc(100vw-32px)] rounded-lg border border-linea bg-carta-alta p-2 text-inchiostro shadow-3"
+      style={origine ? ({ "--origine-goccia": origine } as React.CSSProperties) : undefined}
+      className="anim-goccia absolute right-0 top-[calc(100%+8px)] z-50 w-[272px] max-w-[calc(100vw-32px)] rounded-lg border border-linea bg-carta-alta p-2 text-inchiostro shadow-3"
     >
       <div className="flex items-center gap-3 px-2 pb-3 pt-2">
         <Avatar nome={profilo.nome} size={40} />

@@ -6,7 +6,7 @@ export const cx = (...classi: (string | false | null | undefined)[]) => classi.f
 export type Variante = "primario" | "secondario" | "testo" | "pericolo";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-m font-sans text-[16px] font-semibold leading-none transition-[background-color,border-color,color,transform] duration-[120ms] ease-[var(--ease-standard)] active:scale-[.98] disabled:opacity-55 disabled:active:scale-100 select-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-pulsante font-sans text-[16px] font-semibold leading-none transition-[background-color,border-color,color,transform] duration-[120ms] ease-[var(--ease-standard)] active:scale-[.98] disabled:opacity-55 disabled:active:scale-100 select-none whitespace-nowrap";
 
 const VARIANTI: Record<Variante, string> = {
   primario: "bg-ambra text-su-ambra hover:bg-ambra-hover px-5",

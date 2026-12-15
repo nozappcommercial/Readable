@@ -57,7 +57,7 @@ export function SelettoreScaffale({ scaffali, valore, onCambia }: { scaffali: Sc
           setAttivo(indiceScelto);
           setAperto((a) => !a);
         }}
-        className="inline-flex h-11 max-w-[60vw] items-center gap-1.5 rounded-m border-[1.5px] border-linea-forte bg-carta-alta px-3.5 text-piccolo font-semibold"
+        className="inline-flex h-11 max-w-[60vw] items-center gap-1.5 rounded-pulsante border-[1.5px] border-linea-forte bg-carta-alta px-3.5 text-piccolo font-semibold"
       >
         <span className="truncate">{opzioni[indiceScelto].name}</span>
         <IconaGiu size={16} className={cx("shrink-0 transition-transform duration-[120ms]", aperto && "rotate-180")} />

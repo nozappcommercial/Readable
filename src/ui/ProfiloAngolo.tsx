@@ -62,9 +62,9 @@ export function ProfiloAngolo({
           </>
         )}
       </button>
-      <Presenza aperto={aperto} durata={300}>
+      <Presenza aperto={aperto} durata={280}>
         {(uscita) => (
-          <MenuProfilo id={id} profilo={profilo} uscita={uscita} onChiudi={chiudi} pulsante={pulsante}>
+          <MenuProfilo id={id} profilo={profilo} uscita={uscita} onChiudi={chiudi} pulsante={pulsante} origine={variante === "piena" ? "calc(100% - 26px) -34px" : "calc(100% - 22px) -30px"}>
             {righeMenu}
           </MenuProfilo>
         )}

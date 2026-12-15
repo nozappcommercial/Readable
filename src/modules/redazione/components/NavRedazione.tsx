@@ -10,6 +10,7 @@ export function NavRedazione({ miei, coda, admin }: { miei: number; coda: number
   const voci = [
     { href: "/redazione", etichetta: "I miei articoli", conta: miei, attiva: path === "/redazione" || (path.startsWith("/redazione/") && path !== "/redazione/nuovo") },
     { href: "/redazione/nuovo", etichetta: "Nuovo articolo", attiva: path === "/redazione/nuovo" },
+    { href: "/blog/modello", etichetta: "Modelli di pagina", attiva: false },
     ...(admin ? [{ href: "/admin", etichetta: "Approvazioni", conta: coda, ambra: true, attiva: path.startsWith("/admin") }] : []),
   ];
   return (
@@ -21,7 +22,7 @@ export function NavRedazione({ miei, coda, admin }: { miei: number; coda: number
               href={v.href}
               aria-current={v.attiva ? "page" : undefined}
               className={cx(
-                "flex h-11 items-center gap-2 whitespace-nowrap rounded-m px-3 text-piccolo font-semibold",
+                "flex h-11 items-center gap-2 whitespace-nowrap rounded-pulsante px-3 text-piccolo font-semibold",
                 v.attiva ? "bg-ambra-tenue text-ambra" : "text-inchiostro-2 hover:bg-carta-bassa hover:text-inchiostro",
               )}
             >

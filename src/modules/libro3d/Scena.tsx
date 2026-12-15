@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { ottieniDominante, urlProxy } from "./coloreDominante";
 import { coloriLibro, fontPronti, generaDorso, generaFrontePiatto, generaPagine, generaRetro, ridimensiona } from "./texture";
 import type { LibroVisuale } from "@/modules/libro/types";
+import { senzaArricciatura } from "@/ui/Copertine";
 
 export type Rotazione = {
   x: number; // gradi
@@ -98,7 +99,7 @@ function Libro({ libro, rot, ridotto, onPronto }: { libro: LibroScena; rot: Muta
       invalidate();
       pronto.current?.();
 
-      const url = libro.cover_url ?? libro.cover_thumb_url;
+      const url = senzaArricciatura(libro.cover_url ?? libro.cover_thumb_url);
       const dominante = await ottieniDominante(libro.id, url);
       if (!vivo) return;
       const colori = coloriLibro(libro.id, dominante);

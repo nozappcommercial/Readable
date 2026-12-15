@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, IconLink, cx } from "@/ui/Button";
 import { TextField } from "@/ui/Campi";
 import { Chip } from "@/ui/Chip";
-import { IconaAvanti, IconaIndietro, IconaInstalla, IconaRedazione, IconaRuota, IconaScudo, IconaUscita } from "@/ui/icone";
+import { IconaAvanti, IconaIndietro, IconaInstalla, IconaImpostazioni, IconaRedazione, IconaScudo, IconaUscita } from "@/ui/icone";
 import { Stepper, fraseObiettivo } from "@/ui/Interattivi";
 import { Dialog, Sheet } from "@/ui/Modale";
 import { Badge } from "@/ui/Stato";
@@ -118,7 +118,7 @@ export function ProfiloView({
 
         <Card className="p-0">
           <ul className="divide-y divide-linea">
-            <VoceAzione href="/profilo/impostazioni" icona={<IconaRuota />} titolo="Impostazioni" testo="Aspetto dell'app" />
+            <VoceAzione href="/profilo/impostazioni" icona={<IconaImpostazioni />} titolo="Impostazioni" testo="Aspetto dell'app" />
             {ruolo !== "reader" && (
               <VoceAzione href="/redazione" icona={<IconaRedazione />} titolo="Area redazione" testo="Scrivi e invia articoli" />
             )}
@@ -149,7 +149,7 @@ export function ProfiloView({
         focusIniziale={annullaEsci}
         azioni={
           <>
-            <button ref={annullaEsci} type="button" onClick={() => setEsci(false)} className="inline-flex h-12 items-center justify-center rounded-m border-[1.5px] border-linea-forte bg-carta-alta px-5 font-semibold">
+            <button ref={annullaEsci} type="button" onClick={() => setEsci(false)} className="inline-flex h-12 items-center justify-center rounded-pulsante border-[1.5px] border-linea-forte bg-carta-alta px-5 font-semibold">
               Annulla
             </button>
             <BottoneEsci />

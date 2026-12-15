@@ -12,6 +12,7 @@ import { ElementoScaffale } from "@/ui/Disposizioni";
 import { createPortal } from "react-dom";
 import { costruisciElementi, postoInPila } from "../elementi";
 import { useToast } from "@/ui/Toast";
+import { precaricaLibro, precaricaScena, quandoLibero } from "@/modules/libro3d/precarica";
 import { AvanzamentoLuna, percentuale } from "@/ui/luna/AvanzamentoLuna";
 import { DodiciLune } from "@/ui/luna/DodiciLune";
 import { Card, EmptyState } from "@/ui/Varie";
@@ -40,6 +41,16 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
   const toast = useToast();
   const scaffaleParam = params.get("scaffale");
   const evidenzia = params.get("evidenzia");
+
+  // A pagina ferma: motore 3D e libri in lettura (i più probabili da aprire), così il dettaglio parte già pronto.
+  useEffect(
+    () =>
+      quandoLibero(() => {
+        void precaricaScena();
+        dati.inLettura.slice(0, 3).forEach((l) => precaricaLibro(l.libro));
+      }),
+    [dati.inLettura],
+  );
 
   const [filtro, setFiltro] = useState<Filtro>("tutti");
   const [riordina, setRiordina] = useState(false);
@@ -249,7 +260,11 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
 
 function CardInLettura({ libro }: { libro: InLettura }) {
   return (
-    <Link href={`/libro/${libro.id}`} className="scheda flex items-center gap-4 rounded-lg border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
+    <Link
+      href={`/libro/${libro.id}`}
+      onPointerEnter={() => precaricaLibro(libro.libro)}
+      onFocus={() => precaricaLibro(libro.libro)}
+      className="scheda flex items-center gap-4 rounded-lg border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
       <BookCover libro={libro.libro} larghezza={56} className="w-14 shrink-0 self-start" />
       <div className="min-w-0 flex-1">
         <p className="occhiello text-leggendo">Sto leggendo</p>
@@ -281,6 +296,11 @@ function Scaffale({
   onTutti: () => void;
 }) {
   const elementi = useMemo(() => costruisciElementi(scaffale.libri), [scaffale.libri]);
+  function intento(e: React.SyntheticEvent) {
+    const id = (e.target as HTMLElement).closest("[data-libro]")?.getAttribute("data-libro");
+    const libro = id ? scaffale.libri.find((l) => l.id === id) : undefined;
+    if (libro) precaricaLibro(libro.book);
+  }
   const [attivo, setAttivo] = useState(0);
   const [menuPila, setMenuPila] = useState<string | null>(null);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -314,7 +334,14 @@ function Scaffale({
   };
 
   return (
-    <section id={`scaffale-${scaffale.id}`} aria-label={`Scaffale ${scaffale.name}`} className="scroll-mt-6">
+    <section
+      id={`scaffale-${scaffale.id}`}
+      aria-label={`Scaffale ${scaffale.name}`}
+      className="scroll-mt-6"
+      // Intenzione di aprire un libro (mouse sopra, focus, tocco): precarica copertina e colore del suo modello 3D.
+      onPointerOverCapture={intento}
+      onFocusCapture={intento}
+    >
       <div className="mb-3 flex items-baseline gap-3">
         <h3 className="min-w-0 flex-1 truncate font-serif text-h3 font-semibold">{scaffale.name}</h3>
         <button type="button" onClick={onTutti} className="inline-flex min-h-11 items-center text-piccolo font-semibold text-inchiostro-2 hover:text-ambra tabular">

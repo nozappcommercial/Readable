@@ -9,6 +9,7 @@ import { Segmented } from "@/ui/Segmented";
 import { cercaLibro } from "../actions";
 import { formattaIsbn, isbnValido, soloCifre } from "../isbn";
 import { FotocameraNegata, Scanner } from "./Scanner";
+import { precaricaScena, quandoLibero } from "@/modules/libro3d/precarica";
 
 type Modo = "scansione" | "isbn";
 type Stato = { fase: "pronto" } | { fase: "cerco"; isbn: string } | { fase: "non_trovato" } | { fase: "servizio"; isbn: string };
@@ -27,6 +28,8 @@ export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
   const richiesto = params.get("modo");
   const [modo, setModo] = useState<Modo>(() => (richiesto === "scansione" || richiesto === "isbn" ? richiesto : haFotocamera() ? "scansione" : "isbn"));
   const [camera, setCamera] = useState<"spenta" | "attiva" | "negata">("spenta");
+  // Mentre si cerca il libro, il motore dell'anteprima 3D si scarica in background.
+  useEffect(() => quandoLibero(() => void precaricaScena()), []);
   const [isbn, setIsbn] = useState("");
   const [erroreFormato, setErroreFormato] = useState(false);
   const [stato, setStato] = useState<Stato>({ fase: "pronto" });

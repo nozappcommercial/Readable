@@ -55,7 +55,8 @@ export async function libroPerIsbn(isbn: string): Promise<{ libro: Libro } | { e
   return { libro: inserito as Libro };
 }
 
-const https = (url?: string | null) => url?.replace("http://", "https://") ?? null;
+/** https e senza l'effetto «pagina arrotolata» di Google Books (`edge=curl`). */
+const https = (url?: string | null) => url?.replace("http://", "https://").replace(/([?&])edge=curl(&|$)/, (_, a: string, b: string) => (b ? a : "")) ?? null;
 const chiaveGoogle = () => (process.env.GOOGLE_BOOKS_API_KEY ? `&key=${process.env.GOOGLE_BOOKS_API_KEY}` : "");
 
 type VolumeGoogle = {
