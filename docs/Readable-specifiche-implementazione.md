@@ -735,6 +735,8 @@ Usato solo in: anteprima (§10.1), dettaglio libro (§11) e, in forma statica, n
 ---
 
 
+**Zoom e ombra.** Libro e `ContactShadows` stanno nello stesso gruppo (`Palco`): lo zoom (0,8–1,6×) scala il gruppo, quindi l'ombra resta appoggiata sotto il libro e cresce o si riduce con lui. La scala raggiunge il valore richiesto in modo morbido (circa il 90 % in 160 ms; istantanea con movimento ridotto). L'ombra si ricalcola a ogni fotogramma disegnato (`frames: Infinity`, risoluzione 256): con `frameloop="demand"` succede solo mentre la scena si muove, così segue anche la rotazione.
+
 **Precaricamento** (`src/modules/libro3d/precarica.ts`). Il modello 3D si prepara prima che il libro venga aperto:
 - a pagina ferma (`requestIdleCallback`, o 1,5 s dopo in Safari): in Libreria il codice della scena (three.js, il pezzo più pesante) e copertina + colore dei primi 3 libri in lettura; nel flusso di aggiunta il solo codice della scena;
 - all'intenzione (mouse sopra, focus o tocco su un dorso o sulla scheda «Sto leggendo»): copertina (dal proxy `/api/copertina`, come la usa la scena) e colore dominante di quel libro, una volta per sessione;
