@@ -206,7 +206,7 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
       </div>
 
       {!vuota && (
-        <aside className="hidden w-[clamp(280px,24vw,340px)] shrink-0 flex-col gap-4 lg:flex" aria-label="Lettura in corso e obiettivo">
+        <aside className="hidden w-[clamp(280px,24vw,340px)] shrink-0 flex-col gap-4 pt-[52px] lg:flex" aria-label="Lettura in corso e obiettivo">
           {dati.inLettura.length > 0 && (
             <section>
               <h2 className="mb-3 text-piccolo font-semibold text-inchiostro-2">Sto leggendo</h2>

@@ -65,7 +65,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
             <BookModel3D libro={{ ...libro }} modalita="dettaglio" altezza2D={260} />
           </div>
         </ViewTransition>
-        <div className="absolute inset-x-0 top-0 flex justify-between p-3 pt-[calc(12px+env(safe-area-inset-top))] lg:p-6">
+        <div className="absolute inset-x-0 top-0 flex justify-between p-3 pt-[calc(12px+env(safe-area-inset-top))] md:max-lg:pr-[296px] lg:p-6">
           <IconLink href="/libreria" pieno aria-label="Torna alla libreria">
             <IconaIndietro />
           </IconLink>
@@ -90,7 +90,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
       </div>
 
       {/* Dati */}
-      <div className="anim-entra mx-auto flex w-full max-w-[560px] flex-col gap-7 px-5 pt-6 lg:px-10 lg:pt-12">
+      <div className="anim-entra mx-auto flex w-full max-w-[560px] flex-col gap-7 px-5 pt-6 lg:px-10 lg:pt-[84px]">
         <header>
           <h1 className="font-serif text-h1 font-semibold">{libro.title}</h1>
           {libro.subtitle && <p className="mt-1 font-serif text-[18px] italic text-inchiostro-2">{libro.subtitle}</p>}

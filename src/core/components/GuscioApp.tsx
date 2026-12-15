@@ -1,21 +1,27 @@
 import { Suspense, type ReactNode } from "react";
-import { getProfilo } from "@/core/auth";
+import { ETICHETTE_RUOLO, getProfilo } from "@/core/auth";
 import { AppNav, AppNavVista } from "@/ui/Navigazione";
+import { AngoloApp } from "./AngoloApp";
 
-async function NavConNome() {
+async function AngoloConProfilo() {
   const profilo = await getProfilo();
-  return <AppNav nome={profilo?.display_name ?? null} />;
+  if (!profilo) return null;
+  return <AngoloApp profilo={{ nome: profilo.display_name, ruolo: ETICHETTE_RUOLO[profilo.role], email: profilo.email }} />;
 }
 
 /**
- * Guscio dell'app autenticata: AppNav (pannello flottante da 768 px, pillola in basso sotto)
+ * Guscio dell'app autenticata: AppNav (pannello flottante da 768 px, pillola in basso sotto),
+ * profilo nell'angolo in alto a destra
  * e il contenuto con il padding giusto (24/16/120 su mobile, 40/48/64 da 768 px).
  */
 export function GuscioApp({ children, larghezza = 1280 }: { children: ReactNode; larghezza?: number }) {
   return (
-    <div className="md:flex md:items-start">
-      <Suspense fallback={<AppNavVista path="" nome={null} />}>
-        <NavConNome />
+    <div className="relative md:flex md:items-start">
+      <Suspense fallback={<AppNavVista path="" />}>
+        <AppNav />
+      </Suspense>
+      <Suspense>
+        <AngoloConProfilo />
       </Suspense>
       <main className="mx-auto w-full min-w-0 flex-1 px-4 pb-[calc(120px+env(safe-area-inset-bottom))] pt-6 md:px-12 md:pb-16 md:pt-10" style={{ maxWidth: larghezza + 96 }}>
         {children}

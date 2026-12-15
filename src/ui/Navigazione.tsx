@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { cx } from "./Button";
 import { IconaBlog, IconaConsigli, IconaLibreria, IconaPiu, IconaStatistiche } from "./icone";
 import { Logo } from "./Logo";
-import { Avatar } from "./Varie";
 
 const VOCI = [
   { href: "/libreria", etichetta: "Libreria", lunga: "La tua libreria", icona: IconaLibreria },
@@ -69,13 +68,12 @@ function Aggiungi({ variante }: { variante: "pannello" | "pillola" }) {
 
 /**
  * Navigazione principale, un solo componente con due presentazioni:
- * da 768 px pannello flottante a sinistra (marchio, «Aggiungi un libro», voci, scheda profilo in fondo);
- * sotto, pillola flottante in basso (Libreria, Statistiche, +, Consigli, Blog, Profilo).
+ * da 768 px pannello flottante a sinistra (marchio, «Aggiungi un libro», voci);
+ * sotto, pillola flottante in basso (Libreria, Statistiche, +, Consigli, Blog).
+ * Il profilo non è qui: sta nell'angolo in alto a destra (`ProfiloAngolo`).
  * Il «+» è nel DOM in due punti (uno solo visibile): così l'ordine di tabulazione segue sempre quello visivo.
  */
-export function AppNavVista({ path, nome }: { path: string; nome: string | null }) {
-  const profiloAttivo = path === "/profilo";
-  const etichettaProfilo = `Profilo e impostazioni${nome ? `, ${nome}` : ""}`;
+export function AppNavVista({ path }: { path: string }) {
   return (
     <nav
       aria-label="Navigazione principale"
@@ -97,39 +95,18 @@ export function AppNavVista({ path, nome }: { path: string; nome: string | null 
         <Aggiungi variante="pillola" />
         <Voce {...VOCI[2]} attiva={voceAttiva(path, VOCI[2].href)} />
         <Voce {...VOCI[3]} attiva={voceAttiva(path, VOCI[3].href)} />
-        {/* Profilo: avatar nella pillola; da 768 px è la scheda in fondo (fuori da questa lista). */}
-        <li className="flex flex-1 justify-center md:hidden">
-          <Link
-            href="/profilo"
-            aria-label={etichettaProfilo}
-            aria-current={profiloAttivo ? "page" : undefined}
-            className={cx("flex size-[52px] items-center justify-center rounded-full", profiloAttivo && "ring-2 ring-ambra")}
-          >
-            <Avatar nome={nome} size={32} />
-          </Link>
-        </li>
       </ul>
       <div className="hidden flex-1 md:block" aria-hidden="true" />
-      <Link
-        href="/profilo"
-        aria-label={etichettaProfilo}
-        aria-current={profiloAttivo ? "page" : undefined}
-        className={cx(
-          "voce-nav hidden h-[60px] items-center gap-3 rounded-[18px] px-2.5 py-2 md:flex",
-          profiloAttivo ? "bg-inchiostro text-carta" : "bg-carta-bassa hover:bg-linea",
-        )}
-      >
-        <Avatar nome={nome} size={38} />
-        <span className="min-w-0">
-          <span className={cx("block truncate font-semibold", profiloAttivo ? "text-carta" : "text-inchiostro")}>{nome || "Il tuo profilo"}</span>
-          <span className={cx("block truncate text-didascalia", profiloAttivo ? "text-carta/75" : "text-inchiostro-2")}>Profilo e impostazioni</span>
-        </span>
-      </Link>
     </nav>
   );
 }
 
-export function AppNav({ nome }: { nome: string | null }) {
+/** Sotto 768 px l'avatar del profilo sta in alto a destra solo nelle sezioni principali (nelle pagine di dettaglio l'angolo è delle loro azioni). */
+export function sezionePrincipale(path: string) {
+  return path === "/aggiungi" || VOCI.some((v) => v.href === path);
+}
+
+export function AppNav() {
   const path = usePathname();
-  return <AppNavVista path={path} nome={nome} />;
+  return <AppNavVista path={path} />;
 }

@@ -224,8 +224,10 @@ Il tema scuro si applica con uno script inline in `<head>` prima del paint, lett
 | `Chip` | h 44, raggio pieno, bordo 1,5 px. `aria-pressed` per i filtri; selezionato = inchiostro pieno con spunta. Contatore opzionale (`conta`, cifre tabellari). |
 | `StatusBadge` | h 28, icona 14 + etichetta: Sto leggendo (libro aperto), Da leggere (segnalibro), Letto (spunta nel cerchio), Abbandonato (trattino nel cerchio). |
 | `Segmented` | `radiogroup` o `tablist`, celle ≥ 44, selezionata con fondo carta‑alta e ombra 1. |
-| `AppNav`, presentazione mobile (ex `BottomNav`) | sotto 768 px. **Pillola flottante** staccata dai bordi: `left/right: 12px`, `bottom: calc(24px + env(safe-area-inset-bottom))`, raggio pieno, bordo 1 px linea, fondo carta‑alta traslucido con `backdrop-filter: blur(16px) saturate(1.4)`, ombra `shadow-3`. Posti nell'ordine: Libreria, Statistiche, **+** (cerchio 52×52, ambra, `aria-label="Aggiungi un libro"`), Consigli, Blog, avatar del profilo. Voci verticali (icona sopra, etichetta 11 px), minimo 52×52; voce attiva ambra su fondo trasparente, `aria-current="page"`. Marchio e spazio flessibile nascosti. Contenuto con padding `24px 16px 120px` (+ safe area). |
-| `AppNav` (ex `Sidebar`) | **un solo componente** `nav aria-label="Navigazione principale"` con due presentazioni via CSS (`md:`); l'ordine di tabulazione segue sempre quello visivo (il «+» è nel DOM in due punti, uno solo visibile). Da 768 px: **pannello flottante** sticky (top 16, margine 16, largo 248, raggio 24, bordo linea, ombra 1): marchio, «Aggiungi un libro» a pillola, voci a pillola (46 px; attiva = pillola inchiostro con testo carta), spazio, scheda profilo in fondo (altezza 60, raggio 18, fondo carta‑bassa, hover linea; avatar 38 + nome + «Profilo e impostazioni», `aria-label="Profilo e impostazioni, {nome}"`): la voce «Profilo» separata non c'è più. Voci: altezza 46, padding 0 14, Instrument Sans 500 15, icona 20, gap 12, inchiostro‑2; hover carta‑bassa; transizione 160 ms. Contenuto con padding `40px 48px 64px`. Sotto 768 px lo stesso componente diventa la pillola flottante in basso (riga precedente). |
+| `AppNav`, presentazione mobile (ex `BottomNav`) | sotto 768 px. **Pillola flottante** staccata dai bordi: `left/right: 12px`, `bottom: calc(24px + env(safe-area-inset-bottom))`, raggio pieno, bordo 1 px linea, fondo carta‑alta traslucido con `backdrop-filter: blur(16px) saturate(1.4)`, ombra `shadow-3`. Posti nell'ordine: Libreria, Statistiche, **+** (cerchio 52×52, ambra, `aria-label="Aggiungi un libro"`), Consigli, Blog. Il profilo non è nella pillola: è `ProfiloAngolo` in variante `compatta` **in alto a destra** del contenuto (`top: 24px; right: 16px`, scorre con la pagina), solo nelle sezioni principali (Libreria, Statistiche, Consigli, Blog, Aggiungi): nelle pagine di dettaglio quell'angolo è delle loro azioni. Voci verticali (icona sopra, etichetta 11 px), minimo 52×52; voce attiva ambra su fondo trasparente, `aria-current="page"`. Marchio e spazio flessibile nascosti. Contenuto con padding `24px 16px 120px` (+ safe area). |
+| `AppNav` (ex `Sidebar`) | **un solo componente** `nav aria-label="Navigazione principale"` con due presentazioni via CSS (`md:`); l'ordine di tabulazione segue sempre quello visivo (il «+» è nel DOM in due punti, uno solo visibile). Da 768 px: **pannello flottante** sticky (top 16, margine 16, largo 248, raggio 24, bordo linea, ombra 1): marchio, «Aggiungi un libro» a pillola, voci a pillola (46 px; attiva = pillola inchiostro con testo carta), spazio vuoto. Il profilo non è nel pannello: si apre da `ProfiloAngolo` in alto a destra. Voci: altezza 46, padding 0 14, Instrument Sans 500 15, icona 20, gap 12, inchiostro‑2; hover carta‑bassa; transizione 160 ms. Contenuto con padding `40px 48px 64px`. Sotto 768 px lo stesso componente diventa la pillola flottante in basso (riga precedente). |
+| `ProfiloAngolo` | `src/ui/ProfiloAngolo.tsx`. `<button aria-haspopup="menu" aria-expanded aria-label="Profilo e impostazioni, {nome}">` che apre `MenuProfilo`. Variante `piena` (≥ 768 px): pillola **fissa** `top: 16px; right: 16px; z-index: 30`, alta 52, raggio pieno, fondo carta‑alta, bordo linea, ombra 1, padding `6px 14px 6px 6px`; avatar 38, nome 14 px semibold (max 160 px, troncato) con il ruolo sotto in didascalia, freccia giù 16 px inchiostro‑3 (ruota di 180° a menu aperto); hover carta‑bassa; testo sempre inchiostro, mai il colore dei link. Variante `compatta` (< 768 px): avatar tondo di 44 px, senza nome né freccia. Nessun contenuto sotto la pillola: in alto a destra resta libera una fascia di 52 px (colonna «Sto leggendo» della libreria con `padding-top: 52px`; dettaglio libro con la colonna dati a `padding-top: 84px` da 1024 px e le azioni del palco spostate a sinistra della pillola tra 768 e 1023 px). In redazione sta nella topbar (in linea, non fissa). |
+| `MenuProfilo` | `src/ui/MenuProfilo.tsx`, sotto la pillola (desktop) o l'avatar (mobile), allineato a destra. Largo 272, carta‑alta, bordo linea, raggio 20, ombra 3, padding 8; entra ed esce con `anim-foglio` (§0.4). Contenuto: testata (avatar 40, nome, email in didascalia) · «Profilo» (`/profilo`) · «Impostazioni» (`/profilo/impostazioni`) · separatore · righe del tema (§2, `InterruttoreLuna` e «Scegli il tema») · separatore · «Esci» (`signOut` e redirect a `/`). `role="menu"` con voci `menuitem` (44 px); frecce su/giù, Home/Fine tra le voci, Esc chiude e riporta il focus al pulsante, Tab o clic fuori chiudono; all'apertura il focus va alla prima voce. |
 | `BookCover` | rapporto 2:3, raggio 3/6/6/3, ombra 2, filo d'ombra al 4 % dal bordo sinistro (cerniera). Usa `copertina_grande` se c'è, altrimenti `miniatura` (vedi sotto), altrimenti `PlainCover`. |
 | `PlainCover` | fondo `tinta-N`; titolo in Newsreader 600 al 14 % della larghezza, filetto di 2 px largo il 28 %, autore in maiuscoletto Instrument Sans 600 al 7,5 %. Padding in proporzione alla larghezza (14/10/12/16 %). |
 | `BookSpine` | vedi §8. Testo dal basso verso l'alto (convenzione italiana). |
@@ -564,15 +566,15 @@ BookDetailPage
 
 ## 14. Profilo e impostazioni · `/profilo`
 
-- **Accesso:** utente autenticato (dall'avatar in alto a destra o dalla scheda profilo in fondo ad `AppNav`).
+- **Accesso:** utente autenticato, dal menu di `ProfiloAngolo` in alto a destra («Profilo»).
 - **Struttura:**
   - topbar «Indietro» + «Profilo»;
   - avatar con le iniziali (72 px, ambra‑tenue/ambra, Newsreader), nome H2 e badge del ruolo («Lettore», «Editor» in blu, «Admin» in inchiostro);
   - campo «Nome visualizzato», salvato al blur;
   - sezione «I tuoi gusti» (`id="gusti"`): badge dei generi, riga «Autori: … · Libri amati: n» e «Modifica», che apre un Sheet con chip dei generi, chip degli autori rimovibili, «Aggiungi» (cerca come nel passo 2 dell'onboarding) e «Salva i gusti»;
   - «Obiettivo annuale»: «{n} libri all'anno» con «Modifica», che apre un Sheet con lo stepper di §7;
-  - «Aspetto»: `radiogroup` Chiaro / Scuro / Sistema (default Sistema), applicato subito con una transizione dei colori di 200 ms;
   - lista azioni:
+    - «Impostazioni» / «Aspetto dell'app» → `/profilo/impostazioni` (§14.1);
     - «Area redazione» / «Scrivi e invia articoli», solo per editor e admin, → `/redazione`;
     - «Approvazioni», solo per admin, → `/admin`;
     - «Installa l'app» / «Aggiungila alla schermata Home», apre l'invito di §18; nascosta se l'app è già installata (`display-mode: standalone`);
@@ -581,7 +583,13 @@ BookDetailPage
 - **Esci (AlertDialog):** «Vuoi uscire?» / «La tua libreria resta salvata: la ritrovi quando accedi di nuovo.» + «Annulla» / «Esci». Poi `signOut` e redirect a `/`.
 - **Stati:** caricamento: avatar e righe in scheletro; errore di salvataggio: toast errore «Il nome non è stato salvato. Controlla la connessione.» + «Riprova».
 - **Responsive:** colonna max 560; ≥ 768 px dentro il layout con il pannello `AppNav`.
-- **Accessibilità:** le iniziali dell'avatar sono `aria-hidden`; il gruppo Aspetto ha l'etichetta «Aspetto».
+- **Accessibilità:** le iniziali dell'avatar sono `aria-hidden`.
+
+### 14.1 Impostazioni · `/profilo/impostazioni`
+
+- **Accesso:** dal menu del profilo («Impostazioni») o dalla voce «Impostazioni» del profilo.
+- **Struttura:** topbar «Torna al profilo» + «Impostazioni»; sezione «Aspetto» (vedi sotto).
+- **Aspetto:** `radiogroup` Chiaro / Scuro / Sistema (default Sistema), applicato subito con una transizione dei colori di 200 ms; il gruppo ha l'etichetta «Aspetto».
 
 ---
 
@@ -591,12 +599,11 @@ Interfaccia separata, da «strumento di lavoro»: sans per i titoli, densità pi
 
 - **Accesso:** `editor`, `admin`. RLS: l'editor vede solo i propri articoli.
 - **Layout comune redazione:**
-  - `EditorialTopBar` (h 64): marchio + badge «Redazione» inchiostro, «Torna alla libreria», avatar con «{nome} · {ruolo}»;
+  - `EditorialTopBar` (h 64): marchio + badge «Redazione» inchiostro, «Torna alla libreria», `ProfiloAngolo` in linea (pillola da 768 px, avatar sotto) con il suo menu;
   - `EditorialNav` (232 px): «I miei articoli» con contatore, «Nuovo articolo», «Approvazioni» con contatore ambra (solo admin).
   - Sotto 1024 px la nav diventa una barra orizzontale sotto la topbar; l'area è pensata per desktop ma deve restare usabile su tablet.
 - **Struttura:**
   - H1 (Instrument Sans 600 28/34) «I miei articoli» + «Le bozze sono visibili solo a te. Gli articoli inviati aspettano l'approvazione di un admin.»;
-  - pulsante primario «Nuovo articolo»;
   - schede di stato (tablist, sottolineatura ambra 2 px): Tutti · Bozze · Inviati · Da rivedere · Pubblicati, con contatori;
   - tabella `<table>` con colonne Titolo (titolo 15/20 600 + sommario troncato, oppure «Senza sommario» in corsivo), Genere, Stato (badge con icona: Bozza = matita, Inviato = aereo blu, Pubblicato = spunta verde, Da rivedere = avviso rosso), Modificato (relativo: «Oggi, 16:42», «Ieri, 19:05», poi «11 dic»), azione «Modifica» (bozza, da rivedere) o «Apri» (inviato, pubblicato: editor in sola lettura).
 - **Ordine:** «Da rivedere» in cima, poi per data di modifica decrescente.

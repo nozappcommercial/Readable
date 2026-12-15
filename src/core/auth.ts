@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Ruolo = "reader" | "editor" | "admin";
 
-export type Profilo = { id: string; display_name: string | null; role: Ruolo; onboarded_at: string | null };
+export type Profilo = { id: string; display_name: string | null; role: Ruolo; onboarded_at: string | null; email: string | null };
 
 export const ETICHETTE_RUOLO: Record<Ruolo, string> = { reader: "Lettore", editor: "Editor", admin: "Admin" };
 
@@ -22,7 +22,8 @@ export const getProfilo = cache(async (): Promise<Profilo | null> => {
     await supabase.rpc("assicura_profilo");
     ({ data } = await leggi());
   }
-  return (data as Profilo | null) ?? { id: auth.user.id, display_name: null, role: "reader", onboarded_at: null };
+  const email = auth.user.email ?? null;
+  return data ? { ...(data as Omit<Profilo, "email">), email } : { id: auth.user.id, display_name: null, role: "reader", onboarded_at: null, email };
 });
 
 export async function richiediUtente() {
