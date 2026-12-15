@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { impostaToast, richiediUtente } from "@/core/auth";
+import { richiediUtente } from "@/core/auth";
+import { GiaInLibreria } from "@/modules/aggiungi/components/GiaInLibreria";
 import { libroPerIsbn } from "@/modules/libro/catalogo";
 import { giaInLibreria } from "@/modules/aggiungi/actions";
 import { normalizeIsbn } from "@/modules/aggiungi/isbn";
@@ -22,10 +23,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/aggiungi/[isbn]">
   if (!isbn13) notFound();
 
   const gia = await giaInLibreria(isbn13);
-  if (gia) {
-    await impostaToast(`È già nella tua libreria, su "${gia.scaffale}".`);
-    redirect(`/libro/${gia.id}`);
-  }
+  if (gia) return <GiaInLibreria id={gia.id} scaffale={gia.scaffale} />;
   const r = await libroPerIsbn(isbn13);
   if ("errore" in r) {
     if (r.errore === "servizio") throw new Error("servizio");

@@ -107,7 +107,7 @@ export function Approvazioni({ coda, libri, corpi }: { coda: ArticoloRedazione[]
             {attivo.excerpt && <p className="mt-4 font-serif text-[21px] leading-[32px] text-inchiostro-2">{attivo.excerpt}</p>}
             {attivo.cover_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={attivo.cover_url} alt={attivo.title} className="mt-6 aspect-[16/7] w-full rounded-l object-cover" />
+              <img src={attivo.cover_url} alt={attivo.title} className="mt-6 aspect-[16/7] w-full rounded-lg object-cover" />
             )}
             <div className="mt-8">{corpi[attivo.id]}</div>
             {(attivo.book_ids ?? []).length > 0 && (

@@ -467,7 +467,7 @@ export function Riordina({
       </p>
 
       {scelto && posScelto && !foglio && (
-        <div className="anim-toast fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl rounded-l bg-inchiostro p-4 text-carta shadow-3 md:left-[calc(280px+24px)]">
+        <div className="anim-toast fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl rounded-lg bg-inchiostro p-4 text-carta shadow-3 md:left-[calc(280px+24px)]">
           <p className="truncate font-serif text-[17px] font-semibold">{scelto.type === "pila" ? `Pila di ${scelto.libri.length} libri` : scelto.libro.book.title}</p>
           <p className="text-didascalia text-carta/75 tabular" role="status">
             {annuncio.startsWith("Sopra «") ? annuncio : `${nomi[posScelto.scaffale]} · posizione ${posScelto.indice + 1} di ${colonne[posScelto.scaffale].length}`}

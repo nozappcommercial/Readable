@@ -41,7 +41,7 @@ async function Articolo({ params }: PageProps<"/blog/[slug]">) {
         </p>
       </header>
       {a.cover_url && (
-        <div className="relative mt-8 aspect-[16/7] overflow-hidden rounded-l bg-carta-bassa">
+        <div className="relative mt-8 aspect-[16/7] overflow-hidden rounded-lg bg-carta-bassa">
           <Image src={a.cover_url} alt={a.title} fill priority sizes="(min-width: 1180px) 1180px, 100vw" className="object-cover" />
         </div>
       )}

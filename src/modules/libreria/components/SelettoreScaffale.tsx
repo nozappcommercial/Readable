@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "@/ui/Button";
 import { IconaGiu, IconaSpunta } from "@/ui/icone";
 import type { Scaffale } from "../types";
+import { Presenza } from "@/ui/presenza";
 
 /** «Tutti gli scaffali ▾»: listbox per mostrare un solo scaffale (?scaffale=). */
 export function SelettoreScaffale({ scaffali, valore, onCambia }: { scaffali: Scaffale[]; valore: string | null; onCambia: (id: string | null) => void }) {
@@ -17,7 +18,6 @@ export function SelettoreScaffale({ scaffali, valore, onCambia }: { scaffali: Sc
 
   useEffect(() => {
     if (!aperto) return;
-    lista.current?.focus();
     function fuori(e: PointerEvent) {
       if (!lista.current?.contains(e.target as Node) && !pulsante.current?.contains(e.target as Node)) setAperto(false);
     }
@@ -62,9 +62,15 @@ export function SelettoreScaffale({ scaffali, valore, onCambia }: { scaffali: Sc
         <span className="truncate">{opzioni[indiceScelto].name}</span>
         <IconaGiu size={16} className={cx("shrink-0 transition-transform duration-[120ms]", aperto && "rotate-180")} />
       </button>
-      {aperto && (
+      <Presenza aperto={aperto}>
+        {(uscita) => (
         <ul
-          ref={lista}
+          data-uscita={uscita || undefined}
+          ref={(el) => {
+            lista.current = el;
+            // La lista compare un attimo dopo l'apertura (Presenza): il focus va dato qui.
+            if (el && !uscita && document.activeElement !== el) el.focus();
+          }}
           id={id}
           role="listbox"
           tabIndex={-1}
@@ -81,7 +87,7 @@ export function SelettoreScaffale({ scaffali, valore, onCambia }: { scaffali: Sc
               aria-selected={i === indiceScelto}
               onClick={() => scegli(i)}
               onPointerMove={() => setAttivo(i)}
-              className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-s px-3 text-piccolo", i === attivo && "bg-carta-bassa", i === indiceScelto && "font-semibold")}
+              className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 text-piccolo", i === attivo && "bg-carta-bassa", i === indiceScelto && "font-semibold")}
             >
               <span className="w-4">{i === indiceScelto && <IconaSpunta size={16} />}</span>
               {o.name}
@@ -89,6 +95,7 @@ export function SelettoreScaffale({ scaffali, valore, onCambia }: { scaffali: Sc
           ))}
         </ul>
       )}
+      </Presenza>
     </div>
   );
 }

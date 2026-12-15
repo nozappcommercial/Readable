@@ -170,7 +170,7 @@ In `src/app/globals.css`. I font arrivano da `next/font/google` (Newsreader con 
   --text-occhiello: 0.75rem;    --text-occhiello--line-height: 1rem;  --text-occhiello--letter-spacing: 0.08em;
 
   /* Raggi */
-  --radius-xs: 4px; --radius-s: 8px; --radius-m: 12px; --radius-l: 20px; --radius-xl: 28px;
+  --radius-xs: 4px; --radius-sm: 8px; --radius-m: 12px; --radius-lg: 20px; --radius-xl: 28px;
 
   /* Ombre (calde) */
   --shadow-1: 0 1px 2px rgb(60 40 20 / .08), 0 1px 1px rgb(60 40 20 / .04);
@@ -350,7 +350,7 @@ LibraryPage
   - larghezza px = `clamp(22, 4 + pagine × 0,065, 56)`; senza `pagine` vale 200;
   - colore: il dominante della copertina (§20), altrimenti `tinta-N`; testo chiaro o scuro per ≥ 4,5:1;
   - contenuto: titolo Newsreader 600 12,5 px, troncato con ellissi, e cognome del primo autore in maiuscoletto 9,5 px. `writing-mode: vertical-rl; transform: rotate(180deg)` (dal basso verso l'alto);
-  - resa: ombre interne per il volume, ombra 0 1px; fila con `transform: perspective(700px) rotateX(5deg)` e origine in basso; parete del vano con gradiente e ombre interne; asse di legno alto 14 px con ombra sotto;
+  - resa: ombre interne per il volume, ombra 0 1px; fila senza prospettiva (una `rotateX` deformerebbe i libri inclinati in trapezi: devono restare rettangoli appoggiati); parete del vano con gradiente e ombre interne; asse di legno alto 14 px con ombra sotto;
   - «Sto leggendo»: un punto di 6 px in alto sul dorso, più l'etichetta accessibile «, sto leggendo».
   - **Scaffali pieni, scorrimento orizzontale.** Uno scaffale contiene quanti libri vuoi: se i dorsi superano la larghezza visibile (su mobile ~12 libri), la fila scorre da destra a sinistra e viceversa.
     - il vano è il contenitore di scorrimento (`overflow-x: auto`, `overscroll-behavior-x: contain`, barra nascosta); la fila è `width: max-content; min-width: 100%`, nessuno snap;

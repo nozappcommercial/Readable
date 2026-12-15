@@ -24,14 +24,14 @@ function Scheletro() {
       <Skeleton className="mt-2 h-4 w-56" />
       <Skeleton className="mt-5 h-12 w-full max-w-md rounded-m" />
       <div className="mt-6 grid gap-4 lg:grid-cols-12">
-        <div className="flex items-center gap-5 rounded-l border border-linea p-5 lg:col-span-4">
+        <div className="flex items-center gap-5 rounded-lg border border-linea p-5 lg:col-span-4">
           <Skeleton className="size-[132px] rounded-full" />
           <div className="flex-1 space-y-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-6 w-32" /></div>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:col-span-8">
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 rounded-l" />)}
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 rounded-lg" />)}
         </div>
-        <Skeleton className="h-72 rounded-l lg:col-span-12" />
+        <Skeleton className="h-72 rounded-lg lg:col-span-12" />
       </div>
     </div>
   );

@@ -28,20 +28,20 @@ export function ConsigliView({ consigli }: { consigli: Consigli }) {
           <ul
             tabIndex={0}
             aria-label="Libri consigliati, scorri in orizzontale"
-            className="senza-barra -mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:-mx-12 md:px-12 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:overflow-visible lg:px-0"
+            className="senza-barra -mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:-mx-12 md:scroll-px-12 md:px-12 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:overflow-visible lg:px-0"
           >
             {libri.map((l) => (
-              <li key={l.isbn13} className="relative w-[150px] shrink-0 snap-start lg:w-auto">
+              <li key={l.isbn13} className="relative flex w-[150px] shrink-0 snap-start flex-col lg:w-auto">
                 <Link href={`/aggiungi/${l.isbn13}`} className="group block">
                   <CopertinaRemota libro={l} />
                   <p className="mt-2 line-clamp-2 font-serif text-[16px] font-semibold leading-snug group-hover:text-ambra">{l.title}</p>
                   <p className="truncate text-didascalia text-inchiostro-2">{l.authors.join(", ")}</p>
                 </Link>
-                <p className="mt-1.5 flex gap-1.5 text-didascalia text-inchiostro-2">
+                <p className="mb-2 mt-1.5 flex gap-1.5 text-didascalia text-inchiostro-2">
                   <IconaLampadina size={16} className="shrink-0 text-ambra" />
                   {l.perche}
                 </p>
-                <LinkButton href={`/aggiungi/${l.isbn13}?stato=to_read`} variante="secondario" piccolo largo className="mt-2" aria-label={`Aggiungi ${l.title}`}>
+                <LinkButton href={`/aggiungi/${l.isbn13}?stato=to_read`} variante="secondario" piccolo largo className="mt-auto" aria-label={`Aggiungi ${l.title}`}>
                   Aggiungi
                 </LinkButton>
               </li>

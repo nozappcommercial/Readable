@@ -12,13 +12,14 @@ import { ElementoScaffale } from "@/ui/Disposizioni";
 import { createPortal } from "react-dom";
 import { costruisciElementi, postoInPila } from "../elementi";
 import { useToast } from "@/ui/Toast";
-import { Avatar, Card, EmptyState, ProgressBar } from "@/ui/Varie";
+import { Card, EmptyState, ProgressBar } from "@/ui/Varie";
 import type { StatoLibro } from "@/ui/Stato";
 import { spostaScaffale } from "../actions";
 import type { DatiLibreria, InLettura, LibroInScaffale, ScaffaleConLibri } from "../types";
 import { FoglioNomeScaffale, FoglioSpostaScaffale } from "./FogliScaffale";
 import { Riordina } from "./Riordina";
 import { SelettoreScaffale } from "./SelettoreScaffale";
+import { Presenza } from "@/ui/presenza";
 
 type Filtro = "tutti" | Extract<StatoLibro, "reading" | "to_read" | "read">;
 
@@ -31,7 +32,7 @@ const FILTRI: { valore: Filtro; etichetta: string }[] = [
 
 const plurLibri = (n: number) => (n === 1 ? "1 libro" : `${n} libri`);
 
-export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string | null }) {
+export function LibraryView({ dati }: { dati: DatiLibreria }) {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
@@ -150,9 +151,6 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
               </Button>
             </div>
           )}
-          <Link href="/profilo" aria-label={`Profilo di ${nome ?? "lettore"}`} className="rounded-full md:hidden">
-            <Avatar nome={nome} size={44} />
-          </Link>
         </header>
 
         {vuota ? (
@@ -253,7 +251,7 @@ export function LibraryView({ dati, nome }: { dati: DatiLibreria; nome: string |
 
 function CardInLettura({ libro }: { libro: InLettura }) {
   return (
-    <Link href={`/libro/${libro.id}`} className="flex gap-4 rounded-l border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
+    <Link href={`/libro/${libro.id}`} className="flex gap-4 rounded-lg border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
       <BookCover libro={libro.libro} larghezza={56} className="w-14 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="occhiello text-leggendo">Sto leggendo</p>
@@ -360,7 +358,7 @@ function Scaffale({
                       setMenuPila(menuPila === item.id ? null : item.id);
                     }}
                   />
-                  {menuPila === item.id && <MenuPila libri={item.libri} onChiudi={() => setMenuPila(null)} />}
+                  <Presenza aperto={menuPila === item.id}>{(uscita) => <MenuPila libri={item.libri} uscita={uscita} onChiudi={() => setMenuPila(null)} />}</Presenza>
                 </div>
               );
             }
@@ -387,7 +385,7 @@ function Scaffale({
 }
 
 /** Fuori da «Riordina», toccare una pila apre un piccolo menu con i suoi libri. */
-function MenuPila({ libri, onChiudi }: { libri: LibroInScaffale[]; onChiudi: () => void }) {
+function MenuPila({ libri, onChiudi, uscita }: { libri: LibroInScaffale[]; onChiudi: () => void; uscita: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
@@ -407,7 +405,7 @@ function MenuPila({ libri, onChiudi }: { libri: LibroInScaffale[]; onChiudi: () 
     };
   }, [onChiudi]);
   return createPortal(
-    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-l border border-linea bg-carta-alta p-1.5 shadow-3">
+    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} data-uscita={uscita || undefined} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
       <p className="px-3 pb-1 pt-2 text-didascalia font-semibold text-inchiostro-2">Pila di {libri.length} libri</p>
       {libri.map((l, i) => (
         <Link key={l.id} role="menuitem" href={`/libro/${l.id}`} className="flex min-h-12 items-center gap-3 rounded-m px-3 hover:bg-carta-bassa focus:bg-carta-bassa">

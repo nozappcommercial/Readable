@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, IconButton } from "@/ui/Button";
 import { IconaChiudi, IconaCondividi, IconaQuadratoPiu } from "@/ui/icone";
 import { Sheet } from "@/ui/Modale";
+import { Presenza } from "@/ui/presenza";
 
 type EventoInstalla = Event & { prompt: () => Promise<void> };
 const CHIAVE_NON_ORA = "readable.installa.nonOra";
@@ -52,9 +53,10 @@ export function InvitoInstallazione() {
     setMostra(null);
   };
 
-  if (mostra === "banner") {
-    return (
-      <div className="anim-cala fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-[75] mx-auto flex max-w-md items-center gap-3 rounded-l bg-carta-alta p-3 shadow-3">
+  const banner = (
+    <Presenza aperto={mostra === "banner"} durata={240}>
+      {(uscita) => (
+      <div data-uscita={uscita || undefined} className="anim-cala fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-[75] mx-auto flex max-w-md items-center gap-3 rounded-lg bg-carta-alta p-3 shadow-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- icona SVG statica */}
         <img src="/icons/icon.svg" alt="" width={44} height={44} className="size-11 shrink-0 rounded-m shadow-1" />
         <div className="flex-1">
@@ -64,10 +66,13 @@ export function InvitoInstallazione() {
         <Button piccolo onClick={async () => { await evento.current?.prompt(); setMostra(null); }}>Installa</Button>
         <IconButton aria-label="Non ora" onClick={nonOra}><IconaChiudi /></IconButton>
       </div>
-    );
-  }
+      )}
+    </Presenza>
+  );
 
   return (
+    <>
+    {banner}
     <Sheet
       aperto={mostra === "ios"}
       onChiudi={nonOra}
@@ -91,5 +96,6 @@ export function InvitoInstallazione() {
         </ol>
       )}
     </Sheet>
+    </>
   );
 }

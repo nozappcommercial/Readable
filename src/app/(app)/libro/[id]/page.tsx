@@ -29,7 +29,7 @@ function Scheletro() {
         <Skeleton className="h-5 w-1/2" />
         <Skeleton className="mt-4 h-24 w-full rounded-m" />
         <Skeleton className="h-11 w-56" />
-        <Skeleton className="h-40 w-full rounded-l" />
+        <Skeleton className="h-40 w-full rounded-lg" />
       </div>
     </div>
   );

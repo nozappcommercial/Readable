@@ -52,7 +52,7 @@
   --text-occhiello: 0.75rem;    --text-occhiello--line-height: 1rem;  --text-occhiello--letter-spacing: 0.08em;
 
   /* Raggi */
-  --radius-xs: 4px; --radius-s: 8px; --radius-m: 12px; --radius-l: 20px; --radius-xl: 28px;
+  --radius-xs: 4px; --radius-sm: 8px; --radius-m: 12px; --radius-lg: 20px; --radius-xl: 28px;
 
   /* Ombre (calde) */
   --shadow-1: 0 1px 2px rgb(60 40 20 / .08), 0 1px 1px rgb(60 40 20 / .04);
@@ -117,12 +117,14 @@
 @keyframes velo-entra { from { opacity: 0; } }
 @keyframes velo-esce { to { opacity: 0; } }
 @keyframes dialogo-entra { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes dialogo-esce { to { opacity: 0; transform: translateY(6px) scale(.97); } }
 @keyframes toast-entra { from { opacity: 0; transform: translateY(16px); } }
 @keyframes toast-esce { to { opacity: 0; transform: translateY(16px); } }
 @keyframes avviso-entra { from { transform: translateY(-130%); } }
 @keyframes avviso-esce { to { transform: translateY(-130%); } }
 @keyframes posa-pila { from { transform: translateY(-14px); } }
 @keyframes cala { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes cala-esce { to { opacity: 0; transform: translateY(-24px); } }
 @keyframes barra { from { transform: scaleX(0); } }
 @keyframes colonna { from { transform: scaleY(0); } }
 @keyframes gira { to { transform: rotate(360deg); } }
@@ -155,24 +157,24 @@
 @keyframes passo-indietro { from { opacity: 0; transform: translateX(-24px); } }
 @keyframes dissolvi { from { opacity: 0; } }
 
-.anim-entra > * { animation: entra 200ms var(--ease-standard) both; }
-.anim-entra > *:nth-child(2) { animation-delay: 60ms; }
-.anim-entra > *:nth-child(3) { animation-delay: 120ms; }
-.anim-entra > *:nth-child(4) { animation-delay: 180ms; }
-.anim-entra > *:nth-child(5) { animation-delay: 240ms; }
-.anim-entra > *:nth-child(n + 6) { animation-delay: 300ms; }
-.anim-foglio { animation: foglio-entra 320ms var(--ease-standard) both; }
+.anim-entra > * { animation: entra var(--duration-slow) var(--ease-standard) both; }
+.anim-entra > *:nth-child(2) { animation-delay: 70ms; }
+.anim-entra > *:nth-child(3) { animation-delay: 140ms; }
+.anim-entra > *:nth-child(4) { animation-delay: 210ms; }
+.anim-entra > *:nth-child(5) { animation-delay: 280ms; }
+.anim-entra > *:nth-child(n + 6) { animation-delay: 350ms; }
+.anim-foglio { animation: foglio-entra 380ms var(--ease-standard) both; }
 .anim-foglio[data-uscita] { animation: foglio-esce 300ms var(--ease-exit) both; }
 @media (width >= 768px) {
-  .anim-foglio { animation: dialogo-entra 200ms var(--ease-standard) both; }
-  .anim-foglio[data-uscita] { animation: velo-esce 200ms var(--ease-exit) both; }
+  .anim-foglio { animation: dialogo-entra 280ms var(--ease-standard) both; }
+  .anim-foglio[data-uscita] { animation: dialogo-esce 280ms var(--ease-exit) both; }
 }
 .anim-velo { animation: velo-entra 320ms var(--ease-standard) both; }
 .anim-velo[data-uscita] { animation: velo-esce 300ms var(--ease-exit) both; }
-.anim-dialogo { animation: dialogo-entra 200ms var(--ease-standard) both; }
-.anim-dialogo[data-uscita] { animation: velo-esce 200ms var(--ease-exit) both; }
-.anim-toast { animation: toast-entra 200ms var(--ease-standard) both; }
-.anim-toast[data-uscita] { animation: toast-esce 240ms var(--ease-exit) both; }
+.anim-dialogo { animation: dialogo-entra 260ms var(--ease-standard) both; }
+.anim-dialogo[data-uscita] { animation: dialogo-esce 200ms var(--ease-exit) both; }
+.anim-toast { animation: toast-entra 280ms var(--ease-standard) both; }
+.anim-toast[data-uscita] { animation: toast-esce 260ms var(--ease-exit) both; }
 .disposizione { transition: transform 280ms var(--ease-standard), width 280ms var(--ease-standard), height 280ms var(--ease-standard); }
 .posa-pila { animation: posa-pila 320ms var(--ease-settle) both; }
 .giro-libro { transition: transform 200ms var(--ease-standard); }
@@ -180,7 +182,8 @@
 .etichetta-scheda { transition: color 280ms var(--ease-standard); }
 .avviso-tempo { animation: avviso-entra 320ms var(--ease-standard) both; }
 .avviso-tempo[data-uscita] { animation: avviso-esce 240ms var(--ease-exit) both; }
-.anim-cala { animation: cala 320ms var(--ease-standard) both; }
+.anim-cala { animation: cala 360ms var(--ease-standard) both; }
+.anim-cala[data-uscita] { animation: cala-esce 240ms var(--ease-exit) both; }
 .anim-barra { transform-origin: left; animation: barra 800ms var(--ease-standard) both; }
 .anim-colonna { transform-origin: bottom; animation: colonna 600ms var(--ease-settle) both; }
 .anim-gira { animation: gira 900ms linear infinite; }
@@ -193,7 +196,7 @@
 .anim-rimbalzo { animation: rimbalzo 1.4s ease-in-out infinite; }
 .anim-passo-avanti { animation: passo-avanti 320ms var(--ease-standard) both; }
 .anim-passo-indietro { animation: passo-indietro 320ms var(--ease-standard) both; }
-.anim-dissolvi { animation: dissolvi 200ms var(--ease-standard) both; }
+.anim-dissolvi { animation: dissolvi 280ms var(--ease-standard) both; }
 .posa-libro {
   overflow: hidden;
   outline: 3px solid var(--color-ambra);
@@ -208,6 +211,12 @@
   background-size: 200% 100%;
   animation: riflesso 1.4s linear infinite;
 }
+
+/* Campi data: Safari su iOS dà all'input una larghezza minima propria e lo fa uscire dal contenitore. */
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; display: block;
+}
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 
 /* ---------- Apertura dell'app installata (AperturaApp) ---------- */
 .apertura-app { display: none; }
@@ -253,6 +262,7 @@ html[data-apertura] { overflow: hidden; }
   .avviso-tempo { animation: dissolvi 120ms linear both !important; }
   .avviso-tempo[data-uscita] { animation: velo-esce 120ms linear both !important; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }
+  .anim-foglio[data-uscita], .anim-dialogo[data-uscita], .anim-toast[data-uscita], .anim-cala[data-uscita] { animation-name: velo-esce !important; }
   .anim-barra, .anim-colonna, .anim-stella, .posa-libro { animation: none !important; }
   .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro { animation: none !important; }
   ::view-transition-group(*) { animation-duration: 120ms; }

@@ -31,7 +31,7 @@ function Immagine({ src, alt, sizes, className }: { src: string | null; alt: str
 /** Card grande dell'articolo: un unico link, con il titolo come nome accessibile. */
 export function ArticleCard({ articolo, perche, grande, className }: { articolo: ArticoloSintesi; perche?: string; grande?: boolean; className?: string }) {
   return (
-    <article className={cx("group relative overflow-hidden rounded-l border border-linea bg-carta-alta shadow-1", className)}>
+    <article className={cx("group relative overflow-hidden rounded-lg border border-linea bg-carta-alta shadow-1", className)}>
       <Immagine src={articolo.cover_url} alt="" sizes={grande ? "(min-width: 1024px) 1180px, 100vw" : "(min-width: 768px) 360px, 100vw"} className={grande ? "aspect-[16/8]" : "aspect-[16/9]"} />
       <div className="p-5">
         {articolo.tags[0] && <p className="occhiello text-ambra">{articolo.tags[0]}</p>}

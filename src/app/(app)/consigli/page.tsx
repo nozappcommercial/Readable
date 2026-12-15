@@ -27,7 +27,7 @@ function Scheletro() {
           </div>
         ))}
       </div>
-      <Skeleton className="mt-10 h-64 w-full rounded-l" />
+      <Skeleton className="mt-10 h-64 w-full rounded-lg" />
     </div>
   );
 }

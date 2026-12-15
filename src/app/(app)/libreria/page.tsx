@@ -15,7 +15,7 @@ async function Libreria() {
   // Primo accesso senza gusti e senza onboarding saltato → onboarding.
   if (!profilo.onboarded_at && !(await haGusti())) redirect("/onboarding");
   const dati = await getLibreria(new Date().getFullYear());
-  return <LibraryView dati={dati} nome={profilo.display_name} />;
+  return <LibraryView dati={dati} />;
 }
 
 export default function LibreriaPage() {

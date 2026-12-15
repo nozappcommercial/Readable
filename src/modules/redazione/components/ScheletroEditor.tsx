@@ -11,8 +11,8 @@ export function ScheletroEditor() {
         <Skeleton className="h-80 w-full rounded-m" />
       </div>
       <div className="flex-[1_1_300px] space-y-4">
-        <Skeleton className="h-40 rounded-l" />
-        <Skeleton className="h-56 rounded-l" />
+        <Skeleton className="h-40 rounded-lg" />
+        <Skeleton className="h-56 rounded-lg" />
       </div>
     </div>
   );

@@ -57,6 +57,8 @@ export function Posizionamento({
   const varco = useRef<HTMLSpanElement>(null);
   const metti = useRef<HTMLButtonElement>(null);
   const zonaProssimo = useRef<HTMLDivElement>(null);
+  const libroInMano = useRef<HTMLDivElement>(null);
+  const rilascio = useRef<DOMRect | null>(null);
   const autoscroll = useRef<{ raf: number; v: number }>({ raf: 0, v: 0 });
 
   useEffect(() => {
@@ -129,6 +131,9 @@ export function Posizionamento({
   }
 
   function inizia(e: React.PointerEvent) {
+    if (e.button !== 0) return;
+    // Niente selezione di testo e niente trascinamento nativo della copertina (in Safari si mangia il rilascio).
+    e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     setTrascina({ x: e.clientX, y: e.clientY });
     autoscroll.current.raf = requestAnimationFrame(ciclo);
@@ -155,11 +160,43 @@ export function Posizionamento({
 
   function lascia() {
     if (!trascina) return;
+    rilascio.current = libroInMano.current?.getBoundingClientRect() ?? null;
     cancelAnimationFrame(autoscroll.current.raf);
     autoscroll.current.v = 0;
     setTrascina(null);
     setAnnuncio(`Posizione ${pos + 1} di ${n + 1} su ${scaffale.name}.`);
   }
+  const lasciaRef = useRef(lascia);
+  useLayoutEffect(() => {
+    lasciaRef.current = lascia;
+  });
+
+  // Al rilascio il libro scivola dal punto in cui l'hai lasciato al varco (FLIP).
+  useLayoutEffect(() => {
+    const da = rilascio.current, el = libroInMano.current;
+    rilascio.current = null;
+    if (trascina || !da || !el) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const a = el.getBoundingClientRect();
+    el.animate(
+      [{ transform: `translate(${da.left - a.left}px, ${da.top - a.top}px)` }, { transform: "translate(0, 0)" }],
+      { duration: 320, easing: "cubic-bezier(.34, 1.4, .64, 1)" },
+    );
+  }, [trascina]);
+
+  // Rete di sicurezza: se il rilascio non arriva al libro (cattura persa), chiude comunque il trascinamento.
+  useEffect(() => {
+    if (!trascina) return;
+    const fine = () => lasciaRef.current();
+    window.addEventListener("pointerup", fine);
+    window.addEventListener("pointercancel", fine);
+    window.addEventListener("blur", fine);
+    return () => {
+      window.removeEventListener("pointerup", fine);
+      window.removeEventListener("pointercancel", fine);
+      window.removeEventListener("blur", fine);
+    };
+  }, [trascina]);
 
   // ---------- Conferma ----------
   function conferma() {
@@ -233,12 +270,15 @@ export function Posizionamento({
             {/* Libro «in mano» */}
             {mano !== null && (
               <div
+                ref={libroInMano}
                 aria-hidden="true"
                 onPointerDown={inizia}
                 onPointerMove={muovi}
                 onPointerUp={lascia}
                 onPointerCancel={lascia}
-                className={cx("absolute z-20 w-24 cursor-grab touch-none active:cursor-grabbing", !trascina && "transition-[left] duration-[200ms] ease-[var(--ease-standard)]")}
+                onLostPointerCapture={lascia}
+                onDragStart={(e) => e.preventDefault()}
+                className={cx("absolute z-20 w-24 cursor-grab touch-none select-none active:cursor-grabbing", !trascina && "transition-[left] duration-[200ms] ease-[var(--ease-standard)]")}
                 style={
                   trascina
                     ? { position: "fixed", left: trascina.x - 48, top: trascina.y - 72 }
@@ -260,7 +300,7 @@ export function Posizionamento({
               }}
             >
               <div ref={fila} onScroll={misura} className="senza-barra overflow-x-auto overscroll-x-contain">
-                <div className="flex min-h-[196px] w-max min-w-full items-end px-4 pt-5" style={{ transform: "perspective(700px) rotateX(5deg)", transformOrigin: "bottom" }}>
+                <div className="flex min-h-[196px] w-max min-w-full items-end px-4 pt-5">
                   {elementi.map((item, i) => (
                     <span key={item.id} className="flex items-end">
                       {i === pos && <Varco rif={varco} />}

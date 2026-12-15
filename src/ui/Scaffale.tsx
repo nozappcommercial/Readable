@@ -101,8 +101,8 @@ export function DorsoMancante({ altezza = 160, larghezza = 34, children }: { alt
   );
 }
 
-/** Vano dello scaffale: parete con ombre interne, fila in prospettiva e asse di legno. */
-export function Vano({ children, className, altezza = 196, piatto }: { children: ReactNode; className?: string; altezza?: number; piatto?: boolean }) {
+/** Vano dello scaffale: parete con ombre interne, fila e asse di legno. Niente prospettiva sulla fila: deformerebbe i libri inclinati in trapezi. */
+export function Vano({ children, className, altezza = 196 }: { children: ReactNode; className?: string; altezza?: number }) {
   return (
     <div className={cx("relative", className)}>
       <div
@@ -115,7 +115,7 @@ export function Vano({ children, className, altezza = 196, piatto }: { children:
       >
         <div
           className="flex min-w-full items-end gap-[3px] px-4 pt-5"
-          style={{ minHeight: altezza, transform: piatto ? undefined : "perspective(700px) rotateX(5deg)", transformOrigin: "bottom" }}
+          style={{ minHeight: altezza }}
         >
           {children}
         </div>
@@ -219,7 +219,7 @@ export function ShelfRow({
         >
           <div
             className="flex w-max min-w-full items-end gap-[3px] px-4 pt-5"
-            style={{ minHeight: altezza, transform: "perspective(700px) rotateX(5deg)", transformOrigin: "bottom" }}
+            style={{ minHeight: altezza }}
           >
             {children}
           </div>
