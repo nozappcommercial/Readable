@@ -174,7 +174,8 @@
   button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 }
 
-@media (width < 768px) { html[data-riordina] .nav-app { display: none; } }
+/* In Riordina l'intestazione ha «Fine» in alto a destra: barra mobile, luna e avatar si tolgono. */
+@media (width < 768px) { html[data-riordina] :is(.nav-app, .angolo-mobile) { display: none; } }
 
 @utility tabular { font-variant-numeric: tabular-nums; }
 @utility occhiello {
