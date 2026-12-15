@@ -3,10 +3,11 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { normalizza, type Preferenze } from "@/lib/tema";
 
 export type Ruolo = "reader" | "editor" | "admin";
 
-export type Profilo = { id: string; display_name: string | null; role: Ruolo; onboarded_at: string | null };
+export type Profilo = { id: string; display_name: string | null; role: Ruolo; onboarded_at: string | null; email: string | null };
 
 export const ETICHETTE_RUOLO: Record<Ruolo, string> = { reader: "Lettore", editor: "Editor", admin: "Admin" };
 
@@ -22,7 +23,20 @@ export const getProfilo = cache(async (): Promise<Profilo | null> => {
     await supabase.rpc("assicura_profilo");
     ({ data } = await leggi());
   }
-  return (data as Profilo | null) ?? { id: auth.user.id, display_name: null, role: "reader", onboarded_at: null };
+  const email = auth.user.email ?? null;
+  return data ? { ...(data as Omit<Profilo, "email">), email } : { id: auth.user.id, display_name: null, role: "reader", onboarded_at: null, email };
+});
+
+/**
+ * Tema salvato sull'account. `null` se manca l'accesso o se la migrazione dei temi non è ancora applicata:
+ * in quel caso valgono il cookie e i valori predefiniti, senza errori.
+ */
+export const getPreferenzeTema = cache(async (): Promise<Preferenze | null> => {
+  const profilo = await getProfilo();
+  if (!profilo) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profiles").select("tema, luna").eq("id", profilo.id).maybeSingle();
+  return error || !data ? null : normalizza(data);
 });
 
 export async function richiediUtente() {

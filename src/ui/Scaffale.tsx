@@ -101,20 +101,28 @@ export function DorsoMancante({ altezza = 160, larghezza = 34, children }: { alt
   );
 }
 
-/** Vano dello scaffale: parete con ombre interne, fila e asse di legno. Niente prospettiva sulla fila: deformerebbe i libri inclinati in trapezi. */
+/**
+ * Luna dietro i libri, in alto a destra del vano: visibile in Luna scura (tutti i temi) e sempre in Eclissi.
+ * Sale e scende di 6 px in 7 s (`anim-sorge`). Stelle e alone sono nel fondo della parete (`.parete-luna`).
+ */
+function LunaScaffale() {
+  return <span aria-hidden="true" className="luna-scaffale anim-sorge" />;
+}
+
+/** Vano dello scaffale: parete (con la notte dei temi «Luna») e ombre interne, fila e asse di legno. Niente prospettiva sulla fila: deformerebbe i libri inclinati in trapezi. */
 export function Vano({ children, className, altezza = 196 }: { children: ReactNode; className?: string; altezza?: number }) {
   return (
     <div className={cx("relative", className)}>
       <div
-        className="relative overflow-hidden rounded-t-m"
+        className="parete-luna relative overflow-hidden rounded-t-m"
         style={{
           minHeight: altezza,
-          background: "linear-gradient(180deg, color-mix(in oklab, var(--color-parete), black 6%) 0%, var(--color-parete) 30%, var(--color-parete) 100%)",
           boxShadow: "inset 0 10px 18px -8px rgb(40 25 10 / .28), inset 10px 0 14px -10px rgb(40 25 10 / .22), inset -10px 0 14px -10px rgb(40 25 10 / .22)",
         }}
       >
+        <LunaScaffale />
         <div
-          className="flex min-w-full items-end gap-[3px] px-4 pt-5"
+          className="relative flex min-w-full items-end gap-[3px] px-4 pt-5"
           style={{ minHeight: altezza }}
         >
           {children}
@@ -129,11 +137,8 @@ export function Asse() {
   return (
     <div
       aria-hidden="true"
-      className="relative h-[14px] rounded-b-[3px]"
-      style={{
-        background: "linear-gradient(180deg, var(--color-legno) 0%, color-mix(in oklab, var(--color-legno), var(--color-legno-scuro) 55%) 100%)",
-        boxShadow: "0 6px 10px -4px rgb(50 30 10 / .35), inset 0 1px 0 rgb(255 255 255 / .25)",
-      }}
+      className="asse-luna relative h-[14px] rounded-b-[3px]"
+      style={{ background: "linear-gradient(180deg, var(--color-legno) 0%, color-mix(in oklab, var(--color-legno), var(--color-legno-scuro) 55%) 100%)" }}
     />
   );
 }
@@ -197,14 +202,14 @@ export function ShelfRow({
   return (
     <div className={cx("group relative", className)}>
       <div
-        className="relative rounded-t-m"
+        className="parete-luna relative rounded-t-m"
         style={{
-          background: "linear-gradient(180deg, color-mix(in oklab, var(--color-parete), black 6%) 0%, var(--color-parete) 30%, var(--color-parete) 100%)",
           boxShadow: "inset 0 10px 18px -8px rgb(40 25 10 / .28), inset 10px 0 14px -10px rgb(40 25 10 / .22), inset -10px 0 14px -10px rgb(40 25 10 / .22)",
           outline: bordoTratteggiato ? "2px dashed var(--color-ambra)" : undefined,
           outlineOffset: 3,
         }}
       >
+        <LunaScaffale />
         <div
           ref={(el) => {
             ref.current = el;

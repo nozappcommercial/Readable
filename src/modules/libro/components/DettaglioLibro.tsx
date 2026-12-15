@@ -9,7 +9,8 @@ import { Dialog, Sheet } from "@/ui/Modale";
 import { Segmented } from "@/ui/Segmented";
 import { Badge, ORDINE_STATI, STATI, type StatoLibro } from "@/ui/Stato";
 import { useToast } from "@/ui/Toast";
-import { Card, ProgressBar } from "@/ui/Varie";
+import { AvanzamentoLuna, percentuale } from "@/ui/luna/AvanzamentoLuna";
+import { Card } from "@/ui/Varie";
 import { anno, dataBreve, dataLunga, oggiIso, oreMinuti } from "@/lib/formato";
 import { BookModel3D } from "@/modules/libro3d/BookModel3D";
 import { FoglioSpostaScaffale } from "@/modules/libreria/components/FogliScaffale";
@@ -65,7 +66,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
             <BookModel3D libro={{ ...libro }} modalita="dettaglio" altezza2D={260} />
           </div>
         </ViewTransition>
-        <div className="absolute inset-x-0 top-0 flex justify-between p-3 pt-[calc(12px+env(safe-area-inset-top))] lg:p-6">
+        <div className="absolute inset-x-0 top-0 flex justify-between p-3 pt-[calc(12px+env(safe-area-inset-top))] md:max-lg:pr-[296px] lg:p-6">
           <IconLink href="/libreria" pieno aria-label="Torna alla libreria">
             <IconaIndietro />
           </IconLink>
@@ -90,7 +91,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
       </div>
 
       {/* Dati */}
-      <div className="anim-entra mx-auto flex w-full max-w-[560px] flex-col gap-7 px-5 pt-6 lg:px-10 lg:pt-12">
+      <div className="anim-entra mx-auto flex w-full max-w-[560px] flex-col gap-7 px-5 pt-6 lg:px-10 lg:pt-[84px]">
         <header>
           <h1 className="font-serif text-h1 font-semibold">{libro.title}</h1>
           {libro.subtitle && <p className="mt-1 font-serif text-[18px] italic text-inchiostro-2">{libro.subtitle}</p>}
@@ -121,10 +122,15 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
             <h2 className="text-piccolo font-semibold text-inchiostro-2">A che punto sei</h2>
             {libro.page_count ? (
               <>
-                <p className="mt-1 font-serif text-h3 font-semibold tabular">
-                  {pagina} di {libro.page_count} pagine
-                </p>
-                <ProgressBar className="mt-3" valore={pagina / libro.page_count} etichetta="Avanzamento" />
+                <div className="mt-1 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-serif text-h3 font-semibold tabular">
+                      {pagina} di {libro.page_count} pagine
+                    </p>
+                    <p className="mt-0.5 text-didascalia text-inchiostro-3 tabular">{percentuale(pagina, libro.page_count)}% del libro</p>
+                  </div>
+                  <AvanzamentoLuna pagina={pagina} pagine={libro.page_count} />
+                </div>
               </>
             ) : (
               <p className="mt-1 font-serif text-h3 font-semibold tabular">{pagina} pagine lette</p>

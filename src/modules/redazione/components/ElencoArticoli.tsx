@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LinkButton, cx } from "@/ui/Button";
-import { IconaPiu } from "@/ui/icone";
 import { EmptyState } from "@/ui/Varie";
 import { quandoRelativo } from "@/lib/formato";
 import type { ArticoloRedazione, StatoArticolo } from "../types";
@@ -34,9 +33,6 @@ export function ElencoArticoli({ articoli }: { articoli: ArticoloRedazione[] }) 
             Le bozze sono visibili solo a te. Gli articoli inviati aspettano l&apos;approvazione di un admin.
           </p>
         </div>
-        <LinkButton href="/redazione/nuovo" icona={<IconaPiu size={20} />}>
-          Nuovo articolo
-        </LinkButton>
       </div>
 
       {articoli.length === 0 ? (

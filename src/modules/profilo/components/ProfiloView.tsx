@@ -6,10 +6,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, IconLink, cx } from "@/ui/Button";
 import { TextField } from "@/ui/Campi";
 import { Chip } from "@/ui/Chip";
-import { IconaAvanti, IconaIndietro, IconaInstalla, IconaRedazione, IconaScudo, IconaUscita } from "@/ui/icone";
+import { IconaAvanti, IconaIndietro, IconaInstalla, IconaRedazione, IconaRuota, IconaScudo, IconaUscita } from "@/ui/icone";
 import { Stepper, fraseObiettivo } from "@/ui/Interattivi";
 import { Dialog, Sheet } from "@/ui/Modale";
-import { Segmented } from "@/ui/Segmented";
 import { Badge } from "@/ui/Stato";
 import { useToast } from "@/ui/Toast";
 import { Avatar, Card } from "@/ui/Varie";
@@ -19,16 +18,6 @@ import { salvaGusti } from "@/modules/onboarding/actions";
 import { RicercaGusti } from "@/modules/onboarding/components/RicercaGusti";
 import type { Gusti } from "@/modules/onboarding/types";
 import { salvaNome } from "../actions";
-
-type Tema = "chiaro" | "scuro" | "sistema";
-
-export function applicaTema(t: Tema) {
-  const html = document.documentElement;
-  html.classList.add("cambio-tema");
-  const scuro = t === "scuro" || (t === "sistema" && matchMedia("(prefers-color-scheme: dark)").matches);
-  html.classList.toggle("dark", scuro);
-  setTimeout(() => html.classList.remove("cambio-tema"), 220);
-}
 
 export function ProfiloView({
   nome: nomeIniziale,
@@ -49,25 +38,17 @@ export function ProfiloView({
   const [foglioGusti, setFoglioGusti] = useState(false);
   const [foglioObiettivo, setFoglioObiettivo] = useState(false);
   const [esci, setEsci] = useState(false);
-  const [tema, setTema] = useState<Tema>("sistema");
   const [standalone, setStandalone] = useState(true);
   const annullaEsci = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     queueMicrotask(() => {
-      setTema((localStorage.getItem("readable.tema") as Tema) ?? "sistema");
       setStandalone(matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
     });
     const h = location.hash.slice(1);
     if (h === "gusti") queueMicrotask(() => setFoglioGusti(false));
     if (h === "obiettivo") queueMicrotask(() => setFoglioObiettivo(true));
   }, []);
-
-  function cambiaTema(t: Tema) {
-    setTema(t);
-    localStorage.setItem("readable.tema", t);
-    applicaTema(t);
-  }
 
   async function salvaIlNome() {
     if (nome.trim() === salvatoNome.current || !nome.trim()) return;
@@ -135,24 +116,9 @@ export function ProfiloView({
           <p className="mt-1 text-corpo tabular">{gusti.obiettivo} libri all&apos;anno</p>
         </section>
 
-        <section>
-          <h2 id="etichetta-aspetto" className="mb-2 font-serif text-h3 font-semibold">
-            Aspetto
-          </h2>
-          <Segmented
-            etichetta="Aspetto"
-            valore={tema}
-            onCambia={cambiaTema}
-            opzioni={[
-              { valore: "chiaro", etichetta: "Chiaro" },
-              { valore: "scuro", etichetta: "Scuro" },
-              { valore: "sistema", etichetta: "Sistema" },
-            ]}
-          />
-        </section>
-
         <Card className="p-0">
           <ul className="divide-y divide-linea">
+            <VoceAzione href="/profilo/impostazioni" icona={<IconaRuota />} titolo="Impostazioni" testo="Aspetto dell'app" />
             {ruolo !== "reader" && (
               <VoceAzione href="/redazione" icona={<IconaRedazione />} titolo="Area redazione" testo="Scrivi e invia articoli" />
             )}

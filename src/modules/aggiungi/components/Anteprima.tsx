@@ -76,7 +76,7 @@ export function Anteprima({ libro, statoIniziale }: { libro: Libro; statoInizial
         )}
         style={{ background: "var(--sfondo-palco)" }}
       >
-        <style>{`:root{--sfondo-palco:radial-gradient(80% 60% at 50% 42%, #fff8ec, #efe3cf 55%, #e2d2b8)} .dark{--sfondo-palco:radial-gradient(80% 60% at 50% 42%, #2a221b, #17130f)}`}</style>
+        <style>{`:root{--sfondo-palco:radial-gradient(80% 60% at 50% 42%, var(--color-carta-alta), var(--color-carta) 55%, var(--color-carta-bassa))} [data-luna="scura"]{--sfondo-palco:radial-gradient(80% 60% at 50% 42%, var(--color-carta-alta), var(--color-carta-bassa))}`}</style>
         <BookModel3D ref={modello} libro={libro} modalita="anteprima" altezza2D={alto ? 150 : 260} />
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(12px+env(safe-area-inset-top))]">
           <IconButton pieno aria-label="Chiudi" className="pointer-events-auto" onClick={() => router.push("/libreria")}>

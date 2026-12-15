@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "contrasto": "node scripts/contrasto-temi.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

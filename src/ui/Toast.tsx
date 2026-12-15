@@ -51,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <Suspense>
         <LettoreFlash mostra={mostra} />
       </Suspense>
-      <div className="pointer-events-none fixed inset-x-3 bottom-[calc(100px+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 md:bottom-6">
+      <div className="pointer-events-none fixed inset-x-3 bottom-[calc(94px+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 md:bottom-6">
         {voci.map((v) => (
           <ToastVoce key={v.id} voce={v} onChiudi={() => chiudi(v.id)} />
         ))}

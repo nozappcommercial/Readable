@@ -12,7 +12,9 @@ import { ElementoScaffale } from "@/ui/Disposizioni";
 import { createPortal } from "react-dom";
 import { costruisciElementi, postoInPila } from "../elementi";
 import { useToast } from "@/ui/Toast";
-import { Card, EmptyState, ProgressBar } from "@/ui/Varie";
+import { AvanzamentoLuna, percentuale } from "@/ui/luna/AvanzamentoLuna";
+import { DodiciLune } from "@/ui/luna/DodiciLune";
+import { Card, EmptyState } from "@/ui/Varie";
 import type { StatoLibro } from "@/ui/Stato";
 import { spostaScaffale } from "../actions";
 import type { DatiLibreria, InLettura, LibroInScaffale, ScaffaleConLibri } from "../types";
@@ -206,7 +208,7 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
       </div>
 
       {!vuota && (
-        <aside className="hidden w-[clamp(280px,24vw,340px)] shrink-0 flex-col gap-4 lg:flex" aria-label="Lettura in corso e obiettivo">
+        <aside className="hidden w-[clamp(280px,24vw,340px)] shrink-0 flex-col gap-4 pt-[52px] lg:flex" aria-label="Lettura in corso e obiettivo">
           {dati.inLettura.length > 0 && (
             <section>
               <h2 className="mb-3 text-piccolo font-semibold text-inchiostro-2">Sto leggendo</h2>
@@ -219,15 +221,11 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
           )}
           {dati.obiettivo.obiettivo && (
             <Card>
-              <p className="occhiello text-ambra">Obiettivo {dati.obiettivo.anno}</p>
-              <p className="mt-2 font-serif text-h3 font-semibold tabular">
-                {dati.obiettivo.letti} di {dati.obiettivo.obiettivo} libri
-              </p>
-              <ProgressBar
-                className="mt-3"
-                valore={dati.obiettivo.letti / dati.obiettivo.obiettivo}
-                colore="bg-letto"
-                etichetta={`Obiettivo ${dati.obiettivo.anno}`}
+              <DodiciLune
+                titolo={<p className="occhiello text-ambra">Obiettivo {dati.obiettivo.anno}</p>}
+                mesi={dati.obiettivo.mesi}
+                obiettivo={dati.obiettivo.obiettivo}
+                anno={dati.obiettivo.anno}
               />
               <Link href="/statistiche" className="mt-4 inline-flex min-h-11 items-center font-semibold text-ambra hover:underline">
                 Vedi le statistiche
@@ -251,21 +249,19 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
 
 function CardInLettura({ libro }: { libro: InLettura }) {
   return (
-    <Link href={`/libro/${libro.id}`} className="flex gap-4 rounded-lg border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
-      <BookCover libro={libro.libro} larghezza={56} className="w-14 shrink-0" />
+    <Link href={`/libro/${libro.id}`} className="scheda flex items-center gap-4 rounded-lg border border-linea bg-carta-alta p-4 shadow-1 transition-shadow hover:shadow-2">
+      <BookCover libro={libro.libro} larghezza={56} className="w-14 shrink-0 self-start" />
       <div className="min-w-0 flex-1">
         <p className="occhiello text-leggendo">Sto leggendo</p>
         <p className="mt-1 truncate font-serif text-[17px] font-semibold leading-snug">{libro.titolo}</p>
         <p className="truncate text-piccolo text-inchiostro-2">{libro.autori.join(", ")}</p>
         {libro.pagine ? (
-          <>
-            <ProgressBar className="mt-2.5" valore={libro.pagina / libro.pagine} alta={6} etichetta={`Avanzamento di ${libro.titolo}`} />
-            <p className="mt-1.5 text-didascalia text-inchiostro-3 tabular">
-              pag. {libro.pagina} di {libro.pagine}
-            </p>
-          </>
+          <p className="mt-1.5 text-didascalia text-inchiostro-3 tabular">
+            pag. {libro.pagina} di {libro.pagine} · {percentuale(libro.pagina, libro.pagine)}%
+          </p>
         ) : null}
       </div>
+      {libro.pagine ? <AvanzamentoLuna pagina={libro.pagina} pagine={libro.pagine} /> : null}
     </Link>
   );
 }
@@ -405,7 +401,7 @@ function MenuPila({ libri, onChiudi, uscita }: { libri: LibroInScaffale[]; onChi
     };
   }, [onChiudi]);
   return createPortal(
-    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} data-uscita={uscita || undefined} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
+    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} data-uscita={uscita || undefined} className="anim-dialogo fixed inset-x-4 bottom-[calc(94px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
       <p className="px-3 pb-1 pt-2 text-didascalia font-semibold text-inchiostro-2">Pila di {libri.length} libri</p>
       {libri.map((l, i) => (
         <Link key={l.id} role="menuitem" href={`/libro/${l.id}`} className="flex min-h-12 items-center gap-3 rounded-m px-3 hover:bg-carta-bassa focus:bg-carta-bassa">

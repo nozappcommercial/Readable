@@ -1,29 +1,84 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-luna="scura"], [data-luna="scura"] *));
+
+/*
+ * Temi «Luna» (§1): tre temi × Luna chiara / Luna scura, su <html data-tema data-luna>.
+ * I valori grezzi (--carta, --ambra…) cambiano per tema; Tailwind li legge da @theme (--color-*).
+ * Predefinito (e senza attributi): Raccolto · Luna chiara, l'attuale «Carta & Ambra».
+ */
+:root,
+[data-tema="raccolto"][data-luna="chiara"] {
+  --carta: #f8f3ea; --carta-alta: #fffdf8; --carta-bassa: #efe6d6;
+  --legno: #d6c09f; --legno-scuro: #a98a63; --parete: #e9dcc6;
+  --inchiostro: #221a14; --inchiostro-2: #5f5247; --inchiostro-3: #74665a;
+  --linea: #e3d7c4; --linea-forte: #c9b597;
+  --ambra: #9a4a12; --ambra-hover: #7d3a0c; --ambra-tenue: #f4e4d0; --su-ambra: #fffaf3;
+  --luna: #c98a2b; --luna-ombra: #ede2cf; --alone: #f3c97c;
+}
+[data-tema="raccolto"][data-luna="scura"] {
+  --carta: #1a1418; --carta-alta: #241c22; --carta-bassa: #120e11;
+  --legno: #4a3530; --legno-scuro: #31231f; --parete: #1f181d;
+  --inchiostro: #f4e9dc; --inchiostro-2: #c9b8a8; --inchiostro-3: #ab9a8b;
+  --linea: #3a2d33; --linea-forte: #554450;
+  --ambra: #f0a85e; --ambra-hover: #f6bd80; --ambra-tenue: #3e2a1e; --su-ambra: #1c1009;
+  --luna: #f6d39a; --luna-ombra: #33262c; --alone: #f0a85e;
+}
+[data-tema="argento"][data-luna="chiara"] {
+  --carta: #f2f1ee; --carta-alta: #fbfbf9; --carta-bassa: #e6e5e0;
+  --legno: #d3d0c8; --legno-scuro: #a7a399; --parete: #e4e3dd;
+  --inchiostro: #1b1e27; --inchiostro-2: #535866; --inchiostro-3: #676c79;
+  --linea: #dad9d2; --linea-forte: #b9b8ae;
+  --ambra: #3d5378; --ambra-hover: #2e4163; --ambra-tenue: #e1e6ef; --su-ambra: #f7f9fc;
+  --luna: #7f8aa0; --luna-ombra: #e3e2dc; --alone: #ffffff;
+}
+[data-tema="argento"][data-luna="scura"] {
+  --carta: #0e121c; --carta-alta: #161b28; --carta-bassa: #0a0d15;
+  --legno: #2a3142; --legno-scuro: #1b2130; --parete: #121827;
+  --inchiostro: #e8ebf1; --inchiostro-2: #aab1c0; --inchiostro-3: #8f97a8;
+  --linea: #252c3c; --linea-forte: #3a4357;
+  --ambra: #c3cfe4; --ambra-hover: #dbe3f1; --ambra-tenue: #232c3f; --su-ambra: #0e121c;
+  --luna: #eef1f7; --luna-ombra: #1d2433; --alone: #c3cfe4;
+}
+[data-tema="eclissi"][data-luna="chiara"] {
+  --carta: #f0ece3; --carta-alta: #faf8f3; --carta-bassa: #e5dfd2;
+  --legno: #cfc6b5; --legno-scuro: #9e9381; --parete: #e2dccf;
+  --inchiostro: #111111; --inchiostro-2: #4a4744; --inchiostro-3: #605d58;
+  --linea: #d6cfc1; --linea-forte: #b0a794;
+  --ambra: #a8321f; --ambra-hover: #8a2716; --ambra-tenue: #f3dfd8; --su-ambra: #fff8f4;
+  --luna: #111111; --luna-ombra: #e5dfd2; --alone: #a8321f;
+}
+[data-tema="eclissi"][data-luna="scura"] {
+  --carta: #0b0b0c; --carta-alta: #161618; --carta-bassa: #060607;
+  --legno: #2a2826; --legno-scuro: #1a1918; --parete: #121213;
+  --inchiostro: #f1ece2; --inchiostro-2: #b5afa5; --inchiostro-3: #9a948a;
+  --linea: #262628; --linea-forte: #3b3b3e;
+  --ambra: #ff7a55; --ambra-hover: #ff9677; --ambra-tenue: #3a1a12; --su-ambra: #160805;
+  --luna: #f1ece2; --luna-ombra: #1e1e20; --alone: #ff7a55;
+}
 
 @theme {
-  /* Colori · chiaro */
-  --color-carta: #f8f3ea;
-  --color-carta-alta: #fffdf8;
-  --color-carta-bassa: #efe6d6;
-  --color-inchiostro: #221a14;
-  --color-inchiostro-2: #5f5247;
-  --color-inchiostro-3: #74665a;
-  --color-linea: #e3d7c4;
-  --color-linea-forte: #c9b597;
-  --color-ambra: #9a4a12;
-  --color-ambra-hover: #7d3a0c;
-  --color-ambra-tenue: #f4e4d0;
-  --color-su-ambra: #fffaf3;
-  --color-legno: #d6c09f;
-  --color-legno-scuro: #a98a63;
-  --color-parete: #e9dcc6;
+  /* Colori: dal tema attivo */
+  --color-carta: var(--carta);
+  --color-carta-alta: var(--carta-alta);
+  --color-carta-bassa: var(--carta-bassa);
+  --color-inchiostro: var(--inchiostro);
+  --color-inchiostro-2: var(--inchiostro-2);
+  --color-inchiostro-3: var(--inchiostro-3);
+  --color-linea: var(--linea);
+  --color-linea-forte: var(--linea-forte);
+  --color-ambra: var(--ambra);
+  --color-ambra-hover: var(--ambra-hover);
+  --color-ambra-tenue: var(--ambra-tenue);
+  --color-su-ambra: var(--su-ambra);
+  --color-legno: var(--legno);
+  --color-legno-scuro: var(--legno-scuro);
+  --color-parete: var(--parete);
   --color-errore: #b42318;
   --color-errore-tenue: #fbe9e6;
 
-  /* Stati del libro (testo / fondo) */
-  --color-leggendo: #9a4a12;      --color-leggendo-tenue: #f4e4d0;
+  /* Stati del libro (testo / fondo): «sto leggendo» prende l'accento del tema */
+  --color-leggendo: var(--ambra);  --color-leggendo-tenue: var(--ambra-tenue);
   --color-daleggere: #33507a;     --color-daleggere-tenue: #e3eaf4;
   --color-letto: #2f6b4f;         --color-letto-tenue: #e2efe7;
   --color-abbandonato: #5f574f;   --color-abbandonato-tenue: #ebe6e0;
@@ -37,8 +92,17 @@
   --color-tinta-6: #7d8c6a;
   --color-tinta-7: #a3542f;
   --color-tinta-8: #2b2b33;
+}
 
-  /* Tipografia */
+/* Token della luna, esposti a Tailwind (bg-luna, fill-luna-ombra, shadow-alone…). */
+@theme inline {
+  --color-luna: var(--luna);
+  --color-luna-ombra: var(--luna-ombra);
+  --color-alone: var(--alone);
+}
+
+@theme {
+  /* Tipografia: i titoli (--font-serif) cambiano per tema, testo e interfaccia restano in Instrument Sans */
   --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-display: 2.5rem;   --text-display--line-height: 2.75rem;   --text-display--letter-spacing: -0.02em;
@@ -66,15 +130,9 @@
   --duration-fast: 120ms; --duration-base: 200ms; --duration-slow: 320ms; --duration-book: 480ms;
 }
 
-/* Modalità scura: classe .dark su <html> (Profilo › Aspetto: Chiaro / Scuro / Sistema) */
-.dark {
-  --color-carta: #17130f;  --color-carta-alta: #221c17;  --color-carta-bassa: #100d0a;
-  --color-inchiostro: #f2e9dd;  --color-inchiostro-2: #c4b5a3;  --color-inchiostro-3: #a99a88;
-  --color-linea: #362c23;  --color-linea-forte: #50433a;
-  --color-ambra: #e8a46a;  --color-ambra-hover: #f3b985;  --color-ambra-tenue: #3b2717;  --color-su-ambra: #1c1009;
-  --color-legno: #5a4431;  --color-legno-scuro: #3a2b1e;  --color-parete: #1f1914;
+/* Luna scura, tutti i temi: stati, errore e ombre restano quelli del vecchio tema scuro. */
+[data-luna="scura"] {
   --color-errore: #ff9b8c; --color-errore-tenue: #3a1813;
-  --color-leggendo: #e8a46a;    --color-leggendo-tenue: #3b2717;
   --color-daleggere: #9db9e3;   --color-daleggere-tenue: #1e2a3b;
   --color-letto: #86c8a5;       --color-letto-tenue: #18301f;
   --color-abbandonato: #b3a89c; --color-abbandonato-tenue: #2b2520;
@@ -84,10 +142,28 @@
   color-scheme: dark;
 }
 
+/* Titoli per tema. Argento: Cormorant (altezza della x bassa, titoli più grandi del 12 %). Eclissi: Bodoni Moda, angoli più stretti. */
+[data-tema="argento"] {
+  --font-serif: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  --text-display: 2.8125rem; --text-display--line-height: 3.0625rem;
+  --text-h1: 2.25rem;        --text-h1--line-height: 2.625rem;
+  --text-h2: 1.6875rem;      --text-h2--line-height: 2.0625rem;
+  --text-h3: 1.375rem;       --text-h3--line-height: 1.75rem;
+}
+[data-tema="argento"] :is(.font-serif .italic, .font-serif.italic) { font-weight: 500; }
+[data-tema="eclissi"] {
+  --font-serif: var(--font-bodoni), "Didot", Georgia, serif;
+  --text-h1: 1.9375rem;
+  --radius-m: 8px; --radius-lg: 12px;
+}
+[data-tema="eclissi"] :is(.font-serif, .font-serif *):is(.font-semibold, .font-bold) { font-weight: 500; }
+[data-tema="eclissi"] .scheda { border-radius: 8px; }
+
 @layer base {
   html { background: var(--color-carta); color: var(--color-inchiostro); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   :focus-visible { outline: 3px solid var(--color-ambra); outline-offset: 2px; }
-  html.cambio-tema, html.cambio-tema * {
+  /* Cambio di tema: colori in dissolvenza (tranne il pomello dell'interruttore, che ha la sua transizione). */
+  html.cambio-tema, html.cambio-tema *:not(.interruttore-luna-pomello, .interruttore-luna-ombra) {
     transition: background-color 200ms var(--ease-standard), color 200ms var(--ease-standard), border-color 200ms var(--ease-standard) !important;
   }
   button, [role="button"] { cursor: pointer; }
@@ -242,6 +318,144 @@ html[data-apertura] { overflow: hidden; }
 @keyframes apertura-scritta { from { transform: translateX(-8px); opacity: 0; } }
 @keyframes apertura-esce { to { opacity: 0; visibility: hidden; } }
 
+/* ---------- BarraNav: navigazione mobile, «Etichetta sulla voce attiva» (§2) ---------- */
+.barra-nav {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40;
+  /* Con left: 50% la larghezza «automatica» si fermerebbe a metà schermo: la pillola segue il contenuto. */
+  width: max-content; max-width: calc(100vw - 24px);
+  height: 60px; padding: 6px; border-radius: 30px; border: 1px solid var(--color-linea);
+  background: var(--color-carta-alta);
+  box-shadow: 0 10px 30px rgb(60 40 20 / .18), 0 2px 6px rgb(60 40 20 / .08);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .barra-nav {
+    background: color-mix(in oklab, var(--color-carta-alta) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+}
+[data-luna="scura"] .barra-nav { box-shadow: 0 10px 30px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3); }
+.barra-voce {
+  display: flex; align-items: center; justify-content: center; height: 48px; min-width: 48px; padding: 0 12px;
+  border-radius: 24px; color: var(--color-inchiostro-2);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: padding 280ms var(--ease-standard), background-color 280ms var(--ease-standard), color 280ms var(--ease-standard);
+}
+.barra-voce > svg, .barra-aggiungi > svg { flex-shrink: 0; }
+.barra-voce:not([aria-current="page"]):hover { background: var(--color-carta-bassa); }
+.barra-voce:focus-visible { outline-offset: 3px; }
+/* Il nome resta nel DOM: colonna 0fr (nascosto ma leggibile dal lettore di schermo) → 1fr sulla voce attiva. */
+.barra-voce-nome {
+  display: grid; grid-template-columns: 0fr; margin-left: 0;
+  transition: grid-template-columns 280ms var(--ease-standard), margin-left 280ms var(--ease-standard);
+}
+.barra-voce-nome > .lbl {
+  min-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
+  font-family: var(--font-sans); font-size: 14px; line-height: 1; font-weight: 600;
+  transition: opacity 200ms var(--ease-standard);
+}
+.barra-voce[aria-current="page"] { padding: 0 16px 0 14px; background: var(--color-inchiostro); color: var(--color-carta); }
+.barra-voce[aria-current="page"] .barra-voce-nome { grid-template-columns: 1fr; margin-left: 8px; }
+.barra-voce[aria-current="page"] .lbl { opacity: 1; transition-delay: 60ms; }
+.barra-aggiungi {
+  display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 9999px;
+  background: var(--color-ambra); color: var(--color-su-ambra);
+  box-shadow: 0 6px 14px color-mix(in oklab, var(--color-ambra) 30%, transparent);
+}
+.barra-aggiungi:focus-visible { outline-offset: 3px; }
+.barra-suggerimento {
+  position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); pointer-events: none;
+  padding: 6px 10px; border-radius: 9999px; white-space: nowrap;
+  background: var(--color-inchiostro); color: var(--color-carta); font-size: 13px; line-height: 1; font-weight: 600;
+  box-shadow: var(--shadow-2);
+}
+
+/* ---------- Temi «Luna»: componenti (§2) ---------- */
+
+/* PulsanteLuna e simili: il DOM ha entrambe le versioni, le mostra html[data-luna]. */
+.solo-luna-scura { display: none; }
+[data-luna="scura"] .solo-luna-scura { display: block; }
+[data-luna="scura"] .solo-luna-chiara { display: none; }
+
+/* InterruttoreLuna: 68 × 38; in Luna scura il fondo diventa un cielo con tre stelle e il pomello una falce. */
+.interruttore-luna {
+  position: relative; flex-shrink: 0; width: 68px; height: 38px; overflow: hidden;
+  border-radius: 9999px; border: 1px solid var(--color-linea); background: var(--color-carta-bassa);
+}
+.interruttore-luna::before {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background:
+    radial-gradient(1px 1px at 13px 10px, #fff 99%, transparent),
+    radial-gradient(1px 1px at 22px 25px, #fff 99%, transparent),
+    radial-gradient(1px 1px at 31px 12px, #fff 99%, transparent),
+    linear-gradient(135deg, #0f1424, #1d2640);
+  transition: opacity 280ms var(--ease-standard);
+}
+.interruttore-luna-pomello {
+  position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; overflow: hidden;
+  border-radius: 9999px; background: var(--color-luna);
+  box-shadow: 0 0 10px 2px color-mix(in oklab, var(--color-alone) 50%, transparent);
+  transition: transform 280ms var(--ease-standard);
+}
+.interruttore-luna-ombra {
+  position: absolute; inset: 0; border-radius: 9999px; background: #1d2640;
+  transform: translateX(-110%);
+  transition: transform 280ms var(--ease-standard);
+}
+[data-luna="scura"] .interruttore-luna { border-color: #1d2640; }
+[data-luna="scura"] .interruttore-luna::before { opacity: 1; }
+[data-luna="scura"] .interruttore-luna-pomello { transform: translateX(30px); }
+[data-luna="scura"] .interruttore-luna-ombra { transform: translate(-9px, -3px); }
+
+/*
+ * Parete dello scaffale. Luna chiara: solo un alone tenue in alto a destra.
+ * Luna scura: cielo (alone, 7 stelle in un background CSS, parete scurita in alto), luna che sorge e riflesso sull'asse.
+ * Eclissi: luna nera con corona anche in Luna chiara; in Luna scura parete nero pieno, senza stelle.
+ */
+.parete-luna {
+  background:
+    radial-gradient(circle at 86% 16%, color-mix(in oklab, var(--color-alone) 45%, transparent) 0, transparent 26%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-parete), black 6%) 0%, var(--color-parete) 30%, var(--color-parete) 100%);
+}
+[data-luna="scura"] .parete-luna {
+  background:
+    radial-gradient(1.2px 1.2px at 9% 18%, rgb(255 255 255 / .7) 99%, transparent),
+    radial-gradient(1px 1px at 23% 9%, rgb(255 255 255 / .5) 99%, transparent),
+    radial-gradient(1.4px 1.4px at 38% 24%, rgb(255 255 255 / .75) 99%, transparent),
+    radial-gradient(1px 1px at 52% 12%, rgb(255 255 255 / .4) 99%, transparent),
+    radial-gradient(1.2px 1.2px at 64% 30%, rgb(255 255 255 / .6) 99%, transparent),
+    radial-gradient(1px 1px at 74% 8%, rgb(255 255 255 / .55) 99%, transparent),
+    radial-gradient(1.4px 1.4px at 95% 34%, rgb(255 255 255 / .65) 99%, transparent),
+    radial-gradient(circle at 86% 16%, color-mix(in oklab, var(--color-alone) 30%, transparent) 0, transparent 26%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-parete), black 30%) 0%, var(--color-parete) 70%);
+}
+[data-tema="eclissi"][data-luna="scura"] .parete-luna {
+  background:
+    radial-gradient(circle at 86% 16%, color-mix(in oklab, var(--color-alone) 30%, transparent) 0, transparent 26%),
+    linear-gradient(180deg, #050505 0%, var(--color-parete) 100%);
+}
+.luna-scaffale {
+  display: none; position: absolute; top: 14px; right: 22px; width: 22px; height: 22px; pointer-events: none;
+  border-radius: 9999px; background: var(--color-luna);
+  box-shadow: 0 0 16px 5px color-mix(in oklab, var(--color-alone) 45%, transparent);
+}
+[data-luna="scura"] .luna-scaffale, [data-tema="eclissi"] .luna-scaffale { display: block; }
+[data-tema="eclissi"] .luna-scaffale {
+  background: #0b0b0c;
+  box-shadow: 0 0 0 1.5px var(--color-alone), 0 0 16px 4px color-mix(in oklab, var(--color-alone) 45%, transparent);
+}
+@keyframes sorge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.anim-sorge { animation: sorge 7s ease-in-out infinite; }
+.asse-luna { box-shadow: 0 6px 10px -4px rgb(50 30 10 / .35), inset 0 1px 0 rgb(255 255 255 / .25); }
+[data-luna="scura"] .asse-luna {
+  box-shadow: 0 6px 10px -4px rgb(0 0 0 / .5), inset 0 1.5px 0 color-mix(in oklab, var(--color-legno) 55%, var(--color-alone) 45%);
+}
+
+/* Logo: la tacca sul dorso ambra cambia forma con il tema (Raccolto è il predefinito). */
+.logo-tacca-argento, .logo-tacca-eclissi { display: none; }
+[data-tema="argento"] .logo-tacca-argento, [data-tema="eclissi"] .logo-tacca-eclissi { display: inline; }
+[data-tema="argento"] .logo-tacca-raccolto, [data-tema="eclissi"] .logo-tacca-raccolto { display: none; }
+
 /* Transizioni di vista (dorso → modello 3D) */
 ::view-transition-group(*) {
   animation-duration: 480ms;
@@ -264,14 +478,18 @@ html[data-apertura] { overflow: hidden; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }
   .anim-foglio[data-uscita], .anim-dialogo[data-uscita], .anim-toast[data-uscita], .anim-cala[data-uscita] { animation-name: velo-esce !important; }
   .anim-barra, .anim-colonna, .anim-stella, .posa-libro { animation: none !important; }
-  .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro { animation: none !important; }
+  .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro, .anim-sorge { animation: none !important; }
+  .interruttore-luna, .interruttore-luna::before, .interruttore-luna-pomello, .interruttore-luna-ombra { transition: none !important; }
+  .barra-voce, .barra-voce-nome, .barra-voce-nome > .lbl { transition: none !important; }
+  /* Cambio di tema: colori in dissolvenza (tranne il pomello dell'interruttore, che ha la sua transizione). */
+  html.cambio-tema, html.cambio-tema *:not(.interruttore-luna-pomello, .interruttore-luna-ombra) { transition: none !important; }
   ::view-transition-group(*) { animation-duration: 120ms; }
 }
 
 /* ---------- Testo degli articoli (blog, editor, approvazioni) ---------- */
-.prosa { font-family: var(--font-serif); font-size: var(--text-lettura); line-height: var(--text-lettura--line-height); }
+.prosa { font-family: var(--font-newsreader), "Iowan Old Style", Georgia, serif; font-size: var(--text-lettura); line-height: var(--text-lettura--line-height); }
 .prosa > * + * { margin-top: 1.1em; }
-.prosa h2 { font-size: 1.5rem; line-height: 1.875rem; font-weight: 600; margin-top: 1.6em; letter-spacing: -0.01em; }
+.prosa h2 { font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.875rem; font-weight: 600; margin-top: 1.6em; letter-spacing: -0.01em; }
 .prosa a { color: var(--color-ambra); text-decoration: underline; text-underline-offset: 3px; }
 .prosa ul { list-style: disc; padding-left: 1.4em; }
 .prosa ol { list-style: decimal; padding-left: 1.4em; }

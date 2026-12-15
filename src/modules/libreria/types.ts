@@ -30,6 +30,6 @@ export type InLettura = { id: string; titolo: string; autori: string[]; pagine: 
 export type DatiLibreria = {
   scaffali: ScaffaleConLibri[];
   inLettura: InLettura[];
-  obiettivo: { anno: number; letti: number; obiettivo: number | null };
+  obiettivo: { anno: number; letti: number; obiettivo: number | null; /** Libri finiti in ciascun mese dell'anno (12 valori). */ mesi: number[] };
   totale: number;
 };

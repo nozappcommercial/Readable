@@ -46,10 +46,12 @@ Ogni area è un modulo in `src/modules/<nome>/` (`components/`, `queries.ts`, `a
 
 ```
 src/ui/          Logo, Button, IconButton, TextField, PasswordField, TextArea, Chip, FilterChips,
-                 StatusBadge, Segmented, Card, BookCard, ArticleCard, AppNav, TimedNotice,
+                 StatusBadge, Segmented, Card, BookCard, ArticleCard, AppNav, BarraNav, TimedNotice,
                  BookCover, PlainCover, BookSpine, LeaningSpine, BookStack, FaceOutBook,
                  Shelf, RatingStars, Toast, Dialog, Sheet,
                  Skeleton, EmptyState, ErrorState, ProgressBar, GoalRing, Stepper
+src/ui/luna      LunaFase, AvanzamentoLuna, DodiciLune, InterruttoreLuna, PulsanteLuna, AnteprimaTema, RigheTema
+src/ui/tema      useTema, SincroTema, AllineaTema   ·   src/lib/tema.ts (tipi, cookie, script anti-lampo)
 src/modules/libreria, aggiungi, libro, statistiche, consigli, profilo, blog, redazione, admin, onboarding
 src/modules/libro3d   BookModel3D, generaDorso.ts, generaRetro.ts, coloreDominante.ts
 ```
@@ -68,7 +70,7 @@ src/modules/libro3d   BookModel3D, generaDorso.ts, generaRetro.ts, coloreDominan
 
 Con `prefers-reduced-motion: reduce` spostamenti e rotazioni diventano dissolvenze di 120 ms, l'oscillazione automatica del 3D è disattivata e gli scheletri non pulsano.
 
-**Catalogo delle animazioni.** Sul canvas le animazioni girano in loop per farle vedere. Nel prodotto partono **una volta**, all'evento indicato. Tranne «oscillazione 3D» e «scansione», nessuna è infinita.
+**Catalogo delle animazioni.** Sul canvas le animazioni girano in loop per farle vedere. Nel prodotto partono **una volta**, all'evento indicato. Tranne «oscillazione 3D», «scansione» e «luna che sorge», nessuna è infinita.
 
 | Animazione (classe sul canvas) | Evento nel prodotto | Movimento |
 |---|---|---|
@@ -79,7 +81,7 @@ Con `prefers-reduced-motion: reduce` spostamenti e rotazioni diventano dissolven
 | Banner dall'alto (`anim-cala`) | invito a installare su Android | translateY −24→0, 320 ms |
 | Barra di avanzamento (`anim-barra`) | primo render, o cambio di valore | scaleX 0→valore da sinistra, 800 ms `ease-standard` |
 | Colonne del grafico (`anim-colonna`) | primo render delle statistiche | scaleY 0→1 dal basso, 600 ms `ease-settle`, sfasate di 40 ms |
-| Anello obiettivo (`anim-anello`) | primo render delle statistiche | `stroke-dashoffset` dalla lunghezza a 0, 800 ms |
+| Anello obiettivo (`anim-anello`) | primo render dell'anteprima nella landing | `stroke-dashoffset` dalla lunghezza a 0, 800 ms (nell'app l'obiettivo è `DodiciLune`) |
 | Presentazione 3D (`anim-presenta`) | apertura dell'anteprima | un giro completo su Y fino a 28° (960 ms, `ease-settle`), poi una sola oscillazione ±14° in 2,4 s |
 | Oscillazione 3D (`anim-oscilla`) | dettaglio libro, landing | ±14° su Y, ±3° su X, 7 s, continua finché la pagina è visibile e nessuno tocca il modello |
 | Scorrimento scaffale (`data-anim-scorri`) | solo dimostrazione sul canvas | nel prodotto lo scorrimento è sempre dell'utente (§8); qui lo scaffale va e torna ogni 3,2 s |
@@ -90,6 +92,10 @@ Con `prefers-reduced-motion: reduce` spostamenti e rotazioni diventano dissolven
 | Linea di scansione (`anim-scansione`) | fotocamera attiva | dall'alto in basso del mirino, 1,6 s alternata, continua |
 | Spinner (`anim-gira`) | pulsante in caricamento | rotazione 0,9 s lineare, continua |
 | Stelle (`anim-stella`) | tocco su un voto | la stella scelta e le precedenti fanno scale .6→1, 300 ms `ease-settle`, sfasate di 90 ms |
+| Luna che sorge (`anim-sorge`) | sempre, sugli scaffali in Luna scura (e in Eclissi) | la luna del vano sale e scende di 6 px in 7 s, `ease-in-out`, continua; ferma con movimento ridotto |
+| Interruttore luna (`.interruttore-luna`) | clic o Spazio su `InterruttoreLuna` | pomello che scorre di 30 px, ombra che copre il disco lasciando una falce, cielo che compare: 280 ms `ease-standard`; con movimento ridotto cambia stato all'istante |
+| Voce della barra (`barra-voce`) | cambio della voce attiva in `BarraNav` | la vecchia voce si stringe e la nuova si allarga insieme: `grid-template-columns` (0fr ↔ 1fr), `padding`, `background-color` e `color` in 280 ms `ease-standard`; `opacity` del nome in 200 ms, con 60 ms di ritardo in entrata e nessuno in uscita. La pillola si ricentra da sola perché segue la larghezza del contenuto (nessuna `width` misurata in JavaScript). Con movimento ridotto nessuna transizione: lo stato cambia all'istante |
+| Cambio di tema (`html.cambio-tema`) | cambio di tema o di luna | colori di fondo, testo e bordi in dissolvenza per 300 ms; nessuna transizione con movimento ridotto |
 | Cursore, respiro, rimbalzo (`anim-cursore`, `anim-respira`, `anim-rimbalzo`) | editor, stati vuoti o offline, freccia dell'invito iOS | dettagli decorativi, disattivati con movimento ridotto |
 
 I valori (durate ed easing) sono quelli dei token. La scheda «Movimento» del canvas mostra ogni easing dal vivo, rallentato 5×.
@@ -113,103 +119,101 @@ I valori (durate ed easing) sono quelli dei token. La scheda «Movimento» del c
 
 ## 1. Design token (Tailwind CSS 4)
 
-In `src/app/globals.css`. I font arrivano da `next/font/google` (Newsreader con asse `opsz`, Instrument Sans) e vengono esposti come variabili.
+In `src/app/globals.css`. I font arrivano da `next/font/google` (Newsreader con asse `opsz`, Instrument Sans; Cormorant Garamond e Bodoni Moda con `preload: false`) e vengono esposti come variabili.
+
+### 1.1 Temi «Luna»
+
+Il tema è dato da due valori indipendenti, in `src/lib/tema.ts`:
+
+- `tema`: `argento` | `raccolto` | `eclissi`. Predefinito **`raccolto`**: in Luna chiara è l'attuale «Carta & Ambra».
+- `luna`: `chiara` | `scura` | `sistema`. Predefinito `sistema`, che segue `prefers-color-scheme` e si aggiorna quando il sistema cambia, senza ricaricare.
+
+Si applicano su `<html data-tema="…" data-luna="chiara|scura">` (`sistema` è già risolto). Salvataggio:
+
+1. **Locale:** cookie `readable-tema` con `{tema, luna}` (JSON), un anno, `SameSite=Lax`.
+2. **Account:** colonne `profiles.tema` e `profiles.luna` (migrazione `20261217000000_temi_luna.sql`, con `grant update (tema, luna)`: le policy RLS già limitano l'aggiornamento alla propria riga). `useTema()` salva con debounce di 400 ms solo se c'è l'accesso. All'accesso, se cookie e account non coincidono vince l'account (`AllineaTema`, una volta per caricamento) e il cookie si aggiorna. Se la migrazione non c'è ancora, valgono il cookie e i predefiniti, senza errori.
+
+**Nessun lampo del tema sbagliato.** Il layout radice scrive `data-tema="raccolto" data-luna="chiara"` e `suppressHydrationWarning` su `<html>`; uno script inline bloccante in testa al `<head>` (`SCRIPT_TEMA`) legge il cookie, risolve `sistema` con `matchMedia` e imposta i due attributi prima del primo paint. Il cookie non si legge nel layout lato server: con `cacheComponents` leggerlo lì renderebbe dinamica ogni pagina. Senza cookie si recupera la vecchia scelta (`localStorage` readable.tema: chiaro → chiara, scuro → scura). Le pagine pubbliche (landing, blog, articolo, login) seguono lo stesso cookie; chi non ce l'ha vede Raccolto con `sistema`. La redazione usa il tema dell'utente.
+
+**Componenti del browser:** `<meta name="theme-color">` prende `--carta` del tema attivo (`SincroTema` lo aggiorna a ogni cambio). Manifest, favicon e icone PWA restano quelli di Raccolto.
+
+**`useTema()`** (`src/ui/tema/useTema.ts`) restituisce `{tema, luna, lunaEffettiva, setTema, setLuna}`: stato condiviso (`useSyncExternalStore`), cookie, attributi di `<html>` con una dissolvenza dei colori di 300 ms (niente con movimento ridotto) e salvataggio sull'account.
+
+### 1.2 Token
+
+I valori grezzi cambiano per tema e luna; Tailwind li legge da `@theme` (`--color-carta: var(--carta)` …). `--luna`, `--luna-ombra` e `--alone` sono esposti con `@theme inline` come `--color-luna`, `--color-luna-ombra`, `--color-alone`. Senza attributi vale Raccolto · Luna chiara (`:root`).
 
 ```css
-@import "tailwindcss";
-
-@custom-variant dark (&:where(.dark, .dark *));
-
-@theme {
-  /* Colori · chiaro */
-  --color-carta: #f8f3ea;
-  --color-carta-alta: #fffdf8;
-  --color-carta-bassa: #efe6d6;
-  --color-inchiostro: #221a14;
-  --color-inchiostro-2: #5f5247;
-  --color-inchiostro-3: #74665a;
-  --color-linea: #e3d7c4;
-  --color-linea-forte: #c9b597;
-  --color-ambra: #9a4a12;
-  --color-ambra-hover: #7d3a0c;
-  --color-ambra-tenue: #f4e4d0;
-  --color-su-ambra: #fffaf3;
-  --color-legno: #d6c09f;
-  --color-legno-scuro: #a98a63;
-  --color-parete: #e9dcc6;
-  --color-errore: #b42318;
-  --color-errore-tenue: #fbe9e6;
-
-  /* Stati del libro (testo / fondo) */
-  --color-leggendo: #9a4a12;      --color-leggendo-tenue: #f4e4d0;
-  --color-daleggere: #33507a;     --color-daleggere-tenue: #e3eaf4;
-  --color-letto: #2f6b4f;         --color-letto-tenue: #e2efe7;
-  --color-abbandonato: #5f574f;   --color-abbandonato-tenue: #ebe6e0;
-
-  /* Tinte fisse per libri senza copertina (fondo; testo indicato a fianco) */
-  --color-tinta-1: #8e2f25; /* Ceralacca · testo #fff7ef */
-  --color-tinta-2: #2f5d50; /* Bottiglia  · testo #f3f7f1 */
-  --color-tinta-3: #263a5c; /* Notte      · testo #f2f5fb */
-  --color-tinta-4: #b8862b; /* Senape     · testo #1d1712 */
-  --color-tinta-5: #5b3a5e; /* Prugna     · testo #faf3fb */
-  --color-tinta-6: #7d8c6a; /* Salvia     · testo #1d1712 */
-  --color-tinta-7: #a3542f; /* Terracotta · testo #fff6ef */
-  --color-tinta-8: #2b2b33; /* Inchiostro · testo #f4f2ee */
-
-  /* Tipografia */
-  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --text-display: 2.5rem;   --text-display--line-height: 2.75rem;   --text-display--letter-spacing: -0.02em;
-  --text-h1: 2rem;          --text-h1--line-height: 2.375rem;       --text-h1--letter-spacing: -0.015em;
-  --text-h2: 1.5rem;        --text-h2--line-height: 1.875rem;       --text-h2--letter-spacing: -0.01em;
-  --text-h3: 1.25rem;       --text-h3--line-height: 1.625rem;
-  --text-lettura: 1.1875rem;--text-lettura--line-height: 1.9375rem;
-  --text-corpo: 1rem;       --text-corpo--line-height: 1.5rem;
-  --text-piccolo: 0.875rem; --text-piccolo--line-height: 1.25rem;
-  --text-didascalia: 0.8125rem; --text-didascalia--line-height: 1.125rem;
-  --text-occhiello: 0.75rem;    --text-occhiello--line-height: 1rem;  --text-occhiello--letter-spacing: 0.08em;
-
-  /* Raggi */
-  --radius-xs: 4px; --radius-sm: 8px; --radius-m: 12px; --radius-lg: 20px; --radius-xl: 28px;
-
-  /* Ombre (calde) */
-  --shadow-1: 0 1px 2px rgb(60 40 20 / .08), 0 1px 1px rgb(60 40 20 / .04);
-  --shadow-2: 0 6px 16px rgb(60 40 20 / .10), 0 1px 3px rgb(60 40 20 / .08);
-  --shadow-3: 0 24px 48px rgb(50 30 10 / .22), 0 6px 14px rgb(50 30 10 / .12);
-
-  /* Movimento */
-  --ease-standard: cubic-bezier(.2, 0, 0, 1);
-  --ease-exit: cubic-bezier(.3, 0, 1, 1);
-  --ease-settle: cubic-bezier(.34, 1.4, .64, 1);
-  --duration-fast: 120ms; --duration-base: 200ms; --duration-slow: 320ms; --duration-book: 480ms;
+[data-tema="argento"][data-luna="chiara"] {
+  --carta: #f2f1ee; --carta-alta: #fbfbf9; --carta-bassa: #e6e5e0;
+  --legno: #d3d0c8; --legno-scuro: #a7a399; --parete: #e4e3dd;
+  --inchiostro: #1b1e27; --inchiostro-2: #535866; --inchiostro-3: #676c79;
+  --linea: #dad9d2; --linea-forte: #b9b8ae;
+  --ambra: #3d5378; --ambra-hover: #2e4163; --ambra-tenue: #e1e6ef; --su-ambra: #f7f9fc;
+  --luna: #7f8aa0; --luna-ombra: #e3e2dc; --alone: #ffffff;
 }
-
-/* Modalità scura: classe .dark su <html> (Profilo › Aspetto: Chiaro / Scuro / Sistema) */
-.dark {
-  --color-carta: #17130f;  --color-carta-alta: #221c17;  --color-carta-bassa: #100d0a;
-  --color-inchiostro: #f2e9dd;  --color-inchiostro-2: #c4b5a3;  --color-inchiostro-3: #a99a88;
-  --color-linea: #362c23;  --color-linea-forte: #50433a;
-  --color-ambra: #e8a46a;  --color-ambra-hover: #f3b985;  --color-ambra-tenue: #3b2717;  --color-su-ambra: #1c1009;
-  --color-legno: #5a4431;  --color-legno-scuro: #3a2b1e;  --color-parete: #1f1914;
-  --color-errore: #ff9b8c; --color-errore-tenue: #3a1813;
-  --color-leggendo: #e8a46a;    --color-leggendo-tenue: #3b2717;
-  --color-daleggere: #9db9e3;   --color-daleggere-tenue: #1e2a3b;
-  --color-letto: #86c8a5;       --color-letto-tenue: #18301f;
-  --color-abbandonato: #b3a89c; --color-abbandonato-tenue: #2b2520;
-  --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
-  --shadow-2: 0 6px 16px rgb(0 0 0 / .45);
-  --shadow-3: 0 24px 48px rgb(0 0 0 / .6);
+[data-tema="argento"][data-luna="scura"] {
+  --carta: #0e121c; --carta-alta: #161b28; --carta-bassa: #0a0d15;
+  --legno: #2a3142; --legno-scuro: #1b2130; --parete: #121827;
+  --inchiostro: #e8ebf1; --inchiostro-2: #aab1c0; --inchiostro-3: #8f97a8;
+  --linea: #252c3c; --linea-forte: #3a4357;
+  --ambra: #c3cfe4; --ambra-hover: #dbe3f1; --ambra-tenue: #232c3f; --su-ambra: #0e121c;
+  --luna: #eef1f7; --luna-ombra: #1d2433; --alone: #c3cfe4;
 }
-
-@layer base {
-  html { background: var(--color-carta); color: var(--color-inchiostro); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  :focus-visible { outline: 3px solid var(--color-ambra); outline-offset: 2px; }
+:root, [data-tema="raccolto"][data-luna="chiara"] {
+  --carta: #f8f3ea; --carta-alta: #fffdf8; --carta-bassa: #efe6d6;
+  --legno: #d6c09f; --legno-scuro: #a98a63; --parete: #e9dcc6;
+  --inchiostro: #221a14; --inchiostro-2: #5f5247; --inchiostro-3: #74665a;
+  --linea: #e3d7c4; --linea-forte: #c9b597;
+  --ambra: #9a4a12; --ambra-hover: #7d3a0c; --ambra-tenue: #f4e4d0; --su-ambra: #fffaf3;
+  --luna: #c98a2b; --luna-ombra: #ede2cf; --alone: #f3c97c;
+}
+[data-tema="raccolto"][data-luna="scura"] {
+  --carta: #1a1418; --carta-alta: #241c22; --carta-bassa: #120e11;
+  --legno: #4a3530; --legno-scuro: #31231f; --parete: #1f181d;
+  --inchiostro: #f4e9dc; --inchiostro-2: #c9b8a8; --inchiostro-3: #ab9a8b;
+  --linea: #3a2d33; --linea-forte: #554450;
+  --ambra: #f0a85e; --ambra-hover: #f6bd80; --ambra-tenue: #3e2a1e; --su-ambra: #1c1009;
+  --luna: #f6d39a; --luna-ombra: #33262c; --alone: #f0a85e;
+}
+[data-tema="eclissi"][data-luna="chiara"] {
+  --carta: #f0ece3; --carta-alta: #faf8f3; --carta-bassa: #e5dfd2;
+  --legno: #cfc6b5; --legno-scuro: #9e9381; --parete: #e2dccf;
+  --inchiostro: #111111; --inchiostro-2: #4a4744; --inchiostro-3: #605d58;
+  --linea: #d6cfc1; --linea-forte: #b0a794;
+  --ambra: #a8321f; --ambra-hover: #8a2716; --ambra-tenue: #f3dfd8; --su-ambra: #fff8f4;
+  --luna: #111111; --luna-ombra: #e5dfd2; --alone: #a8321f;
+}
+[data-tema="eclissi"][data-luna="scura"] {
+  --carta: #0b0b0c; --carta-alta: #161618; --carta-bassa: #060607;
+  --legno: #2a2826; --legno-scuro: #1a1918; --parete: #121213;
+  --inchiostro: #f1ece2; --inchiostro-2: #b5afa5; --inchiostro-3: #9a948a;
+  --linea: #262628; --linea-forte: #3b3b3e;
+  --ambra: #ff7a55; --ambra-hover: #ff9677; --ambra-tenue: #3a1a12; --su-ambra: #160805;
+  --luna: #f1ece2; --luna-ombra: #1e1e20; --alone: #ff7a55;
 }
 ```
 
-Spaziature: si usa la scala standard di Tailwind, a base 4 (`1`=4 px … `18`=72 px). I contrasti in chiaro su Carta sono 15,6:1 per Inchiostro, 6,8:1 per Inchiostro 2, 5,0:1 per Inchiostro 3 e 6,1:1 per Ambra. Il testo bianco su Ambra arriva a 6,2:1. In scuro, Ambra su Carta fa 8,7:1.
+Uguali per tutti i temi:
 
-Il tema scuro si applica con uno script inline in `<head>` prima del paint, letto da `localStorage.readable.tema` (`chiaro` | `scuro` | `sistema`). Con `sistema` segue `prefers-color-scheme`, senza flash.
+- **stati del libro:** «sto leggendo» = `--ambra` del tema (e `--ambra-tenue`); da leggere `#33507a`/`#e3eaf4`, letto `#2f6b4f`/`#e2efe7`, abbandonato `#5f574f`/`#ebe6e0`, errore `#b42318`/`#fbe9e6`. In Luna scura (`[data-luna="scura"]`): da leggere `#9db9e3`/`#1e2a3b`, letto `#86c8a5`/`#18301f`, abbandonato `#b3a89c`/`#2b2520`, errore `#ff9b8c`/`#3a1813`, più `color-scheme: dark`;
+- **ombre:** in chiaro `0 1px 2px rgb(60 40 20 / .08), 0 1px 1px rgb(60 40 20 / .04)` · `0 6px 16px rgb(60 40 20 / .10), 0 1px 3px rgb(60 40 20 / .08)` · `0 24px 48px rgb(50 30 10 / .22), 0 6px 14px rgb(50 30 10 / .12)`; in Luna scura `0 1px 2px rgb(0 0 0 / .4)` · `0 6px 16px rgb(0 0 0 / .45)` · `0 24px 48px rgb(0 0 0 / .6)`;
+- **tinte dei libri senza copertina** (Ceralacca `#8e2f25`, Bottiglia `#2f5d50`, Notte `#263a5c`, Senape `#b8862b`, Prugna `#5b3a5e`, Salvia `#7d8c6a`, Terracotta `#a3542f`, Inchiostro `#2b2b33`);
+- **tipografia di testo e interfaccia** (Instrument Sans), scala dei testi, raggi `xs 4 · sm 8 · m 12 · lg 20 · xl 28`, spazi e movimento (§0.4).
+
+**Titoli (`--font-serif`) per tema:**
+
+- Argento: Cormorant Garamond 600 (500 in corsivo), titoli più grandi del 12 % perché l'altezza della x è bassa: display 45, h1 36, h2 27, h3 22 px;
+- Raccolto: Newsreader, come prima;
+- Eclissi: Bodoni Moda 500 (asse `opsz` automatico), h1 31 px; angoli più stretti (`--radius-m: 8px; --radius-lg: 12px`, schede `.scheda` con raggio 8).
+
+Il testo degli articoli (`.prosa`) resta in Newsreader in tutti i temi; i suoi titoli seguono il tema. Il font di un tema non attivo non si scarica finché il tema non viene scelto.
+
+La variante `dark:` di Tailwind vale per `[data-luna="scura"]`.
+
+**Contrasto:** `npm run contrasto` (`scripts/contrasto-temi.mjs`) legge i 6 blocchi e verifica testo (inchiostro, inchiostro‑2, inchiostro‑3) su fondo e superficie ≥ 4,5:1 e accento su fondo ≥ 3:1. Tutti i 6 casi passano senza correzioni: il minimo è inchiostro‑3 su carta in Argento chiaro (4,65:1); l'accento usato come testo e il testo sui pulsanti ambra superano comunque 4,5:1 ovunque.
+
+Spaziature: si usa la scala standard di Tailwind, a base 4 (`1`=4 px … `18`=72 px).
 
 ---
 
@@ -217,21 +221,30 @@ Il tema scuro si applica con uno script inline in `<head>` prima del paint, lett
 
 | Componente | Specifica |
 |---|---|
-| `Logo` | «Lo scaffale»: tre dorsi su un ripiano, quello centrale ambra con il segnalibro, quello a destra appoggiato di traverso (14°). `variant` `full` (marchio + «Read*able*») o `mark`; `size` = font-size della scritta (default 24 px; per `mark` è il lato). Marchio SVG `viewBox 0 0 64 64` colorato con i token (`inchiostro`, `ambra`, `carta`), quindi segue il tema scuro; largo e alto `1.15em`, spostato di −0,06em, spazio `0.32em` dalla scritta. Scritta Newsreader 600, −0,02em: «Read» inchiostro, «able» corsivo 500 ambra, senza spazio in mezzo e con colori espliciti (mai quelli dei link). Marchio `aria-hidden`; il componente ha nome accessibile «Readable» (o `title`). Usato in `AppNav` (link «Readable, vai alla tua libreria»), header e footer pubblici, `/login`, redazione, 404, offline, reimposta password. |
+| `Logo` | «Lo scaffale»: tre dorsi su un ripiano, quello centrale ambra con il segnalibro, quello a destra appoggiato di traverso (14°). `variant` `full` (marchio + «Read*able*») o `mark`; `size` = font-size della scritta (default 24 px; per `mark` è il lato). Marchio SVG `viewBox 0 0 64 64` colorato con i token (`inchiostro`, `ambra`, `carta`), quindi segue il tema scuro; largo e alto `1.15em`, spostato di −0,06em, spazio `0.32em` dalla scritta. Scritta Newsreader 600, −0,02em: «Read» inchiostro, «able» corsivo 500 ambra, senza spazio in mezzo e con colori espliciti (mai quelli dei link). Marchio `aria-hidden`; il componente ha nome accessibile «Readable» (o `title`). Usato in `AppNav` (link «Readable, vai alla tua libreria»), header e footer pubblici, `/login`, redazione, 404, offline, reimposta password. | **Tacca per tema** sul dorso ambra (la sceglie il CSS da `html[data-tema]`): Argento cerchio pieno r 3,6 in (30,5; 19); Raccolto falce `M31 14.5a5 5 0 1 0 0 10a6.2 6.2 0 1 1 0-10z`; Eclissi cerchio r 3,4 con anello di 1 px ambra; tutte in `--carta`. Favicon e icone PWA restano quelle di Raccolto.
 | `Button` | varianti `primario` (ambra, testo su‑ambra), `secondario` (carta‑alta, bordo 1,5 px linea‑forte), `testo`, `pericolo` (bordo e testo errore). Altezza 48 (`piccolo` 44), raggio 12, Instrument Sans 600 16/15 px, icona 20 px, gap 8. Stato `loading`: spinner 18 px + `aria-busy`, disattivato. |
 | `IconButton` | 44×44, raggio pieno, icona 24, `aria-label` obbligatoria. Variante `pieno` con fondo carta‑alta e ombra 1. |
 | `TextField` / `PasswordField` / `TextArea` | etichetta sopra (14/20 600), campo h 48, raggio 12, bordo 1,5 px. Focus: bordo ambra + anello 3 px ambra‑tenue. Errore: bordo errore, messaggio con icona sotto, `aria-invalid` e `aria-describedby`. La password ha il pulsante «Mostra password» (occhio, 44×44). |
 | `Chip` | h 44, raggio pieno, bordo 1,5 px. `aria-pressed` per i filtri; selezionato = inchiostro pieno con spunta. Contatore opzionale (`conta`, cifre tabellari). |
 | `StatusBadge` | h 28, icona 14 + etichetta: Sto leggendo (libro aperto), Da leggere (segnalibro), Letto (spunta nel cerchio), Abbandonato (trattino nel cerchio). |
 | `Segmented` | `radiogroup` o `tablist`, celle ≥ 44, selezionata con fondo carta‑alta e ombra 1. |
-| `AppNav`, presentazione mobile (ex `BottomNav`) | sotto 768 px. **Pillola flottante** staccata dai bordi: `left/right: 12px`, `bottom: calc(24px + env(safe-area-inset-bottom))`, raggio pieno, bordo 1 px linea, fondo carta‑alta traslucido con `backdrop-filter: blur(16px) saturate(1.4)`, ombra `shadow-3`. Posti nell'ordine: Libreria, Statistiche, **+** (cerchio 52×52, ambra, `aria-label="Aggiungi un libro"`), Consigli, Blog, avatar del profilo. Voci verticali (icona sopra, etichetta 11 px), minimo 52×52; voce attiva ambra su fondo trasparente, `aria-current="page"`. Marchio e spazio flessibile nascosti. Contenuto con padding `24px 16px 120px` (+ safe area). |
-| `AppNav` (ex `Sidebar`) | **un solo componente** `nav aria-label="Navigazione principale"` con due presentazioni via CSS (`md:`); l'ordine di tabulazione segue sempre quello visivo (il «+» è nel DOM in due punti, uno solo visibile). Da 768 px: **pannello flottante** sticky (top 16, margine 16, largo 248, raggio 24, bordo linea, ombra 1): marchio, «Aggiungi un libro» a pillola, voci a pillola (46 px; attiva = pillola inchiostro con testo carta), spazio, scheda profilo in fondo (altezza 60, raggio 18, fondo carta‑bassa, hover linea; avatar 38 + nome + «Profilo e impostazioni», `aria-label="Profilo e impostazioni, {nome}"`): la voce «Profilo» separata non c'è più. Voci: altezza 46, padding 0 14, Instrument Sans 500 15, icona 20, gap 12, inchiostro‑2; hover carta‑bassa; transizione 160 ms. Contenuto con padding `40px 48px 64px`. Sotto 768 px lo stesso componente diventa la pillola flottante in basso (riga precedente). |
+| `BarraNav` (sostituisce la vecchia pillola con le etichette sotto le icone) | `src/ui/BarraNav.tsx`, solo sotto 768 px (`md:hidden`); variante «Etichetta sulla voce attiva». `<nav aria-label="Navigazione principale">`, pillola flottante centrata: `position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40`, larga quanto il contenuto (`width: max-content`, max `100vw − 24px`), alta **60 px**, padding 6, gap 4, raggio 30. Fondo `color-mix(in oklab, carta‑alta 84 %, transparent)` con `backdrop-filter: blur(16px) saturate(1.4)` (anche `-webkit-`), pieno carta‑alta se il filtro non è supportato; bordo 1 px linea; ombra `0 10px 30px rgb(60 40 20 / .18), 0 2px 6px rgb(60 40 20 / .08)` in Luna chiara, `0 10px 30px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3)` in Luna scura. Voci: Libreria, Statistiche, **+**, Consigli, Blog; icone 24 px, tratto 1,75. Voce inattiva: link alto 48, largo almeno 48, padding `0 12px`, raggio 24, inchiostro‑2, solo icona; hover carta‑bassa. Voce attiva: fondo inchiostro, testo e icona carta, padding `0 16px 0 14px`, nome a 8 px dall'icona in Instrument Sans 14 semibold senza andare a capo, `aria-current="page"`. Il nome è **sempre nel DOM** (`.barra-voce-nome` a griglia: colonna `0fr` e `opacity: 0` sulle inattive, `1fr` e `opacity: 1` sull'attiva; mai `display: none`), quindi i link non hanno `aria-label`, tranne il «+»: cerchio di 48 px ambra, icona 26 su‑ambra, ombra `0 6px 14px` dell'accento al 30 %, `aria-label="Aggiungi un libro"`, apre `/aggiungi`. Voce attiva dal primo segmento del percorso (`/libreria` e `/libro/…` → Libreria, `/statistiche`, `/consigli`, `/blog` e `/blog/…`). Nascosta nel flusso di aggiunta (`/aggiungi…`, anteprima 3D e posizionamento compresi) e in modalità riordina (`html[data-riordina]`); onboarding, login e redazione non la includono; nel dettaglio libro resta visibile con Libreria attiva. Pressione lunga (500 ms) su una voce inattiva: etichetta sopra la barra (pillola inchiostro/carta, 13 px, `role="tooltip"` collegata con `aria-describedby`) che sparisce dopo 1,5 s o al rilascio e non apre la pagina. Focus: `outline: 3px solid ambra`, offset 3 px. Contrasto (controllato da `npm run contrasto` nei 6 casi): icone inattive sul fondo della barra sopra gli scaffali ≥ 5:1, nome attivo su inchiostro ≥ 14,7:1. Le pagine con la barra hanno `padding-bottom: calc(100px + env(safe-area-inset-bottom))`; i pulsanti flottanti di pagina (toast, «Registra una sessione», menu della pila) stanno a `calc(94px + env(safe-area-inset-bottom))` (60 + 22 + 12). |
+| `AppNav` (ex `Sidebar`) | solo da 768 px: `nav aria-label="Navigazione principale"`, **pannello flottante** sticky (top 16, margine 16, largo 248, raggio 24, bordo linea, ombra 1): marchio, «Aggiungi un libro» a pillola, voci a pillola (46 px; attiva = pillola inchiostro con testo carta), spazio vuoto. Il profilo non è nel pannello: si apre da `ProfiloAngolo` in alto a destra. Voci: altezza 46, padding 0 14, Instrument Sans 500 15, icona 20, gap 12, inchiostro‑2; hover carta‑bassa; transizione 160 ms. Contenuto con padding `40px 48px 64px`. Sotto 768 px la navigazione è `BarraNav`: su mobile la barra è una sola. |
+| `ProfiloAngolo` | `src/ui/ProfiloAngolo.tsx`. `<button aria-haspopup="menu" aria-expanded aria-label="Profilo e impostazioni, {nome}">` che apre `MenuProfilo`. Variante `piena` (≥ 768 px): pillola **fissa** `top: 16px; right: 16px; z-index: 30`, alta 52, raggio pieno, fondo carta‑alta, bordo linea, ombra 1, padding `6px 14px 6px 6px`; avatar 38, nome 14 px semibold (max 160 px, troncato) con il ruolo sotto in didascalia, freccia giù 16 px inchiostro‑3 (ruota di 180° a menu aperto); hover carta‑bassa; testo sempre inchiostro, mai il colore dei link. Variante `compatta` (< 768 px): avatar tondo di 44 px, senza nome né freccia. Nessun contenuto sotto la pillola: in alto a destra resta libera una fascia di 52 px (colonna «Sto leggendo» della libreria con `padding-top: 52px`; dettaglio libro con la colonna dati a `padding-top: 84px` da 1024 px e le azioni del palco spostate a sinistra della pillola tra 768 e 1023 px). In redazione sta nella topbar (in linea, non fissa). |
+| `MenuProfilo` | `src/ui/MenuProfilo.tsx`, sotto la pillola (desktop) o l'avatar (mobile), allineato a destra. Largo 272, carta‑alta, bordo linea, raggio 20, ombra 3, padding 8; entra ed esce con `anim-foglio` (§0.4). Contenuto: testata (avatar 40, nome, email in didascalia) · «Profilo» (`/profilo`) · «Impostazioni» (`/profilo/impostazioni`) · separatore · riga «Tema» (occhiello e stato «Luna chiara»/«Luna scura» a sinistra, `InterruttoreLuna` a destra) · gruppo «Scegli il tema» (`role="group"`): Argento, Raccolto, Eclissi come `menuitemradio` con `aria-checked` (in un `menu` non sono ammessi pulsanti con `aria-pressed`), ognuno con `TondoTema`; quello attivo ha bordo e alone ambra · separatore · «Esci» (`signOut` e redirect a `/`). `role="menu"` con voci `menuitem`, `menuitemcheckbox` e `menuitemradio` (≥ 44 px); frecce su/giù, Home/Fine tra le voci, Esc chiude e riporta il focus al pulsante, Tab o clic fuori chiudono; all'apertura il focus va alla prima voce. |
+| `LunaFase` | `src/ui/luna/LunaFase.tsx`, `{frazione 0–1, size?, anello?}`. SVG di una luna crescente illuminata a destra: disco `--luna-ombra` con bordo sottile (`--luna` al 45 %), parte illuminata `--luna` = semicerchio destro + terminatore ellittico con `rx = r·|1−2f|` (sweep 0 se f < 0,5, 1 se f ≥ 0,5); f ≥ 0,995 cerchio pieno, f ≤ 0,005 niente. Sempre `aria-hidden`. |
+| `AvanzamentoLuna` | `LunaFase` di 40 px dentro `role="progressbar"` con `aria-valuenow` (percentuale), `aria-valuemin=0`, `aria-valuemax=100`, `aria-label="Avanzamento"`. Sostituisce la barra nella scheda «Sto leggendo» (libreria mobile e desktop, con «pag. 142 di 312 · 46%» sotto il titolo) e nel dettaglio libro. |
+| `DodiciLune` | obiettivo dell'anno: riga di 12 lune da 20 px con l'iniziale del mese sotto (inchiostro se piena, inchiostro‑3 se no). Una luna è piena quando il mese arriva a `obiettivo/12` libri arrotondato per eccesso (con 24 ne servono 2), altrimenti mostra la frazione. In alto a destra «19 di 24» con il numero in serif H3. Il gruppo è `role="img"` con un `aria-label` che spiega la regola; sotto, una tabella `sr-only` con i libri per mese. Libreria desktop e Statistiche. |
+| `InterruttoreLuna` | `button role="switch" aria-checked` (vero = Luna scura), `aria-label="Luna scura"`; nel menu del profilo `role="menuitemcheckbox"`. 68 × 38, raggio pieno, fondo carta‑bassa, bordo linea. Pomello: disco di 28 px `--luna` con alone `--alone` al 50 %. Luna chiara: pomello a sinistra, luna piena. Luna scura: pomello a destra, un disco d'ombra `#1d2640` lo copre lasciando una falce, il fondo diventa un cielo (`#0f1424 → #1d2640`) con tre stelle di 1 px. 280 ms `ease-standard` (§0.4). Clic o Spazio alternano e impostano `luna` esplicitamente (non più `sistema`). L'aspetto segue `html[data-luna]`, quindi è giusto già al primo paint. |
+| `PulsanteLuna` | solo mobile, nell'intestazione delle sezioni a sinistra dell'avatar: pulsante tondo di 44 px con `LunaFase` di 22 px, piena in Luna chiara e falce (0,18) in Luna scura. `aria-label` «Passa a Luna scura» / «Passa a Luna chiara». Su desktop il cambio sta solo nel menu del profilo. |
+| Parete di notte (`Vano`, `ShelfRow`) | classe `.parete-luna`. Luna chiara: solo un alone di `--alone` al 45 % in alto a destra (86 %/16 %, raggio 26 %). Luna scura, tutti i temi: alone al 30 %, 7 stelle di 1–1,4 px in bianco al 40–75 % in posizioni fisse (gradienti radiali nel `background`, non elementi DOM), parete scurita del 30 % in alto; in alto a destra, dietro i libri, una luna di 22 px `--luna` con alone `--alone` al 45 % (`anim-sorge`); il bordo alto dell'asse prende un riflesso `color-mix(--legno 55 %, --alone 45 %)`. Eclissi: la luna è un disco nero con corona `--alone` (anello 1,5 px + alone), visibile anche in Luna chiara; in Luna scura parete nero pieno (`#050505 → --parete`), senza stelle. |
+| `AnteprimaTema` / `TondoTema` | anteprime dei temi con i colori presi dai token del tema mostrato (ogni pezzo ha i suoi `data-tema`/`data-luna`). `TondoTema`: 28 px diviso a metà (fondo chiaro / fondo scuro), punto di 12 px dell'accento chiaro con anello dell'accento scuro. `AnteprimaTema`: Luna chiara e Luna scura affiancate, ognuna con un vano, tre dorsi, la luna e due righe di testo. |
 | `BookCover` | rapporto 2:3, raggio 3/6/6/3, ombra 2, filo d'ombra al 4 % dal bordo sinistro (cerniera). Usa `copertina_grande` se c'è, altrimenti `miniatura` (vedi sotto), altrimenti `PlainCover`. |
 | `PlainCover` | fondo `tinta-N`; titolo in Newsreader 600 al 14 % della larghezza, filetto di 2 px largo il 28 %, autore in maiuscoletto Instrument Sans 600 al 7,5 %. Padding in proporzione alla larghezza (14/10/12/16 %). |
 | `BookSpine` | vedi §8. Testo dal basso verso l'alto (convenzione italiana). |
 | `RatingStars` | `radiogroup` con 5 `radio` da 44×44 (stella 28). Frecce ←/→ cambiano voto; toccare il voto attuale lo azzera. Variante sola lettura 14 px con `role="img" aria-label="Voto N su 5"`. |
 | `TimedNotice` | popup a tempo in alto (§4): `role="status"`, barra di 4 px che si consuma in `durationMs` (default 6000), pausa con mouse sopra o focus dentro, `Esc` chiude, non sposta il focus. Props `title`, `children`, `durationMs`, `tone` (`success` · `info`), `onExpire`, `onClose`. |
-| `Toast` | in basso, sopra la pillola di navigazione (bottom 100 px su mobile), max‑width 420. Fondo inchiostro, testo carta; errore con fondo errore. Entra dal basso (200 ms, ease-standard). |
+| `Toast` | in basso, sopra `BarraNav` (bottom `calc(94px + env(safe-area-inset-bottom))` su mobile), max‑width 420. Fondo inchiostro, testo carta; errore con fondo errore. Entra dal basso (200 ms, ease-standard). |
 | `Sheet` | foglio dal basso, raggio 24 in alto, maniglia 40×5, velo `rgb(25 15 5 / .45)`. Entra in 320 ms, si chiude con trascinamento verso il basso oltre il 30 % o con velocità > 0,5 px/ms. Da 768 px diventa un `Dialog` centrato largo 480. |
 | `Skeleton` | fondo carta‑bassa con riflesso che scorre (1,4 s). Sempre con un testo `role="status"` nascosto, per esempio «Caricamento della libreria». |
 
@@ -341,7 +354,7 @@ LibraryPage
 ├─ ShelfList
 │   └─ Shelf × S      intestazione (nome h3, «{n} libri ›») + ShelfRow (dorsi) + Plank
 ├─ NewShelfButton     «+ Nuovo scaffale» (in fondo e nel menu)
-└─ AppNav
+└─ AppNav (≥ 768 px) · BarraNav (< 768 px)
 ```
 
 - **Dati:** `scaffale` (ordine) + `libro_utente` (scaffale, posizione, stato) + `libro` (titolo, autori, pagine, altezza_cm, copertina/miniatura per il colore) + sessioni del libro in lettura (pagina attuale).
@@ -383,7 +396,7 @@ LibraryPage
   - «{n} libri ›» porta a `?scaffale={id}`.
 - **Modalità «Riordina»:**
   - si attiva dal pulsante o con una pressione lunga (500 ms) su un dorso;
-  - l'header diventa «Riordina» + pulsante primario «Fine»; su mobile la pillola di navigazione si nasconde; compare un avviso «Tieni premuto un dorso e trascinalo. Per spostare uno scaffale usa le frecce accanto al nome.»;
+  - l'header diventa «Riordina» + pulsante primario «Fine»; su mobile `BarraNav` si nasconde; compare un avviso «Tieni premuto un dorso e trascinalo. Per spostare uno scaffale usa le frecce accanto al nome.»;
   - ogni scaffale ha maniglia, «Sposta {nome} su/giù» (↑ disattivato sul primo, ↓ sull'ultimo) e «Rinomina {nome}»;
   - trascinamento con `@dnd-kit/core` + `@dnd-kit/sortable`, orizzontale dentro una fila e tra scaffali. Il dorso preso si alza (translateY −22 px, rotazione −7°, ombra 3), il punto d'arrivo ha un indicatore ambra di 3 px con alone ambra‑tenue e lo scaffale di destinazione ha un contorno tratteggiato ambra. Al rilascio il dorso si posa con `ease-settle` in 320 ms;
   - salvataggio subito, in modo ottimistico, tramite RPC `sposta_libro(libro_utente_id, scaffale_id, nuova_posizione)` che rinumera le posizioni in una transazione. In caso di errore il libro torna al suo posto con il toast di errore generico;
@@ -395,14 +408,14 @@ LibraryPage
   - filtro senza risultati (esempio Sto leggendo): «Nessun libro in lettura», «Ne hai {n} che aspettano. Aprine uno e segna "Sto leggendo".», pulsante «Mostra i {n} da leggere». Varianti: Da leggere → «Nessun libro da leggere» / «Quando aggiungi un libro, scegli "Da leggere".»; Letti → «Ancora nessun libro finito» / «Quando finisci un libro, segnalo come "Letto": finirà qui e nelle statistiche.»;
   - errore: «Non riusciamo ad aprire la libreria» / «Sembra che la connessione si sia interrotta. I tuoi libri sono al sicuro: riprova tra poco.» + «Riprova».
 - **Responsive:**
-  - < 768 px: pillola di navigazione in basso; < 1024 px NowReadingCard sotto la toolbar;
-  - ≥ 768 px: pannello `AppNav`; ≥ 1024 px: H1 40/46, filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» («{letti} di {obiettivo} libri», barra verde, «Vedi le statistiche»);
+  - < 768 px: `BarraNav` in basso (Libreria attiva); < 1024 px NowReadingCard sotto la toolbar;
+  - ≥ 768 px: pannello `AppNav`; ≥ 1024 px: H1 40/46, filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» (`DodiciLune`, «Vedi le statistiche»); la colonna ha `padding-top: 52px` per lasciare libera la pillola del profilo;
   - le file degli scaffali usano tutta la larghezza disponibile.
 - **Accessibilità:** ogni scaffale è una `section` con `aria-label="Scaffale {nome}"`; i dorsi sono `<button>` con nome «{titolo}, {autore}[, sto leggendo]»; frecce ←/→ tra i dorsi della stessa fila (roving tabindex), Invio apre.
 
 ## 9. Aggiungi un libro · `/aggiungi`
 
-- **Accesso:** utente autenticato. Si apre dal «+» (`AppNav`), dagli stati vuoti e dai libri citati. Su mobile è una schermata a pieno schermo, senza navigazione, con «Chiudi» (X) che torna alla pagina precedente. Su desktop è un dialogo di 560 px sopra la pagina (intercepting route `@modal/(.)aggiungi`).
+- **Accesso:** utente autenticato. Si apre dal «+» (`AppNav` o `BarraNav`), dagli stati vuoti e dai libri citati. Su mobile è una schermata a pieno schermo, senza navigazione, con «Chiudi» (X) che torna alla pagina precedente. Su desktop è un dialogo di 560 px sopra la pagina (intercepting route `@modal/(.)aggiungi`).
 - **Struttura:** `Segmented` a schede «Scansiona» | «Inserisci ISBN» (`?modo=scansione|isbn`). Il default è «Scansiona» sui dispositivi con fotocamera e «Inserisci ISBN» sugli altri.
 - **Inserisci ISBN:**
   - campo «ISBN» con `inputmode="numeric"` e `autocomplete="off"`, Newsreader 24/30 con lettere spaziate +4 %, alto 60;
@@ -488,7 +501,7 @@ BookDetailPage
 ├─ Stage              BookModel3D (altezza 400 su mobile), «Torna alla libreria», menu «Altre azioni» (Sposta, Rimuovi)
 ├─ BookHeader         h1 titolo, sottotitolo (corsivo), autori, «editore · anno · pagine · altezza cm», generi (badge)
 ├─ StatusSegmented    2×2
-├─ ProgressCard       solo se Sto leggendo: «A che punto sei», «{p} di {pagine} pagine», barra, «Registra una sessione»
+├─ ProgressCard       solo se Sto leggendo: «A che punto sei», «{p} di {pagine} pagine» e «{x}% del libro» con `AvanzamentoLuna` a destra, «Registra una sessione»
 ├─ RatingStars        «Il tuo voto»
 ├─ MetaRows           Iniziato il · Finito il · Scaffale «{nome} · posizione i di n» (con «Modifica», «Aggiungi», «Sposta»)
 ├─ NotesField         textarea «Note», salvataggio automatico
@@ -523,23 +536,23 @@ BookDetailPage
 - **Struttura:**
   - header «Statistiche» + «Aggiornate all'ultima sessione»;
   - `Segmented` (tablist) periodo: {anno corrente} · {anno precedente} · «Sempre»;
-  - **GoalCard:** anello 132 px verde (`--color-letto`) con «{letti}» e «di {obiettivo}», occhiello «Obiettivo {anno}», H3 «Ancora {n} libri» o «Obiettivo raggiunto», testo «Mancano {g} giorni: ce la fai con un libro ogni {x} giorni.» e il link «Modifica obiettivo»;
+  - **GoalCard:** `DodiciLune` (occhiello «Obiettivo {anno}» a sinistra, «{letti} di {obiettivo}» a destra, dodici lune), poi H3 «Ancora {n} libri» o «Obiettivo raggiunto», testo «Mancano {g} giorni: ce la fai con un libro ogni {x} giorni.» e il link «Modifica obiettivo»;
   - **KPI 2×2:** libri letti, pagine lette, tempo di lettura («{h} h»), sessioni, con icona e numero in Newsreader 30/36 a cifre tabellari;
   - **MonthlyChart:** barre mensili G–D, alte 190, con schede Pagine | Libri. Il mese corrente è ambra, gli altri legno‑scuro al 55 %, con valore etichettato solo sul mese corrente. Sotto, la frase «{Mese} finora: {n} pagine. Il mese migliore è {mese}, con {n}.» e il pulsante «Mostra come tabella», che alterna con una `<table>` (Mese, Pagine, Libri);
   - **GenreBars:** «Generi più letti», top 4 con barre orizzontali alte 10 e la riga «{n} libri · {p}%»;
   - **Ultime sessioni:** 3 righe con copertina 30 e il link «Tutte»;
-  - pulsante primario fisso «Registra una sessione» sopra la pillola di navigazione: apre il foglio di §11 con in più il campo «Libro» (select dei libri «Sto leggendo», poi gli altri).
+  - pulsante primario fisso «Registra una sessione» sopra `BarraNav` (`calc(94px + env(safe-area-inset-bottom))`): apre il foglio di §11 con in più il campo «Libro» (select dei libri «Sto leggendo», poi gli altri).
 - **Calcoli** (query SQL o vista):
   - «libri letti» = `libro_utente.stato = letto` con `data_fine` nel periodo;
   - pagine e minuti = somma delle `sessione` nel periodo;
   - generi = generi dei libri letti nel periodo, ciascun genere conteggiato per libro.
 - **Stati:**
   - vuoto: barre tratteggiate decorative, «I tuoi numeri iniziano qui», «Registra la prima sessione di lettura: bastano i minuti e le pagine. Il resto lo calcoliamo noi.», «Registra la prima sessione»;
-  - caricamento: scheletri di schede, anello, KPI e grafico;
+  - caricamento: scheletri di schede, obiettivo, KPI e grafico;
   - errore: «Non riusciamo a fare i conti» / «Le tue sessioni sono salvate, ma ora non riusciamo a caricarle. Riprova tra poco.»
-- **Animazioni:** l'anello cresce da 0 al valore in 800 ms (ease-standard); le barre salgono in sequenza di 30 ms. Nessuna animazione con movimento ridotto.
+- **Animazioni:** le barre salgono in sequenza di 30 ms. Nessuna animazione con movimento ridotto.
 - **Responsive:** ≥ 768 px KPI 4 in riga; ≥ 1024 px griglia a 12 colonne (obiettivo 4, grafico 8; generi 6, sessioni 6).
-- **Accessibilità:** grafico con `role="img"` e `aria-label` descrittivo, più la tabella alternativa; anello con `role="img"` «Obiettivo al {p}%».
+- **Accessibilità:** grafico con `role="img"` e `aria-label` descrittivo, più la tabella alternativa; obiettivo come in `DodiciLune` (§2).
 
 ## 13. Consigli · `/consigli`
 
@@ -564,15 +577,15 @@ BookDetailPage
 
 ## 14. Profilo e impostazioni · `/profilo`
 
-- **Accesso:** utente autenticato (dall'avatar in alto a destra o dalla scheda profilo in fondo ad `AppNav`).
+- **Accesso:** utente autenticato, dal menu di `ProfiloAngolo` in alto a destra («Profilo»).
 - **Struttura:**
   - topbar «Indietro» + «Profilo»;
   - avatar con le iniziali (72 px, ambra‑tenue/ambra, Newsreader), nome H2 e badge del ruolo («Lettore», «Editor» in blu, «Admin» in inchiostro);
   - campo «Nome visualizzato», salvato al blur;
   - sezione «I tuoi gusti» (`id="gusti"`): badge dei generi, riga «Autori: … · Libri amati: n» e «Modifica», che apre un Sheet con chip dei generi, chip degli autori rimovibili, «Aggiungi» (cerca come nel passo 2 dell'onboarding) e «Salva i gusti»;
   - «Obiettivo annuale»: «{n} libri all'anno» con «Modifica», che apre un Sheet con lo stepper di §7;
-  - «Aspetto»: `radiogroup` Chiaro / Scuro / Sistema (default Sistema), applicato subito con una transizione dei colori di 200 ms;
   - lista azioni:
+    - «Impostazioni» / «Aspetto dell'app» → `/profilo/impostazioni` (§14.1);
     - «Area redazione» / «Scrivi e invia articoli», solo per editor e admin, → `/redazione`;
     - «Approvazioni», solo per admin, → `/admin`;
     - «Installa l'app» / «Aggiungila alla schermata Home», apre l'invito di §18; nascosta se l'app è già installata (`display-mode: standalone`);
@@ -581,7 +594,13 @@ BookDetailPage
 - **Esci (AlertDialog):** «Vuoi uscire?» / «La tua libreria resta salvata: la ritrovi quando accedi di nuovo.» + «Annulla» / «Esci». Poi `signOut` e redirect a `/`.
 - **Stati:** caricamento: avatar e righe in scheletro; errore di salvataggio: toast errore «Il nome non è stato salvato. Controlla la connessione.» + «Riprova».
 - **Responsive:** colonna max 560; ≥ 768 px dentro il layout con il pannello `AppNav`.
-- **Accessibilità:** le iniziali dell'avatar sono `aria-hidden`; il gruppo Aspetto ha l'etichetta «Aspetto».
+- **Accessibilità:** le iniziali dell'avatar sono `aria-hidden`.
+
+### 14.1 Impostazioni · `/profilo/impostazioni`
+
+- **Accesso:** dal menu del profilo («Impostazioni») o dalla voce «Impostazioni» del profilo.
+- **Struttura:** topbar «Torna al profilo» + «Impostazioni»; sezione «Aspetto» (vedi sotto). Colonna max 720.
+- **Aspetto:** «Tre temi ispirati alla luna, ognuno in Luna chiara e Luna scura.»; i tre temi come schede grandi in un `radiogroup` «Tema» (tre colonne da 640 px, una sotto): `AnteprimaTema` (chiara e scura affiancate), nome e descrizione («Luna d'inverno: grigi freddi e blu notte, titoli in Cormorant.» · «Luna del raccolto: carta calda e ambra, titoli in Newsreader.» · «Luna nera: carta e inchiostro, accento rosso, titoli in Bodoni.»); quella scelta ha bordo ambra, alone ambra‑tenue e spunta; frecce per cambiare, Tab entra solo sulla scelta. Sotto, «Luna»: `Segmented` Luna chiara / Luna scura / Come il telefono (= `sistema`). Si applica subito, senza ricaricare e senza spostare il layout.
 
 ---
 
@@ -591,12 +610,11 @@ Interfaccia separata, da «strumento di lavoro»: sans per i titoli, densità pi
 
 - **Accesso:** `editor`, `admin`. RLS: l'editor vede solo i propri articoli.
 - **Layout comune redazione:**
-  - `EditorialTopBar` (h 64): marchio + badge «Redazione» inchiostro, «Torna alla libreria», avatar con «{nome} · {ruolo}»;
+  - `EditorialTopBar` (h 64): marchio + badge «Redazione» inchiostro, «Torna alla libreria», `ProfiloAngolo` in linea (pillola da 768 px, avatar sotto) con il suo menu;
   - `EditorialNav` (232 px): «I miei articoli» con contatore, «Nuovo articolo», «Approvazioni» con contatore ambra (solo admin).
   - Sotto 1024 px la nav diventa una barra orizzontale sotto la topbar; l'area è pensata per desktop ma deve restare usabile su tablet.
 - **Struttura:**
   - H1 (Instrument Sans 600 28/34) «I miei articoli» + «Le bozze sono visibili solo a te. Gli articoli inviati aspettano l'approvazione di un admin.»;
-  - pulsante primario «Nuovo articolo»;
   - schede di stato (tablist, sottolineatura ambra 2 px): Tutti · Bozze · Inviati · Da rivedere · Pubblicati, con contatori;
   - tabella `<table>` con colonne Titolo (titolo 15/20 600 + sommario troncato, oppure «Senza sommario» in corsivo), Genere, Stato (badge con icona: Bozza = matita, Inviato = aereo blu, Pubblicato = spunta verde, Da rivedere = avviso rosso), Modificato (relativo: «Oggi, 16:42», «Ieri, 19:05», poi «11 dic»), azione «Modifica» (bozza, da rivedere) o «Apri» (inviato, pubblicato: editor in sola lettura).
 - **Ordine:** «Da rivedere» in cima, poi per data di modifica decrescente.
