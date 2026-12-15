@@ -1,8 +1,11 @@
 /* Readable · service worker
  * - pagina /offline in cache (fallback delle navigazioni senza rete);
  * - articoli del blog già aperti leggibili offline (network-first con copia in cache);
- * - file statici di Next in cache (cache-first, sono versionati). */
-const VERSIONE = "readable-v1";
+ * - file statici di Next in cache (cache-first, sono versionati);
+ * - icone dell'app: si servono dalla cache ma si riscaricano ogni volta in background (stale-while-revalidate),
+ *   così un logo nuovo non resta bloccato nella cache. Le icone del manifest hanno anche l'impronta nell'indirizzo.
+ * VERSIONE nuova = le cache vecchie (anche le icone salvate prima) si cancellano all'attivazione. */
+const VERSIONE = "readable-v2";
 const STATICI = `${VERSIONE}-statici`;
 const PAGINE = `${VERSIONE}-pagine`;
 const OFFLINE = "/offline";
@@ -26,7 +29,24 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/icons/")) {
+    e.respondWith(
+      caches.open(STATICI).then(async (cache) => {
+        const salvata = await cache.match(req);
+        const aggiorna = fetch(req)
+          .then((r) => {
+            if (r.ok) cache.put(req, r.clone());
+            return r;
+          })
+          .catch(() => salvata || Response.error());
+        if (salvata) e.waitUntil(aggiorna.then(() => undefined));
+        return salvata || aggiorna;
+      }),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/_next/static/")) {
     e.respondWith(
       caches.match(req).then(
         (c) =>

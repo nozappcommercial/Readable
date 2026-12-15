@@ -688,6 +688,12 @@ Marchio, icona wifi barrato in un cerchio carta‑bassa, H1 «Sei offline», tes
 
 ---
 
+
+**Aggiornamento dell'icona delle app installate.**
+- Il manifest ha un `id` fisso (`/libreria`, lo stesso che Chrome ricavava da `start_url`): se l'indirizzo di partenza cambia, l'app installata resta la stessa.
+- Le icone del manifest hanno nell'indirizzo l'impronta del file (`/icons/icon-192.png?v=6b423c67`, `src/lib/icone.ts`, calcolata alla build): quando il logo cambia l'indirizzo cambia da solo, senza versioni da aggiornare a mano. Favicon, `icon.svg` e `apple-icon.png` sono già versionati da Next.
+- Il service worker serve le icone dalla cache ma le riscarica ogni volta in background (stale-while-revalidate); con `VERSIONE` nuova (`readable-v2`) le cache vecchie si cancellano all'attivazione.
+- Effetto: su **Android (Chrome) e computer** Chrome ricontrolla il manifest quando si apre l'app (al massimo circa una volta al giorno) e aggiorna da solo icona e nome dell'app installata, a volte con una conferma. Su **iPhone e iPad** l'icona resta quella salvata quando l'app è stata aggiunta alla schermata Home: per vedere quella nuova bisogna rimuovere l'app e aggiungerla di nuovo (non c'è un modo per cambiarla dal sito).
 ## 19. Il modello 3D · `BookModel3D` (React Three Fiber)
 
 Usato solo in: anteprima (§10.1), dettaglio libro (§11) e, in forma statica, nella landing. La libreria non monta mai WebGL.
