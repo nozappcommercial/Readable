@@ -401,7 +401,7 @@ function MenuPila({ libri, onChiudi, uscita }: { libri: LibroInScaffale[]; onChi
     };
   }, [onChiudi]);
   return createPortal(
-    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} data-uscita={uscita || undefined} className="anim-dialogo fixed inset-x-4 bottom-[calc(100px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
+    <div ref={ref} role="menu" aria-label={`Pila di ${libri.length} libri`} data-uscita={uscita || undefined} className="anim-dialogo fixed inset-x-4 bottom-[calc(94px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-lg border border-linea bg-carta-alta p-1.5 shadow-3">
       <p className="px-3 pb-1 pt-2 text-didascalia font-semibold text-inchiostro-2">Pila di {libri.length} libri</p>
       {libri.map((l, i) => (
         <Link key={l.id} role="menuitem" href={`/libro/${l.id}`} className="flex min-h-12 items-center gap-3 rounded-m px-3 hover:bg-carta-bassa focus:bg-carta-bassa">

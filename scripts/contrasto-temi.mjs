@@ -3,6 +3,8 @@
  * Contrasto dei temi «Luna» (WCAG 2.1): legge i 6 blocchi [data-tema][data-luna] da src/app/globals.css e verifica che
  * - testo (inchiostro, inchiostro-2, inchiostro-3) su fondo (carta) e superficie (carta-alta) stia ad almeno 4,5:1;
  * - accento (ambra) su fondo stia ad almeno 3:1.
+ * - BarraNav: icone inattive (inchiostro-2) sullo sfondo della barra (carta-alta all'84 % sopra la pagina) ≥ 3:1,
+ *   nel caso peggiore di quello che c'è sotto (carta, parete, legno, tinte dei dorsi); nome attivo (carta) su inchiostro ≥ 4,5:1.
  * Riporta anche, senza farlo fallire, il testo sui pulsanti (su-ambra su ambra) e l'accento usato come testo.
  * Uso: node scripts/contrasto-temi.mjs  (esce con 1 se un controllo obbligatorio non passa)
  */
@@ -20,6 +22,13 @@ export function contrasto(a, b) {
   const [l1, l2] = [luminanza(a), luminanza(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
+
+/** Colore risultante da `a` al `peso` sopra `b` (sRGB, come color-mix). */
+function mescola(a, b, peso) {
+  const c = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return "#" + [0, 1, 2].map((i) => Math.round(c(a, i) * peso + c(b, i) * (1 - peso)).toString(16).padStart(2, "0")).join("");
+}
+const TINTE = [...css.matchAll(/--color-tinta-\d:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase());
 
 const blocchi = [...css.matchAll(/\[data-tema="(\w+)"\]\[data-luna="(\w+)"\]\s*\{([^}]*)\}/g)].map(([, tema, luna, corpo]) => ({
   tema,
@@ -54,6 +63,15 @@ for (const { tema, luna, v } of blocchi) {
     if (!ok) errori++;
     console.log(`  ${ok ? "ok " : "NO "} ${primo.padEnd(13)} su ${fondo.padEnd(10)} ${c.toFixed(2).padStart(5)}:1 (min ${minimo})`);
   }
+  // BarraNav sopra gli scaffali: il fondo della barra è carta-alta all'84 % sopra il colore peggiore che c'è sotto.
+  const sotto = [v.carta, v.parete, v.legno, v["legno-scuro"], v["carta-bassa"], ...TINTE];
+  const peggiore = Math.min(...sotto.map((x) => contrasto(v["inchiostro-2"], mescola(v["carta-alta"], x, 0.84))));
+  const okBarra = peggiore >= 3;
+  if (!okBarra) errori++;
+  console.log(`  ${okBarra ? "ok " : "NO "} barra: icone  sul fondo   ${peggiore.toFixed(2).padStart(5)}:1 (min 3, caso peggiore)`);
+  const nome = contrasto(v.carta, v.inchiostro);
+  if (nome < 4.5) errori++;
+  console.log(`  ${nome >= 4.5 ? "ok " : "NO "} barra: nome   su inchiostro ${nome.toFixed(2).padStart(5)}:1 (min 4.5)`);
   for (const [primo, fondo, minimo] of informativi) {
     const c = contrasto(v[primo], v[fondo]);
     console.log(`  ${c >= minimo ? "·  " : "!  "} ${primo.padEnd(13)} su ${fondo.padEnd(10)} ${c.toFixed(2).padStart(5)}:1 (testo, ${minimo})`);

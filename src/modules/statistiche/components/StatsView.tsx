@@ -174,7 +174,7 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
         <UltimeSessioni sessioni={calcoli.sessioni} />
       </div>
 
-      <div className="fixed inset-x-5 bottom-[calc(100px+env(safe-area-inset-bottom))] z-30 lg:static lg:mt-8 lg:inset-auto">
+      <div className="fixed inset-x-5 bottom-[calc(94px+env(safe-area-inset-bottom))] z-30 lg:static lg:mt-8 lg:inset-auto">
         <Button largo className="shadow-3 lg:w-auto lg:shadow-none" icona={<IconaPiu size={20} />} onClick={() => setFoglio(true)} disabled={libriSessione.length === 0}>
           Registra una sessione
         </Button>

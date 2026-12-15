@@ -318,6 +318,58 @@ html[data-apertura] { overflow: hidden; }
 @keyframes apertura-scritta { from { transform: translateX(-8px); opacity: 0; } }
 @keyframes apertura-esce { to { opacity: 0; visibility: hidden; } }
 
+/* ---------- BarraNav: navigazione mobile, «Etichetta sulla voce attiva» (§2) ---------- */
+.barra-nav {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40;
+  /* Con left: 50% la larghezza «automatica» si fermerebbe a metà schermo: la pillola segue il contenuto. */
+  width: max-content; max-width: calc(100vw - 24px);
+  height: 60px; padding: 6px; border-radius: 30px; border: 1px solid var(--color-linea);
+  background: var(--color-carta-alta);
+  box-shadow: 0 10px 30px rgb(60 40 20 / .18), 0 2px 6px rgb(60 40 20 / .08);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .barra-nav {
+    background: color-mix(in oklab, var(--color-carta-alta) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+}
+[data-luna="scura"] .barra-nav { box-shadow: 0 10px 30px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3); }
+.barra-voce {
+  display: flex; align-items: center; justify-content: center; height: 48px; min-width: 48px; padding: 0 12px;
+  border-radius: 24px; color: var(--color-inchiostro-2);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: padding 280ms var(--ease-standard), background-color 280ms var(--ease-standard), color 280ms var(--ease-standard);
+}
+.barra-voce > svg, .barra-aggiungi > svg { flex-shrink: 0; }
+.barra-voce:not([aria-current="page"]):hover { background: var(--color-carta-bassa); }
+.barra-voce:focus-visible { outline-offset: 3px; }
+/* Il nome resta nel DOM: colonna 0fr (nascosto ma leggibile dal lettore di schermo) → 1fr sulla voce attiva. */
+.barra-voce-nome {
+  display: grid; grid-template-columns: 0fr; margin-left: 0;
+  transition: grid-template-columns 280ms var(--ease-standard), margin-left 280ms var(--ease-standard);
+}
+.barra-voce-nome > .lbl {
+  min-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
+  font-family: var(--font-sans); font-size: 14px; line-height: 1; font-weight: 600;
+  transition: opacity 200ms var(--ease-standard);
+}
+.barra-voce[aria-current="page"] { padding: 0 16px 0 14px; background: var(--color-inchiostro); color: var(--color-carta); }
+.barra-voce[aria-current="page"] .barra-voce-nome { grid-template-columns: 1fr; margin-left: 8px; }
+.barra-voce[aria-current="page"] .lbl { opacity: 1; transition-delay: 60ms; }
+.barra-aggiungi {
+  display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 9999px;
+  background: var(--color-ambra); color: var(--color-su-ambra);
+  box-shadow: 0 6px 14px color-mix(in oklab, var(--color-ambra) 30%, transparent);
+}
+.barra-aggiungi:focus-visible { outline-offset: 3px; }
+.barra-suggerimento {
+  position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); pointer-events: none;
+  padding: 6px 10px; border-radius: 9999px; white-space: nowrap;
+  background: var(--color-inchiostro); color: var(--color-carta); font-size: 13px; line-height: 1; font-weight: 600;
+  box-shadow: var(--shadow-2);
+}
+
 /* ---------- Temi «Luna»: componenti (§2) ---------- */
 
 /* PulsanteLuna e simili: il DOM ha entrambe le versioni, le mostra html[data-luna]. */
@@ -428,6 +480,7 @@ html[data-apertura] { overflow: hidden; }
   .anim-barra, .anim-colonna, .anim-stella, .posa-libro { animation: none !important; }
   .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro, .anim-sorge { animation: none !important; }
   .interruttore-luna, .interruttore-luna::before, .interruttore-luna-pomello, .interruttore-luna-ombra { transition: none !important; }
+  .barra-voce, .barra-voce-nome, .barra-voce-nome > .lbl { transition: none !important; }
   /* Cambio di tema: colori in dissolvenza (tranne il pomello dell'interruttore, che ha la sua transizione). */
   html.cambio-tema, html.cambio-tema *:not(.interruttore-luna-pomello, .interruttore-luna-ombra) { transition: none !important; }
   ::view-transition-group(*) { animation-duration: 120ms; }

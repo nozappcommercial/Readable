@@ -3,25 +3,29 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/statistiche" }));
 
-import { AppNav, AppNavVista, sezionePrincipale } from "./Navigazione";
+import { AppNav, AppNavVista, sezionePrincipale, voceAttiva } from "./Navigazione";
 
-describe("AppNav", () => {
+describe("AppNav (pannello da 768 px)", () => {
   it("è la navigazione principale e la voce corrente ha aria-current", () => {
     render(<AppNav />);
-    const nav = screen.getByRole("navigation", { name: "Navigazione principale" });
-    const correnti = within(nav).getAllByRole("link", { current: "page" });
-    expect(correnti.length).toBeGreaterThan(0);
-    correnti.forEach((l) => expect(l).toHaveAttribute("href", "/statistiche"));
-    expect(within(nav).getByRole("link", { name: /La tua libreria|Libreria/ })).not.toHaveAttribute("aria-current");
+    const nav = screen.getByRole("navigation", { name: "Navigazione principale", hidden: true });
+    const correnti = within(nav).getAllByRole("link", { current: "page", hidden: true });
+    expect(correnti).toHaveLength(1);
+    expect(correnti[0]).toHaveAttribute("href", "/statistiche");
   });
 
-  it("ordine nel DOM: libreria, statistiche, +, consigli, blog, con un «+» per presentazione e senza profilo", () => {
+  it("ha marchio, «Aggiungi un libro» e le quattro voci, senza profilo", () => {
     render(<AppNavVista path="/libreria" />);
-    const lista = screen.getByRole("list");
-    const voci = within(lista).getAllByRole("link").map((l) => l.getAttribute("aria-label") ?? l.getAttribute("href"));
-    expect(voci).toEqual(["/libreria", "/statistiche", "Aggiungi un libro", "/consigli", "/blog"]);
-    expect(screen.getAllByRole("link", { name: "Aggiungi un libro" })).toHaveLength(2);
-    expect(screen.queryByRole("link", { name: /Profilo/ })).toBeNull();
+    const voci = within(screen.getByRole("list", { hidden: true })).getAllByRole("link", { hidden: true }).map((l) => l.getAttribute("href"));
+    expect(voci).toEqual(["/libreria", "/statistiche", "/consigli", "/blog"]);
+    expect(screen.getByRole("link", { name: /Aggiungi un libro/, hidden: true })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Profilo/, hidden: true })).toBeNull();
+  });
+
+  it("voce attiva dal primo segmento; il dettaglio libro è Libreria", () => {
+    expect(voceAttiva("/libro/42", "/libreria")).toBe(true);
+    expect(voceAttiva("/blog/un-articolo", "/blog")).toBe(true);
+    expect(voceAttiva("/libreria", "/blog")).toBe(false);
   });
 
   it("l'avatar mobile in alto a destra c'è solo nelle sezioni principali", () => {
