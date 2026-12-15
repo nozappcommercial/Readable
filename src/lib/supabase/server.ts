@@ -1,9 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 /** Client Supabase per Server Components, Server Actions e Route Handlers. */
 export async function createClient() {
   const cookieStore = await cookies();
+  // Con Partial Prefetching cookies() si risolve anche nel prerender: il client
+  // Supabase legge Date.now() per la sessione, quindi il resto va a richiesta.
+  await io();
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
