@@ -4,15 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { IconaPiu } from "./icone";
-import { VOCI, voceAttiva } from "./Navigazione";
+import { schermoIntero, voceAttiva } from "@/lib/navigazione";
+import { VOCI } from "./Navigazione";
 
 const PRESSIONE_LUNGA = 500;
 const DURATA_ETICHETTA = 1500;
 
-/** Schermate a tutto schermo senza barra: il flusso di aggiunta (anteprima 3D e posizionamento compresi). Riordina la nasconde da sé (`html[data-riordina]`). */
-export function barraNascosta(path: string) {
-  return path === "/aggiungi" || path.startsWith("/aggiungi/");
-}
+/** Schermate a tutto schermo senza barra: il flusso di aggiunta. Riordina la nasconde da sé (`html[data-riordina]`). */
+export const barraNascosta = schermoIntero;
 
 type Voce = (typeof VOCI)[number];
 

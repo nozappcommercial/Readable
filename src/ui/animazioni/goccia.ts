@@ -21,10 +21,14 @@ function raggioPannello(el: HTMLElement) {
 const voci = (el: HTMLElement) => [...el.children] as HTMLElement[];
 
 /** Stato iniziale (goccia sopra il pulsante, contenuto nascosto), da applicare prima di `apriGoccia`. */
+/** +1 se il menu si apre verso il basso (la goccia cade), −1 se si apre verso l'alto (la goccia sale dall'avatar). */
+const verso = (el: HTMLElement) => (el.dataset.direzione === "su" ? -1 : 1);
+
 export function preparaGoccia(el: HTMLElement, ridotto: boolean) {
-  set(voci(el), { opacity: 0, translateY: ridotto ? 0 : -4 });
+  const v = verso(el);
+  set(voci(el), { opacity: 0, translateY: ridotto ? 0 : -4 * v });
   if (ridotto) set(el, { opacity: 0 });
-  else set(el, { opacity: 0, translateY: -18, scaleX: 0.1, scaleY: 0.14, borderRadius: FORMA_GOCCIA });
+  else set(el, { opacity: 0, translateY: -18 * v, scaleX: 0.1, scaleY: 0.14, borderRadius: FORMA_GOCCIA });
 }
 
 export function apriGoccia(el: HTMLElement, ridotto: boolean) {
@@ -33,9 +37,10 @@ export function apriGoccia(el: HTMLElement, ridotto: boolean) {
     return;
   }
   const finale = raggioPannello(el);
+  const v = verso(el);
   animate(el, {
     keyframes: [
-      { opacity: 1, translateY: 6, scaleX: 0.16, scaleY: 0.2, duration: 150, ease: "outQuad" },
+      { opacity: 1, translateY: 6 * v, scaleX: 0.16, scaleY: 0.2, duration: 150, ease: "outQuad" },
       { translateY: 0, scaleX: 1, scaleY: 1, borderRadius: finale, duration: 460, ease: spring({ bounce: 0.32, duration: 460 }) },
     ],
     // A fine corsa il raggio torna al token del tema (Eclissi ha angoli più stretti).
@@ -52,11 +57,12 @@ export function chiudiGoccia(el: HTMLElement, ridotto: boolean) {
     return;
   }
   if (!el.style.borderRadius) el.style.borderRadius = raggioPannello(el);
+  const v = verso(el);
   animate(voci(el), { opacity: 0, duration: 80, ease: "linear" });
   animate(el, {
     keyframes: [
-      { translateY: 4, scaleX: 0.16, scaleY: 0.2, borderRadius: FORMA_GOCCIA, duration: 160, ease: "inQuad" },
-      { opacity: 0, translateY: -16, scaleX: 0.08, scaleY: 0.1, duration: 100, ease: "inQuad" },
+      { translateY: 4 * v, scaleX: 0.16, scaleY: 0.2, borderRadius: FORMA_GOCCIA, duration: 160, ease: "inQuad" },
+      { opacity: 0, translateY: -16 * v, scaleX: 0.08, scaleY: 0.1, duration: 100, ease: "inQuad" },
     ],
   });
 }

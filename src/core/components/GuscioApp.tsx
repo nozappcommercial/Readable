@@ -1,20 +1,18 @@
-import { Suspense, type ReactNode } from "react";
-import { AppNav, AppNavVista } from "@/ui/Navigazione";
+import type { ReactNode } from "react";
 
 /**
- * Guscio dell'app autenticata: AppNav (pannello flottante da 768 px) e il contenuto con il padding giusto
- * (36/16/100 + zone sicure su mobile, 40/48/64 da 768 px).
- * Barra mobile, luna e profilo stanno nel layout radice (`NavigazioneLettore`), così non si smontano tra le sezioni.
+ * Guscio delle pagine del lettore: solo il contenuto, con lo spazio per la navigazione.
+ * Mobile: 36/16/100 + zone sicure (barra in basso). Da 768 px: 104 in alto (sotto il logo) e 112 a sinistra
+ * (24 + pillola 64 + 24). La navigazione (`NavDesktop`, `BarraNav`, angolo mobile) sta nel layout radice
+ * (`NavigazioneLettore`), così non si smonta tra le sezioni.
  */
 export function GuscioApp({ children, larghezza = 1280 }: { children: ReactNode; larghezza?: number }) {
   return (
-    <div className="relative md:flex md:items-start">
-      <Suspense fallback={<AppNavVista path="" />}>
-        <AppNav />
-      </Suspense>
-      <main className="mx-auto w-full min-w-0 flex-1 px-4 pb-[calc(100px+env(safe-area-inset-bottom))] pt-[calc(36px+env(safe-area-inset-top))] md:px-12 md:pb-16 md:pt-10" style={{ maxWidth: larghezza + 96 }}>
-        {children}
-      </main>
-    </div>
+    <main
+      className="mx-auto w-full min-w-0 px-4 pb-[calc(100px+env(safe-area-inset-bottom))] pt-[calc(36px+env(safe-area-inset-top))] md:pb-16 md:pl-[112px] md:pr-12 md:pt-[104px]"
+      style={{ maxWidth: larghezza + 160 }}
+    >
+      {children}
+    </main>
   );
 }

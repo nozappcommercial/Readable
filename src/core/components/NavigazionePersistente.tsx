@@ -1,14 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { conNavigazione, schermoIntero, voceAttiva } from "@/lib/navigazione";
 import { BarraNavVista } from "@/ui/BarraNav";
+import { NavDesktop } from "@/ui/desktop/NavDesktop";
+import { RigheTema } from "@/ui/luna/RigheTema";
 import type { DatiProfilo } from "@/ui/MenuProfilo";
+import { VOCI } from "@/ui/Navigazione";
 import { AngoloApp } from "./AngoloApp";
 
-/** Pagine del lettore con la navigazione: le sezioni dell'app e il Blog (non landing, accesso, onboarding, redazione). */
-const SEZIONI = ["/libreria", "/libro", "/statistiche", "/consigli", "/blog", "/profilo", "/aggiungi"];
-export const conNavigazione = (path: string) => SEZIONI.some((s) => path === s || path.startsWith(`${s}/`));
+export { conNavigazione };
 
+const [LIBRERIA, STATISTICHE, CONSIGLI, BLOG] = VOCI;
+
+/** Navigazione del lettore: `NavDesktop` da 768 px, `BarraNav` e angolo (luna + avatar) sotto. */
 export function NavigazionePersistente({ profilo }: { profilo: DatiProfilo }) {
   const path = usePathname();
   if (!conNavigazione(path)) return null;
@@ -16,6 +21,17 @@ export function NavigazionePersistente({ profilo }: { profilo: DatiProfilo }) {
     <>
       <AngoloApp profilo={profilo} />
       <BarraNavVista path={path} />
+      {!schermoIntero(path) && (
+        <NavDesktop
+          profilo={profilo}
+          home={{ href: "/libreria", etichetta: "Readable, vai alla tua libreria" }}
+          prima={[LIBRERIA, STATISTICHE]}
+          piu={{ href: "/aggiungi", etichetta: "Aggiungi un libro" }}
+          dopo={[CONSIGLI, BLOG]}
+          attiva={voceAttiva}
+          righeMenu={<RigheTema />}
+        />
+      )}
     </>
   );
 }

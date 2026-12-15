@@ -1,25 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { conNavigazione, editorRedazione, schermoIntero, sezionePrincipale, voceAttiva } from "@/lib/navigazione";
+import { VOCI } from "./Navigazione";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/statistiche" }));
-
-import { AppNav, AppNavVista, sezionePrincipale, voceAttiva } from "./Navigazione";
-
-describe("AppNav (pannello da 768 px)", () => {
-  it("è la navigazione principale e la voce corrente ha aria-current", () => {
-    render(<AppNav />);
-    const nav = screen.getByRole("navigation", { name: "Navigazione principale", hidden: true });
-    const correnti = within(nav).getAllByRole("link", { current: "page", hidden: true });
-    expect(correnti).toHaveLength(1);
-    expect(correnti[0]).toHaveAttribute("href", "/statistiche");
-  });
-
-  it("ha marchio, «Aggiungi un libro» e le quattro voci, senza profilo", () => {
-    render(<AppNavVista path="/libreria" />);
-    const voci = within(screen.getByRole("list", { hidden: true })).getAllByRole("link", { hidden: true }).map((l) => l.getAttribute("href"));
-    expect(voci).toEqual(["/libreria", "/statistiche", "/consigli", "/blog"]);
-    expect(screen.getByRole("link", { name: /Aggiungi un libro/, hidden: true })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Profilo/, hidden: true })).toBeNull();
+describe("navigazione: regole comuni", () => {
+  it("voci nell'ordine Libreria, Statistiche, Consigli, Blog", () => {
+    expect(VOCI.map((v) => v.href)).toEqual(["/libreria", "/statistiche", "/consigli", "/blog"]);
   });
 
   it("voce attiva dal primo segmento; il dettaglio libro è Libreria", () => {
@@ -28,10 +13,17 @@ describe("AppNav (pannello da 768 px)", () => {
     expect(voceAttiva("/libreria", "/blog")).toBe(false);
   });
 
+  it("schermate a tutto schermo e pagine con la navigazione", () => {
+    expect(schermoIntero("/aggiungi/9788804668237/posiziona")).toBe(true);
+    expect(conNavigazione("/statistiche")).toBe(true);
+    expect(conNavigazione("/login")).toBe(false);
+    expect(editorRedazione("/redazione/nuovo")).toBe(true);
+    expect(editorRedazione("/redazione/abc")).toBe(true);
+    expect(editorRedazione("/redazione")).toBe(false);
+  });
+
   it("l'avatar mobile in alto a destra c'è solo nelle sezioni principali", () => {
     expect(sezionePrincipale("/libreria")).toBe(true);
-    expect(sezionePrincipale("/aggiungi")).toBe(true);
     expect(sezionePrincipale("/libro/123")).toBe(false);
-    expect(sezionePrincipale("/profilo")).toBe(false);
   });
 });
