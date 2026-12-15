@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/ui/Button";
 import { PasswordField } from "@/ui/Campi";
-import { Marchio } from "@/ui/Marchio";
+import { Logo } from "@/ui/Logo";
 import { nuovaPassword } from "@/modules/auth/actions";
 
 /** Dopo il link di reimpostazione: scegli una nuova password. */
@@ -24,7 +24,7 @@ export function NuovaPassword() {
       }}
       className="flex flex-col gap-5"
     >
-      <Marchio />
+      <Logo />
       <h1 className="font-serif text-h1 font-semibold">Scegli una nuova password</h1>
       <PasswordField etichetta="Nuova password" autoComplete="new-password" value={p} onChange={(e) => setP(e.target.value)} errore={errore} />
       <Button type="submit" largo loading={pending}>Salva la password</Button>

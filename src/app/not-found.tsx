@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { utenteVeloce } from "@/modules/blog/queries";
 import { LinkButton } from "@/ui/Button";
-import { Marchio } from "@/ui/Marchio";
+import { Logo } from "@/ui/Logo";
 import { BookSpine, DorsoMancante, Vano } from "@/ui/Scaffale";
 
 const DORSI = [
@@ -20,7 +20,7 @@ async function Ritorno() {
 export default function NonTrovata() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col justify-center px-5 py-10">
-      <Marchio />
+      <Logo />
       <div aria-hidden="true" className="mt-10">
         <Vano altezza={170}>
           <BookSpine libro={DORSI[0]} statico />

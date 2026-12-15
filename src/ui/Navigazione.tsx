@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "./Button";
 import { IconaBlog, IconaConsigli, IconaLibreria, IconaPiu, IconaStatistiche } from "./icone";
-import { Marchio } from "./Marchio";
+import { Logo } from "./Logo";
 import { Avatar } from "./Varie";
 
 const VOCI = [
@@ -87,8 +87,8 @@ export function AppNavVista({ path, nome }: { path: string; nome: string | null 
         "md:sticky md:inset-auto md:top-4 md:my-4 md:ml-4 md:flex md:min-h-[calc(100vh-32px)] md:w-[248px] md:flex-[0_0_248px] md:flex-col md:self-start md:rounded-[24px] md:bg-carta-alta md:px-3 md:pb-3 md:pt-[22px] md:shadow-1 md:backdrop-blur-none",
       )}
     >
-      <Link href="/libreria" className="mb-6 hidden px-2 md:block" aria-label="Readable, vai alla libreria">
-        <Marchio />
+      <Link href="/libreria" className="mb-6 hidden px-2 md:block" aria-label="Readable, vai alla tua libreria">
+        <Logo />
       </Link>
       <Aggiungi variante="pannello" />
       <ul className="flex items-center md:flex-col md:items-stretch md:gap-1">

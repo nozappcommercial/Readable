@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Marchio } from "@/ui/Marchio";
+import { Logo } from "@/ui/Logo";
 import { IconaWifiBarrato } from "@/ui/icone";
 import { Riprova } from "./Riprova";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Sei offline" };
 export default function Offline() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center px-5 text-center">
-      <Marchio />
+      <Logo />
       <span className="anim-respira mt-10 flex size-20 items-center justify-center rounded-full bg-carta-bassa text-inchiostro-2" aria-hidden="true">
         <IconaWifiBarrato size={36} />
       </span>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Newsreader } from "next/font/google";
 import { ToastProvider } from "@/ui/Toast";
 import { ServiceWorker } from "@/core/components/ServiceWorker";
+import { AperturaApp, SCRIPT_APERTURA } from "@/core/components/AperturaApp";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -35,8 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="it" suppressHydrationWarning className={`${newsreader.variable} ${instrument.variable} h-full`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APERTURA }} />
       </head>
       <body className="min-h-full bg-carta font-sans text-inchiostro">
+        <AperturaApp />
         <ToastProvider>{children}</ToastProvider>
         <ServiceWorker />
       </body>
