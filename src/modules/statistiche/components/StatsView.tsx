@@ -6,7 +6,8 @@ import { Button, cx } from "@/ui/Button";
 import { BookCover } from "@/ui/Copertine";
 import { IconaCalendario, IconaLibroAperto, IconaOrologio, IconaPagine, IconaPiu } from "@/ui/icone";
 import { Segmented } from "@/ui/Segmented";
-import { Card, EmptyState, GoalRing } from "@/ui/Varie";
+import { DodiciLune, libriPerMese } from "@/ui/luna/DodiciLune";
+import { Card, EmptyState } from "@/ui/Varie";
 import { INIZIALI_MESI, MESI, dataBreve, numero } from "@/lib/formato";
 import { FoglioSessione, type LibroSessione } from "@/modules/libro/components/FoglioSessione";
 import type { DatiStatistiche } from "../queries";
@@ -108,13 +109,12 @@ export function StatsView({ dati, oggi, libriSessione }: { dati: DatiStatistiche
       />
 
       <div key={periodo} className="anim-dissolvi mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="flex items-center gap-5 lg:col-span-4">
+        <Card className="lg:col-span-4">
           {obiettivo ? (
             <>
-              <GoalRing letti={lettiAnno} obiettivo={obiettivo} />
-              <div className="min-w-0">
-                <p className="occhiello text-ambra">Obiettivo {annoCorrente}</p>
-                <h2 className="mt-1 font-serif text-h3 font-semibold">{mancano > 0 ? `Ancora ${mancano === 1 ? "1 libro" : `${mancano} libri`}` : "Obiettivo raggiunto"}</h2>
+              <DodiciLune titolo={<p className="occhiello text-ambra">Obiettivo {annoCorrente}</p>} mesi={libriPerMese(dati.libri, annoCorrente)} obiettivo={obiettivo} anno={annoCorrente} />
+              <div className="mt-4 min-w-0">
+                <h2 className="font-serif text-h3 font-semibold">{mancano > 0 ? `Ancora ${mancano === 1 ? "1 libro" : `${mancano} libri`}` : "Obiettivo raggiunto"}</h2>
                 {mancano > 0 && (
                   <p className="mt-1 text-piccolo text-inchiostro-2">
                     Mancano {giorniMancanti} giorni: ce la fai con un libro ogni {ogni} giorni.

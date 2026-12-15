@@ -9,7 +9,8 @@ import { Dialog, Sheet } from "@/ui/Modale";
 import { Segmented } from "@/ui/Segmented";
 import { Badge, ORDINE_STATI, STATI, type StatoLibro } from "@/ui/Stato";
 import { useToast } from "@/ui/Toast";
-import { Card, ProgressBar } from "@/ui/Varie";
+import { AvanzamentoLuna, percentuale } from "@/ui/luna/AvanzamentoLuna";
+import { Card } from "@/ui/Varie";
 import { anno, dataBreve, dataLunga, oggiIso, oreMinuti } from "@/lib/formato";
 import { BookModel3D } from "@/modules/libro3d/BookModel3D";
 import { FoglioSpostaScaffale } from "@/modules/libreria/components/FogliScaffale";
@@ -121,10 +122,15 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
             <h2 className="text-piccolo font-semibold text-inchiostro-2">A che punto sei</h2>
             {libro.page_count ? (
               <>
-                <p className="mt-1 font-serif text-h3 font-semibold tabular">
-                  {pagina} di {libro.page_count} pagine
-                </p>
-                <ProgressBar className="mt-3" valore={pagina / libro.page_count} etichetta="Avanzamento" />
+                <div className="mt-1 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-serif text-h3 font-semibold tabular">
+                      {pagina} di {libro.page_count} pagine
+                    </p>
+                    <p className="mt-0.5 text-didascalia text-inchiostro-3 tabular">{percentuale(pagina, libro.page_count)}% del libro</p>
+                  </div>
+                  <AvanzamentoLuna pagina={pagina} pagine={libro.page_count} />
+                </div>
               </>
             ) : (
               <p className="mt-1 font-serif text-h3 font-semibold tabular">{pagina} pagine lette</p>

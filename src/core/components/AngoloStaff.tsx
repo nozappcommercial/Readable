@@ -1,5 +1,6 @@
 "use client";
 
+import { RigheTema } from "@/ui/luna/RigheTema";
 import { ProfiloAngolo } from "@/ui/ProfiloAngolo";
 import type { DatiProfilo } from "@/ui/MenuProfilo";
 
@@ -7,8 +8,8 @@ import type { DatiProfilo } from "@/ui/MenuProfilo";
 export function AngoloStaff({ profilo }: { profilo: DatiProfilo }) {
   return (
     <div className="ml-auto flex items-center gap-2 sm:ml-0">
-      <ProfiloAngolo profilo={profilo} className="hidden md:block" />
-      <ProfiloAngolo profilo={profilo} variante="compatta" className="md:hidden" />
+      <ProfiloAngolo profilo={profilo} righeMenu={<RigheTema />} className="hidden md:block" />
+      <ProfiloAngolo profilo={profilo} variante="compatta" righeMenu={<RigheTema />} className="md:hidden" />
     </div>
   );
 }

@@ -1,12 +1,18 @@
 import { Suspense, type ReactNode } from "react";
-import { ETICHETTE_RUOLO, getProfilo } from "@/core/auth";
+import { ETICHETTE_RUOLO, getPreferenzeTema, getProfilo } from "@/core/auth";
+import { AllineaTema } from "@/ui/tema/AllineaTema";
 import { AppNav, AppNavVista } from "@/ui/Navigazione";
 import { AngoloApp } from "./AngoloApp";
 
 async function AngoloConProfilo() {
-  const profilo = await getProfilo();
+  const [profilo, tema] = await Promise.all([getProfilo(), getPreferenzeTema()]);
   if (!profilo) return null;
-  return <AngoloApp profilo={{ nome: profilo.display_name, ruolo: ETICHETTE_RUOLO[profilo.role], email: profilo.email }} />;
+  return (
+    <>
+      <AllineaTema account={tema} />
+      <AngoloApp profilo={{ nome: profilo.display_name, ruolo: ETICHETTE_RUOLO[profilo.role], email: profilo.email }} />
+    </>
+  );
 }
 
 /**

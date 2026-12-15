@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ETICHETTE_RUOLO, richiediRuolo } from "@/core/auth";
+import { ETICHETTE_RUOLO, getPreferenzeTema, richiediRuolo } from "@/core/auth";
+import { AllineaTema } from "@/ui/tema/AllineaTema";
 import { contaCoda, getMieiArticoli } from "@/modules/redazione/queries";
 import { NavRedazione } from "@/modules/redazione/components/NavRedazione";
 import { Logo } from "@/ui/Logo";
@@ -11,9 +12,10 @@ import { AngoloStaff } from "@/core/components/AngoloStaff";
 async function Guscio({ children }: { children: React.ReactNode }) {
   const profilo = await richiediRuolo("editor", "admin");
   const admin = profilo.role === "admin";
-  const [miei, coda] = await Promise.all([getMieiArticoli(profilo.id), admin ? contaCoda() : Promise.resolve(0)]);
+  const [miei, coda, tema] = await Promise.all([getMieiArticoli(profilo.id), admin ? contaCoda() : Promise.resolve(0), getPreferenzeTema()]);
   return (
     <div className="min-h-dvh bg-carta">
+      <AllineaTema account={tema} />
       <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-linea bg-carta-alta px-4 lg:px-6">
         <Link href="/redazione" aria-label="Redazione Readable">
           <Logo size={22} />

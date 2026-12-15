@@ -3,7 +3,7 @@ import { cx } from "./Button";
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx("rounded-lg border border-linea bg-carta-alta p-5 shadow-1", className)} {...rest}>
+    <div className={cx("scheda rounded-lg border border-linea bg-carta-alta p-5 shadow-1", className)} {...rest}>
       {children}
     </div>
   );

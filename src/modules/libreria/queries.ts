@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { paginaAttuale } from "@/modules/libro/types";
 import type { DatiLibreria, LibroInScaffale, Scaffale } from "./types";
+import { libriPerMese } from "@/ui/luna/DodiciLune";
 
 const CAMPI_VISUALI = "id, title, authors, cover_url, cover_thumb_url, page_count, height_cm";
 
@@ -73,6 +74,7 @@ export async function getLibreria(anno: number): Promise<DatiLibreria> {
       anno,
       letti: righe.filter((r) => r.status === "read" && r.finished_at?.startsWith(String(anno))).length,
       obiettivo: gusti.data?.yearly_goal ?? null,
+      mesi: libriPerMese(righe, anno),
     },
     totale: righe.length,
   };
@@ -84,3 +86,4 @@ export async function haGusti() {
   const { data } = await supabase.from("reading_preferences").select("user_id").maybeSingle();
   return !!data;
 }
+
