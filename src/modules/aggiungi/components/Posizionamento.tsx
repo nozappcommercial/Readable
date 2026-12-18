@@ -5,7 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransitio
 import { IconButton, cx } from "@/ui/Button";
 import { BookCover } from "@/ui/Copertine";
 import { IconaAvanti, IconaIndietro } from "@/ui/icone";
-import { Asse } from "@/ui/Scaffale";
+import { Asse, misureDorso } from "@/ui/Scaffale";
+import { caricaScaffale, movimentoRidotto } from "@/ui/animazioni/caricaScaffale";
 import { ElementoScaffale } from "@/ui/Disposizioni";
 import { costruisciElementi } from "@/modules/libreria/elementi";
 import { useToast } from "@/ui/Toast";
@@ -60,9 +61,13 @@ export function Posizionamento({
   const libroInMano = useRef<HTMLDivElement>(null);
   const rilascio = useRef<DOMRect | null>(null);
   const autoscroll = useRef<{ raf: number; v: number }>({ raf: 0, v: 0 });
+  // «Metti qui»: il libro scende nel varco (anime.js) mentre si salva.
+  const [posando, setPosando] = useState(false);
 
   useEffect(() => {
     metti.current?.focus();
+    // Le animazioni servono al rilascio e a «Metti qui»: si scaricano subito, a pagina ferma.
+    void caricaScaffale().catch(() => {});
   }, []);
 
   const cambiaScaffale = useCallback(
@@ -175,13 +180,16 @@ export function Posizionamento({
   useLayoutEffect(() => {
     const da = rilascio.current, el = libroInMano.current;
     rilascio.current = null;
-    if (trascina || !da || !el) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (trascina || !da || !el || movimentoRidotto()) return;
     const a = el.getBoundingClientRect();
-    el.animate(
-      [{ transform: `translate(${da.left - a.left}px, ${da.top - a.top}px)` }, { transform: "translate(0, 0)" }],
-      { duration: 320, easing: "cubic-bezier(.34, 1.4, .64, 1)" },
-    );
+    const dx = da.left - a.left, dy = da.top - a.top;
+    // Fino all'arrivo di anime.js il libro resta dove l'hai lasciato (nessun salto).
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    caricaScaffale()
+      .then((m) => m.tornaSopraIlVarco(el, dx, dy))
+      .catch(() => {
+        el.style.transform = "";
+      });
   }, [trascina]);
 
   // Rete di sicurezza: se il rilascio non arriva al libro (cattura persa), chiude comunque il trascinamento.
@@ -199,14 +207,41 @@ export function Posizionamento({
   }, [trascina]);
 
   // ---------- Conferma ----------
+  /** Avvia la discesa nel varco; restituisce l'attesa della fine e come rimettere il libro in mano. */
+  async function posa() {
+    const el = libroInMano.current, v = varco.current;
+    if (!el || !v || movimentoRidotto()) return null;
+    try {
+      const m = await caricaScaffale();
+      setPosando(true);
+      const { larghezza, altezza } = misureDorso(libro);
+      const corsa = m.posaNelVarco(el, v, { larghezza, altezza });
+      return {
+        fatto: corsa.fatto,
+        annulla: () => {
+          setPosando(false);
+          corsa.annulla();
+        },
+      };
+    } catch {
+      return null;
+    }
+  }
+
   function conferma() {
     start(async () => {
+      const discesa = posa();
       if (modalita.tipo === "aggiungi") {
-        const r = await mettiSulloScaffale({ bookId: modalita.bookId, stato: modalita.stato, scaffaleId: scaffale.id, posizione: pos + 1 });
+        const [r, corsa] = await Promise.all([
+          mettiSulloScaffale({ bookId: modalita.bookId, stato: modalita.stato, scaffaleId: scaffale.id, posizione: pos + 1 }),
+          discesa,
+        ]);
         if (!r.ok) {
+          corsa?.annulla();
           toast({ testo: r.errore, tipo: "errore", azione: { etichetta: "Riprova", onClick: conferma } });
           return;
         }
+        await corsa?.fatto;
         try {
           localStorage.setItem("readable.libriAggiunti", String(Number(localStorage.getItem("readable.libriAggiunti") ?? 0) + 1));
           window.dispatchEvent(new Event("readable:libro-aggiunto"));
@@ -223,11 +258,13 @@ export function Posizionamento({
         });
         router.push(`/libreria?evidenzia=${r.id}`);
       } else {
-        const r = await spostaLibro(modalita.libroUtenteId, scaffale.id, pos + 1);
+        const [r, corsa] = await Promise.all([spostaLibro(modalita.libroUtenteId, scaffale.id, pos + 1), discesa]);
         if (!r.ok) {
+          corsa?.annulla();
           toast({ testo: "Non siamo riusciti a mettere il libro sullo scaffale. Riprova.", tipo: "errore", azione: { etichetta: "Riprova", onClick: conferma } });
           return;
         }
+        await corsa?.fatto;
         toast({ testo: `"${libro.title}" è su ${scaffale.name}` });
         router.push(`/libreria?evidenzia=${modalita.libroUtenteId}`);
       }
@@ -278,14 +315,21 @@ export function Posizionamento({
                 onPointerCancel={lascia}
                 onLostPointerCapture={lascia}
                 onDragStart={(e) => e.preventDefault()}
-                className={cx("absolute z-20 w-24 cursor-grab touch-none select-none active:cursor-grabbing", !trascina && "transition-[left] duration-[200ms] ease-[var(--ease-standard)]")}
+                className={cx(
+                  "absolute z-20 w-24 cursor-grab touch-none select-none active:cursor-grabbing",
+                  !trascina && !posando && "transition-[left] duration-[200ms] ease-[var(--ease-standard)]",
+                  posando && "pointer-events-none",
+                )}
                 style={
                   trascina
                     ? { position: "fixed", left: trascina.x - 48, top: trascina.y - 72 }
                     : { left: mano - 48, bottom: "calc(100% - 24px)" }
                 }
               >
-                <div className={cx("shadow-3", !trascina && "anim-mano")} style={{ transform: "rotate(-6deg)" }}>
+                <div
+                  className={cx("shadow-3 transition-transform duration-[240ms] ease-[var(--ease-standard)]", !trascina && !posando && "anim-mano")}
+                  style={{ transform: posando ? "rotate(0deg)" : "rotate(-6deg)" }}
+                >
                   <BookCover libro={libro} larghezza={96} />
                 </div>
               </div>
@@ -300,7 +344,7 @@ export function Posizionamento({
               }}
             >
               <div ref={fila} onScroll={misura} className="senza-barra overflow-x-auto overscroll-x-contain">
-                <div className="flex min-h-[196px] w-max min-w-full items-end px-4 pt-5">
+                <div className="flex min-h-[232px] w-max min-w-full items-end px-4 pt-5">
                   {elementi.map((item, i) => (
                     <span key={item.id} className="flex items-end">
                       {i === pos && <Varco rif={varco} />}
@@ -384,7 +428,7 @@ function Varco({ rif }: { rif: React.RefObject<HTMLSpanElement | null> }) {
     <span
       ref={rif}
       aria-hidden="true"
-      className="anim-pulsa mx-[15px] h-[150px] w-[3px] shrink-0 self-end rounded-full bg-ambra transition-[margin] duration-[200ms]"
+      className="anim-pulsa mx-[15px] h-[170px] w-[3px] shrink-0 self-end rounded-full bg-ambra"
     />
   );
 }

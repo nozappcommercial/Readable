@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, ViewTransition, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition, type KeyboardEvent } from "react";
 import { Button, LinkButton, cx } from "@/ui/Button";
 import { Chip } from "@/ui/Chip";
 import { BookCover } from "@/ui/Copertine";
@@ -17,12 +17,13 @@ import { AvanzamentoLuna, percentuale } from "@/ui/luna/AvanzamentoLuna";
 import { DodiciLune } from "@/ui/luna/DodiciLune";
 import { Card, EmptyState } from "@/ui/Varie";
 import type { StatoLibro } from "@/ui/Stato";
-import { spostaScaffale } from "../actions";
+import { completaAltezze, spostaScaffale } from "../actions";
 import type { DatiLibreria, InLettura, LibroInScaffale, ScaffaleConLibri } from "../types";
 import { FoglioNomeScaffale, FoglioSpostaScaffale } from "./FogliScaffale";
 import { Riordina } from "./Riordina";
 import { SelettoreScaffale } from "./SelettoreScaffale";
 import { Presenza } from "@/ui/presenza";
+import { annullaArrivo, caricaScaffale, movimentoRidotto, preparaArrivo } from "@/ui/animazioni/caricaScaffale";
 
 type Filtro = "tutti" | Extract<StatoLibro, "reading" | "to_read" | "read">;
 
@@ -51,6 +52,21 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
       }),
     [dati.inLettura],
   );
+
+  // Libri salvati senza altezza: a pagina ferma la cerchiamo, pochi per volta (al massimo 5 giri per visita).
+  useEffect(() => {
+    let vivo = true;
+    const ferma = quandoLibero(async () => {
+      for (let giro = 0; giro < 5 && vivo; giro++) {
+        const esito = await completaAltezze().catch(() => null);
+        if (!esito?.altri) break;
+      }
+    });
+    return () => {
+      vivo = false;
+      ferma?.();
+    };
+  }, []);
 
   const [filtro, setFiltro] = useState<Filtro>("tutti");
   const [riordina, setRiordina] = useState(false);
@@ -94,7 +110,25 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
     [params, router],
   );
 
-  // Dopo «Metti qui»: lo scaffale scorre fino al libro nuovo, che si posa.
+  // Dopo «Metti qui» il libro nuovo arriva sullo scaffale (anime.js): prima del primo frame il suo posto è chiuso,
+  // poi si apre e il libro scende. Con «riduci movimento» resta solo il contorno ambra che svanisce.
+  useLayoutEffect(() => {
+    if (!evidenzia || movimentoRidotto()) return;
+    const el = document.querySelector<HTMLElement>(".posa-libro");
+    if (!el) return;
+    preparaArrivo(el);
+    let vivo = true;
+    caricaScaffale()
+      .then((a) => {
+        if (vivo) void a.arrivaSulloScaffale(el);
+      })
+      .catch(() => annullaArrivo(el));
+    return () => {
+      vivo = false;
+    };
+  }, [evidenzia]);
+
+  // Lo scaffale scorre fino al libro nuovo.
   useEffect(() => {
     if (!evidenzia) return;
     const t = setTimeout(() => {

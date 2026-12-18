@@ -127,3 +127,39 @@ export async function sciogliPila(pilaId: string): Promise<Esito> {
   if (e.ok) refresh();
   return e;
 }
+
+const ALTEZZE_PER_VOLTA = 6;
+
+/**
+ * Completa l'altezza dei libri della mia libreria salvati senza misure (Google Books, poi Open Library).
+ * Pochi per volta, a pagina ferma: ogni libro cercato viene segnato (`height_checked_at`) anche se le fonti
+ * non hanno l'altezza, così non si ricerca. `altri`: ce ne sono probabilmente altri da cercare.
+ */
+export async function completaAltezze(): Promise<{ trovate: number; altri: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_books")
+    .select("book:books!inner(id, isbn13)")
+    .is("book.height_cm", null)
+    .is("book.height_checked_at", null)
+    .not("book.isbn13", "is", null)
+    .limit(ALTEZZE_PER_VOLTA);
+  // Senza la migrazione `altezze_libri` la colonna non c'è ancora: niente da fare.
+  if (error || !data?.length) return { trovate: 0, altri: false };
+  const { cercaAltezza } = await import("@/modules/libro/catalogo");
+  const libri = data.map((r) => (Array.isArray(r.book) ? r.book[0] : r.book) as { id: string; isbn13: string });
+  const trovate = await Promise.all(
+    libri.map(async (l) => {
+      const altezza = await cercaAltezza(l.isbn13);
+      if (altezza === undefined) return false; // fonti non raggiungibili: si riprova alla prossima visita
+      const { error: e } = await supabase
+        .from("books")
+        .update({ height_cm: altezza, height_checked_at: new Date().toISOString() })
+        .eq("id", l.id);
+      return !e && altezza !== null;
+    }),
+  );
+  const n = trovate.filter(Boolean).length;
+  if (n) refresh();
+  return { trovate: n, altri: data.length === ALTEZZE_PER_VOLTA };
+}

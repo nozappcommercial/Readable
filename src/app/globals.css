@@ -227,10 +227,6 @@
   0%, 100% { transform: rotate(-6deg); }
   50% { transform: rotate(-2deg); }
 }
-@keyframes posa-libro {
-  from { max-width: 0; transform: translateY(-40px); opacity: 0; }
-  to { max-width: 80px; transform: translateY(0); opacity: 1; }
-}
 @keyframes contorno-svanisce {
   0%, 77% { outline-color: var(--color-ambra); }
   100% { outline-color: transparent; }
@@ -281,13 +277,11 @@
 .anim-passo-avanti { animation: passo-avanti 320ms var(--ease-standard) both; }
 .anim-passo-indietro { animation: passo-indietro 320ms var(--ease-standard) both; }
 .anim-dissolvi { animation: dissolvi 280ms var(--ease-standard) both; }
+/* Libro appena messo sullo scaffale: il movimento lo fa anime.js (`arrivaSulloScaffale`); qui solo il contorno che svanisce. */
 .posa-libro {
-  overflow: hidden;
   outline: 3px solid var(--color-ambra);
   outline-offset: 2px;
-  animation:
-    posa-libro 480ms var(--ease-settle) both,
-    contorno-svanisce 2600ms linear 480ms both;
+  animation: contorno-svanisce 2600ms linear 700ms both;
 }
 
 .scheletro {
@@ -529,7 +523,7 @@ html[data-riordina] .nav-desktop { display: none !important; }
   .avviso-tempo[data-uscita] { animation: velo-esce 120ms linear both !important; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }
   .anim-foglio[data-uscita], .anim-dialogo[data-uscita], .anim-toast[data-uscita], .anim-cala[data-uscita] { animation-name: velo-esce !important; }
-  .anim-barra, .anim-colonna, .anim-stella, .posa-libro { animation: none !important; }
+  .anim-barra, .anim-colonna, .anim-stella { animation: none !important; }
   .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro, .anim-sorge { animation: none !important; }
   .interruttore-luna, .interruttore-luna::before, .interruttore-luna-pomello, .interruttore-luna-ombra { transition: none !important; }
   .barra-voce, .barra-voce-nome, .barra-voce-nome > .lbl { transition: none !important; }
