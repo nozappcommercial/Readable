@@ -363,10 +363,10 @@ LibraryPage
 
 - **Dati:** `scaffale` (ordine) + `libro_utente` (scaffale, posizione, stato) + `libro` (titolo, autori, pagine, altezza_cm, copertina/miniatura per il colore) + sessioni del libro in lettura (pagina attuale).
 - **Dorsi (vista 2.5D, solo CSS, niente WebGL):**
-  - altezza px = `(altezza_cm ?? 21) × 7,6` (21 cm → 160 px);
-  - larghezza px = `clamp(22, 4 + pagine × 0,065, 56)`; senza `pagine` vale 200;
+  - altezza px = `altezza_cm × 8,4` (21 cm se manca o è fuori da 10–35 cm; 21 cm → 176 px). L'altezza arriva da Google Books (`dimensions.height` in cm, mm o pollici, letta da `altezzaCm` in `src/modules/libro/misure.ts`);
+  - larghezza px = `clamp(24, 8 + pagine × 0,06, 64)`; senza `pagine` vale 200. Il vano è alto 232 px (`ALTEZZA_VANO`: libri in piedi fino a 25 cm) e una pila non supera 212 px (`ALTEZZA_RIPIANO`);
   - colore: il dominante della copertina (§20), altrimenti `tinta-N`; testo chiaro o scuro per ≥ 4,5:1;
-  - contenuto: titolo Newsreader 600 12,5 px, troncato con ellissi, e cognome del primo autore in maiuscoletto 9,5 px. `writing-mode: vertical-rl; transform: rotate(180deg)` (dal basso verso l'alto);
+  - contenuto: titolo serif 600 14,5 px (16 px bold in Argento, classe `.titolo-dorso`, scalato con `--scala`), troncato con ellissi, e cognome del primo autore in maiuscoletto 10 px. `writing-mode: vertical-rl; transform: rotate(180deg)` (dal basso verso l'alto);
   - resa: ombre interne per il volume, ombra 0 1px; fila senza prospettiva (una `rotateX` deformerebbe i libri inclinati in trapezi: devono restare rettangoli appoggiati); parete del vano con gradiente e ombre interne; asse di legno alto 14 px con ombra sotto;
   - «Sto leggendo»: un punto di 6 px in alto sul dorso, più l'etichetta accessibile «, sto leggendo».
   - **Scaffali pieni, scorrimento orizzontale.** Uno scaffale contiene quanti libri vuoi: se i dorsi superano la larghezza visibile (su mobile ~12 libri), la fila scorre da destra a sinistra e viceversa.
@@ -380,7 +380,7 @@ LibraryPage
 
   | Disposizione | Valore | Resa |
   |---|---|---|
-  | In piedi | `verticale` | dorso alto `altezza_cm × 7,6` px, largo `clamp(22, 4 + pagine × 0,065, 56)` px |
+  | In piedi | `verticale` | dorso alto `altezza_cm × 8,4` px, largo `clamp(24, 8 + pagine × 0,06, 64)` px |
   | Inclinato | `inclinato` | dorso ruotato tra 8° e 16° (default 12°) verso sinistra o destra, perno sullo spigolo in basso dal lato in cui pende; occupa `w·cos θ + h·sin θ` |
   | Sdraiato | `sdraiato` | disteso sull'asse: largo quanto l'altezza del libro, alto quanto lo spessore; testo orizzontale (titolo a sinistra, cognome a destra) |
   | In pila | `pila` | 2–6 libri sdraiati uno sull'altro, sfalsamento fisso ±2–6 px per pila, altezza totale ≤ 178 px; **un solo posto** sullo scaffale |
@@ -413,7 +413,7 @@ LibraryPage
   - errore: «Non riusciamo ad aprire la libreria» / «Sembra che la connessione si sia interrotta. I tuoi libri sono al sicuro: riprova tra poco.» + «Riprova».
 - **Responsive:**
   - < 768 px: `BarraNav` in basso (Libreria attiva); < 1024 px NowReadingCard sotto la toolbar;
-  - ≥ 768 px: `NavDesktop` (logo in alto, pillola al centro, profilo in basso, tutti fissi a sinistra); il contenuto ha `padding-left: 112px` (24 + 64 + 24) e `padding-top: 104px` (parte sotto il logo), circa 150 px di larghezza in più rispetto alla vecchia barra laterale; ≥ 1024 px: H1 40/46, filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» (`DodiciLune`, «Vedi le statistiche»), senza spazio extra in alto;
+  - ≥ 768 px: `NavDesktop` (logo in alto, pillola al centro, profilo in basso, tutti fissi a sinistra); il contenuto ha `padding-left: 112px` (24 + 64 + 24) e `padding-top: 72px` (parte sotto il logo), circa 150 px di larghezza in più rispetto alla vecchia barra laterale; ≥ 1024 px: H1 come su mobile (token `text-h1`: 26/32, 30/36 in Argento, 25 in Eclissi), filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» (`DodiciLune`, «Vedi le statistiche»), senza spazio extra in alto;
   - le file degli scaffali usano tutta la larghezza disponibile.
 - **Accessibilità:** ogni scaffale è una `section` con `aria-label="Scaffale {nome}"`; i dorsi sono `<button>` con nome «{titolo}, {autore}[, sto leggendo]»; frecce ←/→ tra i dorsi della stessa fila (roving tabindex), Invio apre.
 

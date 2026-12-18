@@ -15,7 +15,7 @@ export function AngoloApp({ profilo }: { profilo: DatiProfilo }) {
   const path = usePathname();
   if (!sezionePrincipale(path)) return null;
   return (
-    <div className="angolo-mobile absolute right-4 top-[calc(48px+env(safe-area-inset-top))] z-30 flex items-center gap-2 md:hidden">
+    <div className="angolo-mobile absolute right-4 top-[calc(46px+env(safe-area-inset-top))] z-30 flex items-center gap-2 md:hidden">
       <PulsanteLuna />
       <ProfiloAngolo profilo={profilo} righeMenu={<RigheTema />} />
     </div>

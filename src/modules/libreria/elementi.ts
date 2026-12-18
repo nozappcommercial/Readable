@@ -2,15 +2,23 @@ import { fnv1a } from "@/lib/colori";
 import type { LibroVisuale } from "@/modules/libro/types";
 import type { Disposizione, LibroInScaffale, ShelfItem } from "./types";
 
-/** Altezza utile del ripiano su mobile: una pila non può superarla. */
-export const ALTEZZA_RIPIANO = 178;
+/** Pixel per centimetro del libro vero, sullo scaffale. */
+export const PX_CM = 8.4;
+/** Altezza del vano (parete compresa la fascia sopra i libri): ci stanno in piedi libri fino a 25 cm. */
+export const ALTEZZA_VANO = 232;
+/** Altezza utile del ripiano: una pila non può superarla. */
+export const ALTEZZA_RIPIANO = 212;
 export const MAX_PILA = 6;
 export const INCLINAZIONE_DEFAULT = 12;
 
-/** Misure del libro in px: h = (altezza_cm ?? 21) × 7,6; w (spessore) = clamp(22, 4 + pagine × 0,065, 56). */
+/**
+ * Misure del libro in px: h = altezza_cm × 8,4 (21 cm se manca o è fuori misura);
+ * w (spessore) = clamp(24, 8 + pagine × 0,06, 64). Il minimo di 24 px tiene leggibile il titolo sul dorso.
+ */
 export function misureLibro(libro: Pick<LibroVisuale, "height_cm" | "page_count">, scala = 1) {
-  const h = (libro.height_cm ?? 21) * 7.6 * scala;
-  const w = Math.min(56, Math.max(22, 4 + (libro.page_count ?? 200) * 0.065)) * scala;
+  const cm = libro.height_cm && libro.height_cm >= 10 && libro.height_cm <= 35 ? libro.height_cm : 21;
+  const h = cm * PX_CM * scala;
+  const w = Math.min(64, Math.max(24, 8 + (libro.page_count ?? 200) * 0.06)) * scala;
   return { h, w };
 }
 

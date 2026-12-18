@@ -21,13 +21,15 @@ function libro(p: Partial<LibroInScaffale> & { pagine?: number; altezza?: number
 const elemento = (l: LibroInScaffale): ShelfItem => costruisciElementi([l])[0];
 
 describe("larghezzaElemento", () => {
-  // 21 cm → h = 159,6 px; 200 pagine → w = 4 + 13 = 17 → clamp a 22 px.
-  const h = 21 * 7.6;
-  const w = 22;
+  // 21 cm → h = 176,4 px; 200 pagine → w = 8 + 12 = 20 → clamp a 24 px.
+  const h = 21 * 8.4;
+  const w = 24;
 
   it("in piedi: lo spessore del dorso", () => {
     expect(larghezzaElemento(elemento(libro()))).toBeCloseTo(w);
-    expect(misureLibro({ page_count: 1000, height_cm: 21 }).w).toBe(56);
+    expect(misureLibro({ page_count: 1000, height_cm: 21 }).w).toBe(64);
+    expect(misureLibro({ page_count: 500, height_cm: 24 })).toEqual({ h: 24 * 8.4, w: 38 });
+    expect(misureLibro({ page_count: 200, height_cm: 240 }).h).toBeCloseTo(21 * 8.4); // millimetri per errore: fuori misura
   });
 
   it("inclinato: w·cos θ + h·sin θ (default 12°, limiti 8–16°)", () => {
@@ -50,7 +52,7 @@ describe("larghezzaElemento", () => {
       libro({ disposizione: "pila", pila_id: "p1", pila_ordine: 0, position: 1, altezza: 18 }),
       libro({ disposizione: "pila", pila_id: "p1", pila_ordine: 1, position: 1, altezza: 24 }),
     ])[0];
-    const atteso = Math.max(0 + 0, sfalsamento("p1", 0) + 18 * 7.6, sfalsamento("p1", 1) + 24 * 7.6) - Math.min(0, sfalsamento("p1", 0), sfalsamento("p1", 1));
+    const atteso = Math.max(0 + 0, sfalsamento("p1", 0) + 18 * 8.4, sfalsamento("p1", 1) + 24 * 8.4) - Math.min(0, sfalsamento("p1", 0), sfalsamento("p1", 1));
     expect(larghezzaElemento(pila)).toBeCloseTo(atteso);
     expect(Math.abs(sfalsamento("p1", 0))).toBeGreaterThanOrEqual(2);
     expect(Math.abs(sfalsamento("p1", 0))).toBeLessThanOrEqual(6);
@@ -82,7 +84,7 @@ describe("pile e nomi", () => {
     const sei = costruisciElementi(Array.from({ length: 6 }, (_, i) => libro({ disposizione: "pila", pila_id: "q", pila_ordine: i, position: 1 })))[0];
     expect(puoImpilare(sei, libro())).toBe(false);
     const alti = costruisciElementi(Array.from({ length: 3 }, (_, i) => libro({ disposizione: "pila", pila_id: "r", pila_ordine: i, position: 1, pagine: 900 })))[0];
-    expect(altezzaPila(alti.type === "pila" ? alti.libri : [])).toBe(168);
+    expect(altezzaPila(alti.type === "pila" ? alti.libri : [])).toBe(186);
     expect(puoImpilare(alti, libro({ pagine: 900 }))).toBe(false);
   });
 

@@ -2,16 +2,16 @@
 
 import { forwardRef, useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import { cognome } from "@/lib/formato";
+import { ALTEZZA_VANO, misureLibro } from "@/modules/libreria/elementi";
 import { useColoreLibro } from "@/modules/libro3d/coloreDominante";
 import type { LibroVisuale } from "@/modules/libro/types";
 import { cx } from "./Button";
 import { IconaAvanti, IconaIndietro } from "./icone";
 
-/** Misure del dorso: altezza = (altezza_cm ?? 21) × 7,6; larghezza = clamp(22, 4 + pagine × 0,065, 56). */
+/** Misure del dorso: le stesse di `misureLibro` (altezza vera in cm, spessore dalle pagine). */
 export function misureDorso(libro: Pick<LibroVisuale, "height_cm" | "page_count">, scala = 1) {
-  const altezza = (libro.height_cm ?? 21) * 7.6 * scala;
-  const larghezza = Math.min(56, Math.max(22, 4 + (libro.page_count ?? 200) * 0.065)) * scala;
-  return { altezza, larghezza };
+  const { h, w } = misureLibro(libro, scala);
+  return { altezza: h, larghezza: w };
 }
 
 type DorsoProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -59,10 +59,10 @@ export const BookSpine = forwardRef<HTMLButtonElement, DorsoProps>(function Book
         style={orizzontale ? undefined : { writingMode: "vertical-rl", transform: "rotate(180deg)" }}
         aria-hidden="true"
       >
-        <span className="min-w-0 truncate font-serif font-semibold" style={{ fontSize: 12.5 * scala, ...(orizzontale ? { maxWidth: "72%" } : { maxHeight: "72%" }) }}>
+        <span className="titolo-dorso min-w-0 truncate font-serif font-semibold leading-none" style={{ ["--scala" as string]: scala, ...(orizzontale ? { maxWidth: "76%" } : { maxHeight: "78%" }) }}>
           {libro.title}
         </span>
-        <span className="shrink-0 font-sans font-semibold uppercase tracking-[0.06em] opacity-85" style={{ fontSize: 9.5 * scala }}>
+        <span className="shrink-0 font-sans font-semibold uppercase tracking-[0.06em] opacity-85" style={{ fontSize: 10 * scala }}>
           {cognome(libro.authors[0])}
         </span>
       </span>
@@ -110,7 +110,7 @@ function LunaScaffale() {
 }
 
 /** Vano dello scaffale: parete (con la notte dei temi «Luna») e ombre interne, fila e asse di legno. Niente prospettiva sulla fila: deformerebbe i libri inclinati in trapezi. */
-export function Vano({ children, className, altezza = 196 }: { children: ReactNode; className?: string; altezza?: number }) {
+export function Vano({ children, className, altezza = ALTEZZA_VANO }: { children: ReactNode; className?: string; altezza?: number }) {
   return (
     <div className={cx("relative", className)}>
       <div
@@ -151,7 +151,7 @@ export function Asse() {
 export function ShelfRow({
   nome,
   children,
-  altezza = 196,
+  altezza = ALTEZZA_VANO,
   rifScorrimento,
   onTasto,
   className,

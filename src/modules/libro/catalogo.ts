@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeIsbn } from "@/modules/aggiungi/isbn";
+import { altezzaCm } from "./misure";
 import { CAMPI_LIBRO, type Libro, type LibroInput } from "./types";
 
 /**
@@ -93,7 +94,7 @@ function daVolume(item: VolumeGoogle, isbn13?: string): LibroInput | null {
     publisher: info.publisher ?? null,
     published_date: info.publishedDate ?? null,
     page_count: info.pageCount ?? null,
-    height_cm: info.dimensions?.height ? parseFloat(info.dimensions.height) || null : null,
+    height_cm: altezzaCm(info.dimensions?.height),
     language: info.language ?? null,
     categories: info.categories ?? [],
     cover_url: https(hd),

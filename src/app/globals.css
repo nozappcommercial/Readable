@@ -106,7 +106,7 @@
   --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-display: 2.5rem;   --text-display--line-height: 2.75rem;   --text-display--letter-spacing: -0.02em;
-  --text-h1: 2rem;          --text-h1--line-height: 2.375rem;       --text-h1--letter-spacing: -0.015em;
+  --text-h1: 1.625rem;      --text-h1--line-height: 2rem;           --text-h1--letter-spacing: -0.015em;
   --text-h2: 1.5rem;        --text-h2--line-height: 1.875rem;       --text-h2--letter-spacing: -0.01em;
   --text-h3: 1.25rem;       --text-h3--line-height: 1.625rem;
   --text-lettura: 1.1875rem;--text-lettura--line-height: 1.9375rem;
@@ -150,14 +150,17 @@
 [data-tema="argento"] {
   --font-serif: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
   --text-display: 2.8125rem; --text-display--line-height: 3.0625rem;
-  --text-h1: 2.25rem;        --text-h1--line-height: 2.625rem;
+  --text-h1: 1.875rem;       --text-h1--line-height: 2.25rem;
   --text-h2: 1.6875rem;      --text-h2--line-height: 2.0625rem;
   --text-h3: 1.375rem;       --text-h3--line-height: 1.75rem;
 }
 [data-tema="argento"] :is(.font-serif .italic, .font-serif.italic) { font-weight: 500; }
+/* Titolo sul dorso: 14,5 px (16 px in Argento, dove Cormorant ha la x più bassa), per la scala del dorso. */
+.titolo-dorso { font-size: calc(14.5px * var(--scala, 1)); letter-spacing: 0.01em; }
+[data-tema="argento"] .titolo-dorso { font-size: calc(16px * var(--scala, 1)); font-weight: 700; }
 [data-tema="eclissi"] {
   --font-serif: var(--font-bodoni), "Didot", Georgia, serif;
-  --text-h1: 1.9375rem;
+  --text-h1: 1.5625rem;
   --radius-m: 8px; --radius-lg: 12px;
 }
 [data-tema="eclissi"] :is(.font-serif, .font-serif *):is(.font-semibold, .font-bold) { font-weight: 500; }
