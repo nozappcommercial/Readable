@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Button, IconButton, cx } from "@/ui/Button";
 import { Card } from "@/ui/Varie";
-import { IconaAvviso, IconaChiudi } from "@/ui/icone";
+import { IconaAvanti, IconaAvviso, IconaCerca, IconaChiudi, IconaCodiceBarre, IconaTastiera } from "@/ui/icone";
 import { Segmented } from "@/ui/Segmented";
 import { cercaLibro } from "../actions";
 import { formattaIsbn, isbnValido, soloCifre } from "../isbn";
@@ -19,15 +19,18 @@ function haFotocamera() {
   return typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && window.matchMedia("(pointer: coarse)").matches;
 }
 
+const MODI: Modo[] = ["scansione", "isbn", "titolo"];
+
 /**
  * «Aggiungi un libro»: a pieno schermo su mobile (senza navigazione), dialogo di 560 px su desktop.
- * Schede «Scansiona» | «ISBN» | «Titolo» sincronizzate con ?modo=.
+ * Dal «+» (senza ?modo=) si sceglie prima il metodo: «Scansiona il codice a barre», «Inserisci l'ISBN»,
+ * «Cerca per titolo». Poi le schede «Scansiona» | «ISBN» | «Titolo», sincronizzate con ?modo=.
  */
 export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const richiesto = params.get("modo");
-  const [modo, setModo] = useState<Modo>(() => (richiesto === "scansione" || richiesto === "isbn" || richiesto === "titolo" ? richiesto : haFotocamera() ? "scansione" : "isbn"));
+  const [modo, setModo] = useState<Modo | null>(() => (MODI.includes(richiesto as Modo) ? (richiesto as Modo) : null));
   const [camera, setCamera] = useState<"spenta" | "attiva" | "negata">("spenta");
   // Mentre si cerca il libro, il motore dell'anteprima 3D si scarica in background.
   useEffect(() => quandoLibero(() => void precaricaScena()), []);
@@ -142,6 +145,8 @@ export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
               </Button>
             </div>
           </div>
+        ) : modo === null ? (
+          <SceltaMetodo fotocamera={haFotocamera()} onScegli={cambiaModo} />
         ) : (
           <>
             <Segmented
@@ -255,6 +260,46 @@ export function AggiungiLibro({ inModale }: { inModale?: boolean }) {
       {camera === "attiva" && modo === "scansione" && stato.fase === "pronto" && (
         <Scanner onLetto={onLetto} onChiudi={onChiudiCamera} onNegato={onNegato} />
       )}
+    </div>
+  );
+}
+
+/** Primo passo dopo il «+»: tre modi di cercare il libro. Su telefono la scansione è in cima ed evidenziata. */
+function SceltaMetodo({ fotocamera, onScegli }: { fotocamera: boolean; onScegli: (m: Modo) => void }) {
+  const opzioni: { modo: Modo; titolo: string; testo: string; icona: React.ReactNode }[] = [
+    { modo: "scansione", titolo: "Scansiona il codice a barre", testo: "Inquadra il retro del libro: è il modo più veloce.", icona: <IconaCodiceBarre size={24} /> },
+    { modo: "isbn", titolo: "Inserisci l'ISBN", testo: "Le 13 cifre sopra il codice a barre.", icona: <IconaTastiera size={24} /> },
+    { modo: "titolo", titolo: "Cerca per titolo", testo: "Titolo o autore, se non hai il libro sotto mano.", icona: <IconaCerca size={24} /> },
+  ];
+  return (
+    <div className="mt-6">
+      <h2 className="text-piccolo font-semibold text-inchiostro-2">Come vuoi cercarlo?</h2>
+      <ul className="mt-3 flex flex-col gap-3">
+        {opzioni.map((o, i) => {
+          const principale = fotocamera && i === 0;
+          return (
+            <li key={o.modo}>
+              <button
+                type="button"
+                onClick={() => onScegli(o.modo)}
+                className={cx(
+                  "flex min-h-[76px] w-full items-center gap-4 rounded-lg border px-4 py-3 text-left transition-colors duration-[150ms]",
+                  principale ? "border-ambra bg-ambra-tenue hover:bg-ambra-tenue/70" : "border-linea bg-carta-alta hover:bg-carta-bassa",
+                )}
+              >
+                <span className={cx("flex size-11 shrink-0 items-center justify-center rounded-full", principale ? "bg-ambra text-su-ambra" : "bg-carta-bassa text-inchiostro")}>
+                  {o.icona}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-inchiostro">{o.titolo}</span>
+                  <span className="mt-0.5 block text-piccolo text-inchiostro-2">{o.testo}</span>
+                </span>
+                <IconaAvanti size={20} className="shrink-0 text-inchiostro-3" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

@@ -230,6 +230,7 @@
   0%, 100% { transform: rotate(-6deg); }
   50% { transform: rotate(-2deg); }
 }
+@keyframes posa-dorso { from { opacity: 0; transform: translateY(-28px); } }
 @keyframes contorno-svanisce {
   0%, 77% { outline-color: var(--color-ambra); }
   100% { outline-color: transparent; }
@@ -260,6 +261,8 @@
 .anim-toast[data-uscita] { animation: toast-esce 260ms var(--ease-exit) both; }
 .disposizione { transition: transform 280ms var(--ease-standard), width 280ms var(--ease-standard), height 280ms var(--ease-standard); }
 .posa-pila { animation: posa-pila 320ms var(--ease-settle) both; }
+/* Scelta del posto: il dorso del libro scende nel varco mentre la copertina in mano svanisce. */
+.posa-dorso { animation: posa-dorso 380ms var(--ease-settle) 160ms both; }
 .giro-libro { transition: transform 200ms var(--ease-standard); }
 .pillola-scheda { transition: transform 280ms var(--ease-standard); }
 .etichetta-scheda { transition: color 280ms var(--ease-standard); }
@@ -526,7 +529,7 @@ html[data-riordina] .nav-desktop { display: none !important; }
   .avviso-tempo[data-uscita] { animation: velo-esce 120ms linear both !important; }
   .anim-entra > *, .anim-foglio, .anim-dialogo, .anim-toast, .anim-cala, .anim-passo-avanti, .anim-passo-indietro { animation-name: dissolvi !important; }
   .anim-foglio[data-uscita], .anim-dialogo[data-uscita], .anim-toast[data-uscita], .anim-cala[data-uscita] { animation-name: velo-esce !important; }
-  .anim-barra, .anim-colonna, .anim-stella { animation: none !important; }
+  .anim-barra, .anim-colonna, .anim-stella, .posa-dorso { animation: none !important; }
   .anim-solleva, .anim-pulsa, .anim-mano, .anim-respira, .anim-rimbalzo, .anim-scansione, .scheletro, .anim-sorge { animation: none !important; }
   .interruttore-luna, .interruttore-luna::before, .interruttore-luna-pomello, .interruttore-luna-ombra { transition: none !important; }
   .barra-voce, .barra-voce-nome, .barra-voce-nome > .lbl { transition: none !important; }
