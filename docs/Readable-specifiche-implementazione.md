@@ -88,7 +88,7 @@ Con `prefers-reduced-motion: reduce` spostamenti e rotazioni diventano dissolven
 | Libro in mano (`anim-mano`) | mentre si trascina | segue il dito; a riposo leggero ondeggiamento ±4° |
 | Dorso sollevato (`anim-solleva`) | modalità riordina, dorso preso | rotazione −7°↔−3°, translateY 0↔−8 px, 2 s |
 | Punto d'inserimento (`anim-pulsa`) | durante il trascinamento | alone ambra‑tenue da 4 a 9 px, 1,6 s |
-| Libro che si posa (anime.js, `src/ui/animazioni/scaffale.ts`, caricato da `caricaScaffale`) | «Metti qui», rilascio dopo il trascinamento (molla al posto del FLIP con `ease-settle`), arrivo in libreria | §10.2 |
+| Libro che si posa (anime.js, `src/ui/animazioni/scaffale.ts`, caricato da `caricaScaffale`) | «Metti qui», rilascio dopo il trascinamento (il libro scende nel varco e ci resta), arrivo in libreria | §10.2 |
 | Linea di scansione (`anim-scansione`) | fotocamera attiva | dall'alto in basso del mirino, 1,6 s alternata, continua |
 | Spinner (`anim-gira`) | pulsante in caricamento | rotazione 0,9 s lineare, continua |
 | Stelle (`anim-stella`) | tocco su un voto | la stella scelta e le precedenti fanno scale .6→1, 300 ms `ease-settle`, sfasate di 90 ms |
@@ -487,7 +487,7 @@ LibraryPage
   - trascinando sopra un altro scaffale lo si seleziona.
 - **Conferma («Metti qui»):**
   - un'unica azione server: insert di `libro_utente` (stato, `scaffale_id`, `posizione`, più `data_inizio = oggi` se Sto leggendo, o `data_fine = oggi` se Letto) e rinumerazione delle posizioni;
-  - mentre si salva, il libro in mano scende nel varco (anime.js, `posaNelVarco` in `src/ui/animazioni/scaffale.ts`): il varco si allarga con una molla fino allo spessore del dorso, la copertina si raddrizza (da −6° a 0°), sale di 10 px e poi scende stringendosi alla misura del dorso (molla, circa 600 ms); se il salvataggio fallisce torna in mano con una molla e compare il toast d'errore;
+  - il libro scende nel varco (anime.js, `posaNelVarco` in `src/ui/animazioni/scaffale.ts`): il varco si allarga con una molla fino allo spessore del dorso, la copertina si raddrizza (da −6° a 0°) e scende stringendosi alla misura del dorso. Succede **al rilascio di un trascinamento** (dal punto in cui l'hai lasciato, molla di 480 ms) e lì il libro resta; se non è già nel varco succede premendo «Metti qui» (sale di 10 px e scende, circa 600 ms), mentre si salva. Se il varco cambia (frecce, tocco su un dorso, altro scaffale), se la finestra cambia misura o se si riprende il libro, torna in mano sopra il varco; anche se il salvataggio fallisce torna in mano, con il toast d'errore. Con «riduci movimento» il libro va nel varco senza movimento. Annuncio al rilascio: «Posato in posizione {n} di {totale} su {scaffale}. Premi «Metti qui» per confermare.»;
   - poi si naviga a `/libreria?evidenzia={id}`;
   - nessun salvataggio prima di questo momento: «Indietro» e «Chiudi» non lasciano dati a metà.
 - **Arrivo in libreria:**
