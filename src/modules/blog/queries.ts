@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Articolo, ArticoloSintesi, LibroCitato } from "./types";
+import type { Articolo, ArticoloSintesi, Commento, LibroCitato } from "./types";
 
 const CAMPI = "id, slug, title, excerpt, content, cover_url, author_name, tags, published_at";
 export const PER_PAGINA = 12;
@@ -60,4 +60,16 @@ export async function libriCitati(ids: string[], isbn: string[], utente: string 
       const ib = ordine.findIndex((x) => x === b.isbn13 || x === b.id);
       return ia - ib;
     });
+}
+
+/** Commenti di un articolo pubblicato, dal più vecchio, e chi legge (per mostrare «Elimina» sui suoi o a tutti se admin). */
+export async function getCommenti(postId: string): Promise<{ commenti: Commento[]; utente: string | null; admin: boolean }> {
+  const supabase = await createClient();
+  const utente = await utenteVeloce();
+  const [{ data, error }, ruolo] = await Promise.all([
+    supabase.from("post_comments").select("id, user_id, author_name, author_staff, body, created_at").eq("post_id", postId).order("created_at", { ascending: true }).limit(200),
+    utente ? supabase.from("profiles").select("role").eq("id", utente).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  if (error) throw error;
+  return { commenti: (data ?? []) as Commento[], utente, admin: ruolo.data?.role === "admin" };
 }
