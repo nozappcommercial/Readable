@@ -1,7 +1,7 @@
 import { Annuncio, Skeleton } from "@/ui/Varie";
 import { Asse } from "@/ui/Scaffale";
 
-const ALTEZZE = [164, 178, 146, 188, 168, 156, 182, 140, 176, 162];
+const ALTEZZE = [196, 212, 174, 224, 200, 186, 216, 166, 210, 192];
 
 /** Scheletro: titolo, chip, card e due scaffali con dorsi di altezze diverse. */
 export function ScheletroLibreria() {
@@ -19,9 +19,9 @@ export function ScheletroLibreria() {
       {[0, 1].map((s) => (
         <div key={s} className="mt-10">
           <Skeleton className="mb-3 h-6 w-40" />
-          <div className="flex min-h-[232px] items-end gap-[3px] rounded-t-m bg-parete px-4 pt-5">
+          <div className="flex min-h-[280px] items-end gap-[3px] rounded-t-m bg-parete px-4 pt-5">
             {ALTEZZE.map((h, i) => (
-              <Skeleton key={i} className="rounded-b-none rounded-t-[2px]" style={{ height: h - s * 8, width: 24 + ((i * 7) % 18) }} />
+              <Skeleton key={i} className="rounded-b-none rounded-t-[2px]" style={{ height: h - s * 8, width: 28 + ((i * 7) % 20) }} />
             ))}
           </div>
           <Asse />

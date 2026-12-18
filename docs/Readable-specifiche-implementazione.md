@@ -325,6 +325,7 @@ Spaziature: si usa la scala standard di Tailwind, a base 4 (`1`=4 px … `18`=72
 - **Responsive:** da 1024 px «Libri citati» è una colonna a destra (flex 1 1 300, sticky top 24); sotto, va in coda all'articolo. Le card citate nel testo restano sempre.
 - **Accessibilità:** `<article>`, gerarchia H1/H2 corretta, `alt` sulla copertina dal titolo dell'articolo.
 - **Modelli di prova · `/blog/modello` e `/blog/modello/[tipo]`:** solo editor e admin (link «Modelli di pagina» nella redazione), `noindex`, mai nel database né nell'elenco del blog. Quattro modelli in `src/modules/blog/modelli.ts` per controllare spazi e a capo in tutti i temi: «Completo» (copertina, sommario, H2/H3, elenchi puntati e numerati, citazione, link, tre libri citati di cui uno nel testo), «Titolo lunghissimo» (titolo, sommario e indirizzo senza spazi molto lunghi, senza copertina), «Breve» (due paragrafi), «Molti libri citati» (uno senza copertina e con titolo lungo).
+- **Articoli di prova pubblicati · `supabase/prova/articoli-prova.sql`:** script da eseguire a mano nell'SQL Editor (non è una migrazione). Pubblica sei articoli con slug `prova-…` (lista con due libri citati, classici, fantascienza, gialli senza copertina, saggistica, nota breve senza sommario né copertina), con tag presi da `GENERI` dell'onboarding, così compaiono nell'elenco del Blog, nei filtri per genere e in Consigli. Rieseguibile (`on conflict (slug) do update`); si tolgono con `delete from public.posts where slug like 'prova-%';`. I libri citati compaiono solo se il loro ISBN è già nel catalogo.
 
 ## 7. Onboarding · `/onboarding`
 
@@ -363,8 +364,8 @@ LibraryPage
 
 - **Dati:** `scaffale` (ordine) + `libro_utente` (scaffale, posizione, stato) + `libro` (titolo, autori, pagine, altezza_cm, copertina/miniatura per il colore) + sessioni del libro in lettura (pagina attuale).
 - **Dorsi (vista 2.5D, solo CSS, niente WebGL):**
-  - altezza px = `altezza_cm × 8,4` (21 cm se manca o è fuori da 10–35 cm; 21 cm → 176 px). L'altezza arriva da Google Books (`dimensions.height` in cm, mm o pollici, letta da `altezzaCm` in `src/modules/libro/misure.ts`) o, se manca, da Open Library (`physical_dimensions` dell'edizione, `altezzaDaDimensioni`). Per i libri già salvati senza altezza, la libreria a pagina ferma chiama `completaAltezze` (6 libri per volta, al massimo 5 giri per visita): ogni libro cercato è segnato in `books.height_checked_at` (migrazione `20261219000000_altezze_libri.sql`), anche se le fonti non hanno la misura; se nessuna fonte risponde si riprova alla visita dopo. Quando trova altezze nuove la pagina si aggiorna;
-  - larghezza px = `clamp(24, 8 + pagine × 0,06, 64)`; senza `pagine` vale 200. Il vano è alto 232 px (`ALTEZZA_VANO`: libri in piedi fino a 25 cm) e una pila non supera 212 px (`ALTEZZA_RIPIANO`);
+  - altezza px = `altezza_cm × 10` (21 cm se manca o è fuori da 10–35 cm; 21 cm → 210 px). L'altezza arriva da Google Books (`dimensions.height` in cm, mm o pollici, letta da `altezzaCm` in `src/modules/libro/misure.ts`) o, se manca, da Open Library (`physical_dimensions` dell'edizione, `altezzaDaDimensioni`). Per i libri già salvati senza altezza, la libreria a pagina ferma chiama `completaAltezze` (6 libri per volta, al massimo 5 giri per visita): ogni libro cercato è segnato in `books.height_checked_at` (migrazione `20261219000000_altezze_libri.sql`), anche se le fonti non hanno la misura; se nessuna fonte risponde si riprova alla visita dopo. Quando trova altezze nuove la pagina si aggiorna;
+  - larghezza px = `clamp(28, 10 + pagine × 0,07, 76)`; senza `pagine` vale 200. Il vano è alto 280 px (`ALTEZZA_VANO`: libri in piedi fino a 26 cm) e una pila non supera 260 px (`ALTEZZA_RIPIANO`);
   - colore: il dominante della copertina (§20), altrimenti `tinta-N`; testo chiaro o scuro per ≥ 4,5:1;
   - contenuto: titolo serif 600 14,5 px (16 px bold in Argento, classe `.titolo-dorso`, scalato con `--scala`), troncato con ellissi, e cognome del primo autore in maiuscoletto 10 px. `writing-mode: vertical-rl; transform: rotate(180deg)` (dal basso verso l'alto);
   - resa: ombre interne per il volume, ombra 0 1px; fila senza prospettiva (una `rotateX` deformerebbe i libri inclinati in trapezi: devono restare rettangoli appoggiati); parete del vano con gradiente e ombre interne; asse di legno alto 14 px con ombra sotto;
@@ -380,7 +381,7 @@ LibraryPage
 
   | Disposizione | Valore | Resa |
   |---|---|---|
-  | In piedi | `verticale` | dorso alto `altezza_cm × 8,4` px, largo `clamp(24, 8 + pagine × 0,06, 64)` px |
+  | In piedi | `verticale` | dorso alto `altezza_cm × 10` px, largo `clamp(28, 10 + pagine × 0,07, 76)` px |
   | Inclinato | `inclinato` | dorso ruotato tra 8° e 16° (default 12°) verso sinistra o destra, perno sullo spigolo in basso dal lato in cui pende; occupa `w·cos θ + h·sin θ` |
   | Sdraiato | `sdraiato` | disteso sull'asse: largo quanto l'altezza del libro, alto quanto lo spessore; testo orizzontale (titolo a sinistra, cognome a destra) |
   | In pila | `pila` | 2–6 libri sdraiati uno sull'altro, sfalsamento fisso ±2–6 px per pila, altezza totale ≤ 178 px; **un solo posto** sullo scaffale |
@@ -413,7 +414,7 @@ LibraryPage
   - errore: «Non riusciamo ad aprire la libreria» / «Sembra che la connessione si sia interrotta. I tuoi libri sono al sicuro: riprova tra poco.» + «Riprova».
 - **Responsive:**
   - < 768 px: `BarraNav` in basso (Libreria attiva); < 1024 px NowReadingCard sotto la toolbar;
-  - ≥ 768 px: `NavDesktop` (logo in alto, pillola al centro, profilo in basso, tutti fissi a sinistra); il contenuto ha `padding-left: 112px` (24 + 64 + 24) e `padding-top: 72px` (parte sotto il logo), circa 150 px di larghezza in più rispetto alla vecchia barra laterale; ≥ 1024 px: H1 come su mobile (token `text-h1`: 26/32, 30/36 in Argento, 25 in Eclissi), filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» (`DodiciLune`, «Vedi le statistiche»), senza spazio extra in alto;
+  - ≥ 768 px: `NavDesktop` (logo in alto, pillola al centro, profilo in basso, tutti fissi a sinistra); il contenuto ha `padding-left: 112px` (24 + 64 + 24) e `padding-top: 72px` (parte sotto il logo), circa 150 px di larghezza in più rispetto alla vecchia barra laterale; ≥ 1024 px: H1 come su mobile (token `text-h1`: 26/32, 30/36 in Argento, 25 in Eclissi) con «{n} libri · {n} scaffali» sulla stessa riga (allineati alla linea di base), filtri a 16 px sotto e scaffali a 24 px dai filtri, filtri e selettore sulla stessa riga, «Nuovo scaffale» e «Riordina» in alto a destra, colonna destra 280–340 px con «Sto leggendo» (tutte le card in lettura) e la scheda «Obiettivo {anno}» (`DodiciLune`, «Vedi le statistiche»), senza spazio extra in alto;
   - le file degli scaffali usano tutta la larghezza disponibile.
 - **Accessibilità:** ogni scaffale è una `section` con `aria-label="Scaffale {nome}"`; i dorsi sono `<button>` con nome «{titolo}, {autore}[, sto leggendo]»; frecce ←/→ tra i dorsi della stessa fila (roving tabindex), Invio apre.
 

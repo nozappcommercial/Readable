@@ -376,7 +376,7 @@ export function Posizionamento({
               }}
             >
               <div ref={fila} onScroll={misura} className="senza-barra overflow-x-auto overscroll-x-contain">
-                <div className="flex min-h-[232px] w-max min-w-full items-end px-4 pt-5">
+                <div className="flex min-h-[280px] w-max min-w-full items-end px-4 pt-5">
                   {elementi.map((item, i) => (
                     <span key={item.id} className="flex items-end">
                       {i === pos && <Varco rif={varco} />}
@@ -460,7 +460,7 @@ function Varco({ rif }: { rif: React.RefObject<HTMLSpanElement | null> }) {
     <span
       ref={rif}
       aria-hidden="true"
-      className="anim-pulsa mx-[15px] h-[170px] w-[3px] shrink-0 self-end rounded-full bg-ambra"
+      className="anim-pulsa mx-[15px] h-[200px] w-[3px] shrink-0 self-end rounded-full bg-ambra"
     />
   );
 }
