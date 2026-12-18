@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransitio
 import { IconButton, cx } from "@/ui/Button";
 import { BookCover } from "@/ui/Copertine";
 import { IconaAvanti, IconaIndietro } from "@/ui/icone";
-import { Asse, misureDorso } from "@/ui/Scaffale";
+import { Asse, BookSpine } from "@/ui/Scaffale";
 import { caricaScaffale, movimentoRidotto } from "@/ui/animazioni/caricaScaffale";
 import { ElementoScaffale } from "@/ui/Disposizioni";
 import { costruisciElementi } from "@/modules/libreria/elementi";
@@ -243,8 +243,7 @@ export function Posizionamento({
     try {
       const m = await caricaScaffale();
       setPosando(true);
-      const { larghezza, altezza } = misureDorso(libro);
-      corsa.current = m.posaNelVarco(el, v, { larghezza, altezza }, { da, ridotto: movimentoRidotto() });
+      corsa.current = m.posaNelVarco(el, v, { da, ridotto: movimentoRidotto() });
       return corsa.current;
     } catch {
       return null;
@@ -379,7 +378,7 @@ export function Posizionamento({
                 <div className="flex min-h-[280px] w-max min-w-full items-end px-4 pt-5">
                   {elementi.map((item, i) => (
                     <span key={item.id} className="flex items-end">
-                      {i === pos && <Varco rif={varco} />}
+                      {i === pos && <Varco rif={varco} libro={posando ? libro : null} />}
                       <ElementoScaffale
                         data-dorso=""
                         item={item}
@@ -391,7 +390,7 @@ export function Posizionamento({
                       />
                     </span>
                   ))}
-                  {pos >= n && <Varco rif={varco} />}
+                  {pos >= n && <Varco rif={varco} libro={posando ? libro : null} />}
                 </div>
               </div>
               {lati.sinistra && (
@@ -455,13 +454,14 @@ export function Posizionamento({
   );
 }
 
-function Varco({ rif }: { rif: React.RefObject<HTMLSpanElement | null> }) {
-  return (
-    <span
-      ref={rif}
-      aria-hidden="true"
-      className="anim-pulsa mx-[15px] h-[200px] w-[3px] shrink-0 self-end rounded-full bg-ambra"
-    />
-  );
+/** Punto d'inserimento: una barretta ambra che pulsa; con il libro posato, il suo dorso vero che scende al suo posto. */
+function Varco({ rif, libro }: { rif: React.RefObject<HTMLSpanElement | null>; libro: LibroVisuale | null }) {
+  if (libro) {
+    return (
+      <span ref={rif} aria-hidden="true" className="mx-[1.5px] flex shrink-0 self-end">
+        <BookSpine libro={libro} statico className="posa-dorso" />
+      </span>
+    );
+  }
+  return <span ref={rif} aria-hidden="true" className="anim-pulsa mx-[15px] h-[200px] w-[3px] shrink-0 self-end rounded-full bg-ambra" />;
 }
-

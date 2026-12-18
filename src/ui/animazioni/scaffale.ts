@@ -69,15 +69,14 @@ function spingiVicini(p: HTMLElement, delay: number) {
 }
 
 /**
- * Scelta del posto: il varco si allarga quanto il dorso, la copertina in mano si raddrizza e scende
- * nel varco stringendosi fino alla misura del dorso, e lì resta. `da`: spostamento attuale del libro
- * (al rilascio di un trascinamento parte da dove l'hai lasciato, senza il piccolo sollevamento).
- * `ridotto`: nessun movimento, il libro è subito nel varco. `annulla` lo rimette in mano.
+ * Scelta del posto: la copertina in mano scende verso il varco rimpicciolendosi e svanisce, mentre nel varco
+ * compare il dorso vero (lo disegna `Posizionamento`, con la classe `posa-dorso`). La copertina non viene mai
+ * deformata. `da`: spostamento attuale (al rilascio parte da dove l'hai lasciata). `ridotto`: niente movimento.
+ * `annulla` la rimette in mano.
  */
 export function posaNelVarco(
   libro: HTMLElement,
   varco: HTMLElement,
-  dorso: { larghezza: number; altezza: number },
   { da, ridotto = false }: { da?: { x: number; y: number }; ridotto?: boolean } = {},
 ) {
   // Misure senza la trasformazione in corso: il punto d'arrivo è relativo alla posizione di base.
@@ -86,36 +85,24 @@ export function posaNelVarco(
   const rl = libro.getBoundingClientRect();
   libro.style.transform = prima;
   const rv = varco.getBoundingClientRect();
-  // Il varco si allarga: il suo centro resta dov'è, il fondo coincide con l'asse.
   const arrivo = {
     translateX: rv.left + rv.width / 2 - (rl.left + rl.width / 2),
-    translateY: rv.bottom - rl.bottom,
-    scaleX: dorso.larghezza / rl.width,
-    scaleY: dorso.altezza / rl.height,
+    translateY: rv.bottom - rl.bottom - 24,
   };
   libro.style.transformOrigin = "bottom center";
   const t = (ms: number) => (ridotto ? 0 : ms);
-  const varcoAperto = animate(varco, { width: dorso.larghezza, marginLeft: 4, marginRight: 4, duration: t(420), ease: molla(0.2, 420) });
-  const discesa = da
-    ? animate(libro, {
-        translateX: [da.x, arrivo.translateX],
-        translateY: [da.y, arrivo.translateY],
-        scaleX: arrivo.scaleX,
-        scaleY: arrivo.scaleY,
-        duration: t(480),
-        ease: molla(0.3, 480),
-      })
-    : animate(libro, {
-        keyframes: [
-          { translateY: -10, duration: t(160), ease: "outQuad" },
-          { ...arrivo, duration: t(460), ease: molla(0.28, 460) },
-        ],
-      });
+  const discesa = animate(libro, {
+    translateX: da ? [da.x, arrivo.translateX] : arrivo.translateX,
+    translateY: da ? [da.y, arrivo.translateY] : arrivo.translateY,
+    scale: 0.55,
+    duration: t(380),
+    ease: "outQuad",
+  });
+  const dissolvenza = animate(libro, { opacity: 0, duration: t(200), delay: t(200), ease: "linear" });
   return {
-    fatto: Promise.all([varcoAperto.then(() => undefined), discesa.then(() => undefined)]),
+    fatto: Promise.all([discesa.then(() => undefined), dissolvenza.then(() => undefined)]),
     annulla() {
-      animate(libro, { translateX: 0, translateY: 0, scaleX: 1, scaleY: 1, duration: t(380), ease: molla(0.3, 380) });
-      animate(varco, { width: 3, marginLeft: 15, marginRight: 15, duration: t(300), ease: molla(0.2, 300) });
+      animate(libro, { translateX: 0, translateY: 0, scale: 1, opacity: 1, duration: t(380), ease: molla(0.3, 380) });
     },
   };
 }
