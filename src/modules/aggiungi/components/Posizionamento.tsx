@@ -61,8 +61,9 @@ export function Posizionamento({
   const libroInMano = useRef<HTMLDivElement>(null);
   const rilascio = useRef<DOMRect | null>(null);
   const autoscroll = useRef<{ raf: number; v: number }>({ raf: 0, v: 0 });
-  // «Metti qui»: il libro scende nel varco (anime.js) mentre si salva.
+  // Il libro è nel varco (dopo il rilascio o «Metti qui»): non oscilla più e non segue il varco con la transizione.
   const [posando, setPosando] = useState(false);
+  const corsa = useRef<{ fatto: Promise<unknown>; annulla: () => void } | null>(null);
 
   useEffect(() => {
     metti.current?.focus();
@@ -139,7 +140,9 @@ export function Posizionamento({
     if (e.button !== 0) return;
     // Niente selezione di testo e niente trascinamento nativo della copertina (in Safari si mangia il rilascio).
     e.preventDefault();
+    if (pending) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    rimettiInMano();
     setTrascina({ x: e.clientX, y: e.clientY });
     autoscroll.current.raf = requestAnimationFrame(ciclo);
   }
@@ -169,28 +172,50 @@ export function Posizionamento({
     cancelAnimationFrame(autoscroll.current.raf);
     autoscroll.current.v = 0;
     setTrascina(null);
-    setAnnuncio(`Posizione ${pos + 1} di ${n + 1} su ${scaffale.name}.`);
+    setAnnuncio(`Posato in posizione ${pos + 1} di ${n + 1} su ${scaffale.name}. Premi «Metti qui» per confermare.`);
   }
   const lasciaRef = useRef(lascia);
+  const posaRef = useRef(posa);
+  const rimettiRef = useRef(rimettiInMano);
   useLayoutEffect(() => {
     lasciaRef.current = lascia;
+    posaRef.current = posa;
+    rimettiRef.current = rimettiInMano;
   });
 
-  // Al rilascio il libro scivola dal punto in cui l'hai lasciato al varco (FLIP).
+  // Al rilascio il libro scende nel varco dal punto in cui l'hai lasciato, e lì resta finché non lo riprendi.
   useLayoutEffect(() => {
     const da = rilascio.current, el = libroInMano.current;
     rilascio.current = null;
-    if (trascina || !da || !el || movimentoRidotto()) return;
+    if (trascina || !da || !el) return;
+    // Niente transizione su `left` mentre il libro va nel varco: le misure devono essere quelle finali.
+    el.style.transition = "none";
     const a = el.getBoundingClientRect();
     const dx = da.left - a.left, dy = da.top - a.top;
     // Fino all'arrivo di anime.js il libro resta dove l'hai lasciato (nessun salto).
-    el.style.transform = `translate(${dx}px, ${dy}px)`;
-    caricaScaffale()
-      .then((m) => m.tornaSopraIlVarco(el, dx, dy))
-      .catch(() => {
-        el.style.transform = "";
-      });
+    if (!movimentoRidotto()) el.style.transform = `translate(${dx}px, ${dy}px)`;
+    void posaRef.current({ x: dx, y: dy }).then((c) => {
+      if (!c) el.style.transform = "";
+    });
   }, [trascina]);
+
+  // Se la finestra cambia misura, il punto d'arrivo non vale più: il libro torna in mano sopra il varco.
+  useEffect(() => {
+    const ridimensiona = () => {
+      rimettiRef.current();
+      misura();
+    };
+    window.addEventListener("resize", ridimensiona);
+    return () => window.removeEventListener("resize", ridimensiona);
+  }, [misura]);
+
+  // Se il varco cambia (frecce, tocco su un dorso, altro scaffale) il libro torna in mano sopra il nuovo punto.
+  const ultimo = useRef({ pos, scelto });
+  useEffect(() => {
+    if (ultimo.current.pos === pos && ultimo.current.scelto === scelto) return;
+    ultimo.current = { pos, scelto };
+    if (!trascina) rimettiRef.current();
+  }, [pos, scelto, trascina]);
 
   // Rete di sicurezza: se il rilascio non arriva al libro (cattura persa), chiude comunque il trascinamento.
   useEffect(() => {
@@ -207,41 +232,48 @@ export function Posizionamento({
   }, [trascina]);
 
   // ---------- Conferma ----------
-  /** Avvia la discesa nel varco; restituisce l'attesa della fine e come rimettere il libro in mano. */
-  async function posa() {
+  /**
+   * Porta il libro nel varco (anime.js) e restituisce la corsa: `fatto` a fine movimento, `annulla` per
+   * rimetterlo in mano. Se è già nel varco restituisce la corsa in atto. null se anime.js non si scarica.
+   */
+  async function posa(da?: { x: number; y: number }) {
+    if (corsa.current) return corsa.current;
     const el = libroInMano.current, v = varco.current;
-    if (!el || !v || movimentoRidotto()) return null;
+    if (!el || !v) return null;
     try {
       const m = await caricaScaffale();
       setPosando(true);
       const { larghezza, altezza } = misureDorso(libro);
-      const corsa = m.posaNelVarco(el, v, { larghezza, altezza });
-      return {
-        fatto: corsa.fatto,
-        annulla: () => {
-          setPosando(false);
-          corsa.annulla();
-        },
-      };
+      corsa.current = m.posaNelVarco(el, v, { larghezza, altezza }, { da, ridotto: movimentoRidotto() });
+      return corsa.current;
     } catch {
       return null;
     }
+  }
+
+  function rimettiInMano() {
+    const c = corsa.current;
+    if (!c) return;
+    corsa.current = null;
+    setPosando(false);
+    c.annulla();
+    if (libroInMano.current) libroInMano.current.style.transition = "";
   }
 
   function conferma() {
     start(async () => {
       const discesa = posa();
       if (modalita.tipo === "aggiungi") {
-        const [r, corsa] = await Promise.all([
+        const [r, c] = await Promise.all([
           mettiSulloScaffale({ bookId: modalita.bookId, stato: modalita.stato, scaffaleId: scaffale.id, posizione: pos + 1 }),
           discesa,
         ]);
         if (!r.ok) {
-          corsa?.annulla();
+          rimettiInMano();
           toast({ testo: r.errore, tipo: "errore", azione: { etichetta: "Riprova", onClick: conferma } });
           return;
         }
-        await corsa?.fatto;
+        await c?.fatto;
         try {
           localStorage.setItem("readable.libriAggiunti", String(Number(localStorage.getItem("readable.libriAggiunti") ?? 0) + 1));
           window.dispatchEvent(new Event("readable:libro-aggiunto"));
@@ -258,13 +290,13 @@ export function Posizionamento({
         });
         router.push(`/libreria?evidenzia=${r.id}`);
       } else {
-        const [r, corsa] = await Promise.all([spostaLibro(modalita.libroUtenteId, scaffale.id, pos + 1), discesa]);
+        const [r, c] = await Promise.all([spostaLibro(modalita.libroUtenteId, scaffale.id, pos + 1), discesa]);
         if (!r.ok) {
-          corsa?.annulla();
+          rimettiInMano();
           toast({ testo: "Non siamo riusciti a mettere il libro sullo scaffale. Riprova.", tipo: "errore", azione: { etichetta: "Riprova", onClick: conferma } });
           return;
         }
-        await corsa?.fatto;
+        await c?.fatto;
         toast({ testo: `"${libro.title}" è su ${scaffale.name}` });
         router.push(`/libreria?evidenzia=${modalita.libroUtenteId}`);
       }
@@ -318,7 +350,7 @@ export function Posizionamento({
                 className={cx(
                   "absolute z-20 w-24 cursor-grab touch-none select-none active:cursor-grabbing",
                   !trascina && !posando && "transition-[left] duration-[200ms] ease-[var(--ease-standard)]",
-                  posando && "pointer-events-none",
+                  pending && "pointer-events-none",
                 )}
                 style={
                   trascina
