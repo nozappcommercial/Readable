@@ -15,3 +15,18 @@ export type LibroCitato = {
 };
 
 export type Articolo = ArticoloSintesi & { book_ids: string[] };
+
+export type Commento = {
+  id: string;
+  user_id: string;
+  author_name: string;
+  /** L'autore è della redazione (editor o admin) quando ha scritto. */
+  author_staff: boolean;
+  body: string;
+  created_at: string;
+};
+
+export type EsitoCommento = { ok: true } | { ok: false; errore: string };
+
+/** Lunghezza massima di un commento (la stessa del vincolo nel database). */
+export const MAX_COMMENTO = 1000;

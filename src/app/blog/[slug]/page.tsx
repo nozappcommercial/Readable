@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getArticolo, libriCitati, utenteVeloce } from "@/modules/blog/queries";
 import { isbnCitati } from "@/modules/blog/html";
 import { VistaArticolo } from "@/modules/blog/components/VistaArticolo";
+import { ScheletroCommenti, SezioneCommenti } from "@/modules/blog/components/Commenti";
 import { ConfineErrore } from "@/ui/Errore";
 import { IconaIndietro } from "@/ui/icone";
 import { Annuncio, Skeleton } from "@/ui/Varie";
@@ -21,7 +22,16 @@ async function Articolo({ params }: PageProps<"/blog/[slug]">) {
   if (!a) notFound();
   const isbn = isbnCitati(a.content);
   const libri = await libriCitati(a.book_ids ?? [], isbn, utente);
-  return <VistaArticolo articolo={a} libri={libri} autenticato={!!utente} />;
+  return (
+    <>
+      <VistaArticolo articolo={a} libri={libri} autenticato={!!utente} />
+      <ConfineErrore titolo="I commenti non si sono caricati" testo="Controlla la connessione e riprova.">
+        <Suspense fallback={<ScheletroCommenti />}>
+          <SezioneCommenti postId={a.id} slug={a.slug} />
+        </Suspense>
+      </ConfineErrore>
+    </>
+  );
 }
 
 function Scheletro() {
