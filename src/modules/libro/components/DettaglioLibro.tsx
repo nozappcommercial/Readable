@@ -60,7 +60,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
 
   // Mobile: il palco arriva ai bordi. Da 768 px resta nel contenuto, accanto alla navigazione e sotto il logo.
   return (
-    <div className="-mx-4 -mt-[calc(52px+env(safe-area-inset-top))] md:m-0 lg:flex lg:items-start lg:gap-2">
+    <div className="-mx-4 -mt-[calc(var(--alto-mobile)+env(safe-area-inset-top))] md:m-0 lg:flex lg:items-start lg:gap-2">
       {/* Palco */}
       <div className="relative h-[400px] bg-carta-bassa md:h-[460px] md:overflow-hidden md:rounded-lg lg:sticky lg:top-[72px] lg:h-[calc(100vh-96px)] lg:w-[45%]">
         <ViewTransition name={`libro-${dati.id}`}>

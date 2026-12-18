@@ -7,6 +7,9 @@
  * I valori grezzi (--carta, --ambra…) cambiano per tema; Tailwind li legge da @theme (--color-*).
  * Predefinito (e senza attributi): Raccolto · Luna chiara, l'attuale «Carta & Ambra».
  */
+/* Spazio sopra il titolo delle pagine su mobile (sotto la barra di stato): `GuscioApp`, angolo, dettaglio libro. */
+:root { --alto-mobile: 84px; --angolo-mobile: calc(var(--alto-mobile) - 6px); }
+
 :root,
 [data-tema="raccolto"][data-luna="chiara"] {
   --carta: #f8f3ea; --carta-alta: #fffdf8; --carta-bassa: #efe6d6;
