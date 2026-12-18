@@ -62,7 +62,7 @@ export function DettaglioLibro({ dati }: { dati: Dati }) {
   return (
     <div className="-mx-4 -mt-[calc(52px+env(safe-area-inset-top))] md:m-0 lg:flex lg:items-start lg:gap-2">
       {/* Palco */}
-      <div className="relative h-[400px] bg-carta-bassa md:h-[460px] md:overflow-hidden md:rounded-lg lg:sticky lg:top-[104px] lg:h-[calc(100vh-128px)] lg:w-[45%]">
+      <div className="relative h-[400px] bg-carta-bassa md:h-[460px] md:overflow-hidden md:rounded-lg lg:sticky lg:top-[72px] lg:h-[calc(100vh-96px)] lg:w-[45%]">
         <ViewTransition name={`libro-${dati.id}`}>
           <div className="size-full">
             <BookModel3D libro={{ ...libro }} modalita="dettaglio" altezza2D={260} />

@@ -38,5 +38,5 @@ export function NavRedazioneDesktop({ profilo, admin, coda }: { profilo: DatiPro
 export function MainRedazione({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const editor = editorRedazione(path);
-  return <main className={editor ? "px-4 py-6 md:px-10 md:py-8" : "px-4 py-6 md:pb-12 md:pl-[112px] md:pr-10 md:pt-[104px]"}>{children}</main>;
+  return <main className={editor ? "px-4 py-6 md:px-10 md:py-8" : "px-4 py-6 md:pb-12 md:pl-[112px] md:pr-10 md:pt-[72px]"}>{children}</main>;
 }

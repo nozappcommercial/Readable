@@ -151,7 +151,7 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
       <div className="anim-entra min-w-0 flex-1">
         <header className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="spazio-angolo font-serif text-h1 font-semibold lg:text-[40px] lg:leading-[46px]">La tua libreria</h1>
+            <h1 className="spazio-angolo font-serif text-h1 font-semibold">La tua libreria</h1>
             <p className="mt-1 text-piccolo text-inchiostro-2 tabular">{sottotitolo}</p>
           </div>
           {!vuota && (
