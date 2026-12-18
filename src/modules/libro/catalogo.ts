@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeIsbn } from "@/modules/aggiungi/isbn";
-import { altezzaCm } from "./misure";
+import { altezzaCm, altezzaDaDimensioni } from "./misure";
 import { CAMPI_LIBRO, type Libro, type LibroInput } from "./types";
 
 /**
@@ -33,6 +33,7 @@ export async function cercaIsbnFuori(isbn13: string): Promise<EsitoRicerca> {
       libro.cover_url = await copertinaOpenLibrary(isbn13);
     } catch {}
   }
+  if (!libro.height_cm) libro.height_cm = await altezzaOpenLibrary(isbn13);
   return { libro };
 }
 
@@ -138,6 +139,36 @@ async function daOpenLibrary(isbn13: string): Promise<LibroInput | null> {
     description: null,
     source: "open_library",
   };
+}
+
+/** Altezza dalla scheda dell'edizione su Open Library (`physical_dimensions`); null se manca o non risponde. */
+async function altezzaOpenLibrary(isbn13: string): Promise<number | null> {
+  try {
+    const res = await fetch(`https://openlibrary.org/isbn/${isbn13}.json`, { signal: conTimeout(5000) });
+    if (!res.ok) return null;
+    return altezzaDaDimensioni((await res.json()).physical_dimensions);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Altezza in cm di un libro già salvato: prima Google Books (scheda completa), poi Open Library.
+ * `undefined` se nessuna delle due fonti ha risposto (si riprova un'altra volta), `null` se non hanno la misura.
+ */
+export async function cercaAltezza(isbn13: string): Promise<number | null | undefined> {
+  let risposte = 0;
+  try {
+    const libro = await daGoogleBooks(isbn13);
+    risposte++;
+    if (libro?.height_cm) return libro.height_cm;
+  } catch {}
+  try {
+    const res = await fetch(`https://openlibrary.org/isbn/${isbn13}.json`, { signal: conTimeout(5000) });
+    if (res.ok || res.status === 404) risposte++;
+    if (res.ok) return altezzaDaDimensioni((await res.json()).physical_dimensions);
+  } catch {}
+  return risposte ? null : undefined;
 }
 
 /** Copertina grande di Open Library; default=false evita l'immagine vuota quando manca. */

@@ -88,7 +88,7 @@ Con `prefers-reduced-motion: reduce` spostamenti e rotazioni diventano dissolven
 | Libro in mano (`anim-mano`) | mentre si trascina | segue il dito; a riposo leggero ondeggiamento ±4° |
 | Dorso sollevato (`anim-solleva`) | modalità riordina, dorso preso | rotazione −7°↔−3°, translateY 0↔−8 px, 2 s |
 | Punto d'inserimento (`anim-pulsa`) | durante il trascinamento | alone ambra‑tenue da 4 a 9 px, 1,6 s |
-| Libro che si posa (`posa-libro`) | dopo «Metti qui» | §10.2 |
+| Libro che si posa (anime.js, `src/ui/animazioni/scaffale.ts`, caricato da `caricaScaffale`) | «Metti qui», rilascio dopo il trascinamento (molla al posto del FLIP con `ease-settle`), arrivo in libreria | §10.2 |
 | Linea di scansione (`anim-scansione`) | fotocamera attiva | dall'alto in basso del mirino, 1,6 s alternata, continua |
 | Spinner (`anim-gira`) | pulsante in caricamento | rotazione 0,9 s lineare, continua |
 | Stelle (`anim-stella`) | tocco su un voto | la stella scelta e le precedenti fanno scale .6→1, 300 ms `ease-settle`, sfasate di 90 ms |
@@ -363,7 +363,7 @@ LibraryPage
 
 - **Dati:** `scaffale` (ordine) + `libro_utente` (scaffale, posizione, stato) + `libro` (titolo, autori, pagine, altezza_cm, copertina/miniatura per il colore) + sessioni del libro in lettura (pagina attuale).
 - **Dorsi (vista 2.5D, solo CSS, niente WebGL):**
-  - altezza px = `altezza_cm × 8,4` (21 cm se manca o è fuori da 10–35 cm; 21 cm → 176 px). L'altezza arriva da Google Books (`dimensions.height` in cm, mm o pollici, letta da `altezzaCm` in `src/modules/libro/misure.ts`);
+  - altezza px = `altezza_cm × 8,4` (21 cm se manca o è fuori da 10–35 cm; 21 cm → 176 px). L'altezza arriva da Google Books (`dimensions.height` in cm, mm o pollici, letta da `altezzaCm` in `src/modules/libro/misure.ts`) o, se manca, da Open Library (`physical_dimensions` dell'edizione, `altezzaDaDimensioni`). Per i libri già salvati senza altezza, la libreria a pagina ferma chiama `completaAltezze` (6 libri per volta, al massimo 5 giri per visita): ogni libro cercato è segnato in `books.height_checked_at` (migrazione `20261219000000_altezze_libri.sql`), anche se le fonti non hanno la misura; se nessuna fonte risponde si riprova alla visita dopo. Quando trova altezze nuove la pagina si aggiorna;
   - larghezza px = `clamp(24, 8 + pagine × 0,06, 64)`; senza `pagine` vale 200. Il vano è alto 232 px (`ALTEZZA_VANO`: libri in piedi fino a 25 cm) e una pila non supera 212 px (`ALTEZZA_RIPIANO`);
   - colore: il dominante della copertina (§20), altrimenti `tinta-N`; testo chiaro o scuro per ≥ 4,5:1;
   - contenuto: titolo serif 600 14,5 px (16 px bold in Argento, classe `.titolo-dorso`, scalato con `--scala`), troncato con ellissi, e cognome del primo autore in maiuscoletto 10 px. `writing-mode: vertical-rl; transform: rotate(180deg)` (dal basso verso l'alto);
@@ -487,10 +487,11 @@ LibraryPage
   - trascinando sopra un altro scaffale lo si seleziona.
 - **Conferma («Metti qui»):**
   - un'unica azione server: insert di `libro_utente` (stato, `scaffale_id`, `posizione`, più `data_inizio = oggi` se Sto leggendo, o `data_fine = oggi` se Letto) e rinumerazione delle posizioni;
+  - mentre si salva, il libro in mano scende nel varco (anime.js, `posaNelVarco` in `src/ui/animazioni/scaffale.ts`): il varco si allarga con una molla fino allo spessore del dorso, la copertina si raddrizza (da −6° a 0°), sale di 10 px e poi scende stringendosi alla misura del dorso (molla, circa 600 ms); se il salvataggio fallisce torna in mano con una molla e compare il toast d'errore;
   - poi si naviga a `/libreria?evidenzia={id}`;
   - nessun salvataggio prima di questo momento: «Indietro» e «Chiudi» non lasciano dati a metà.
 - **Arrivo in libreria:**
-  - il dorso nuovo scende nella fila (larghezza da 0 a `--sp`, `translateY(-40px) → 0`, `ease-settle`, 480 ms) con un contorno ambra di 3 px che resta 2 s e svanisce in 600 ms (animazione `posa-libro` del canvas);
+  - il dorso nuovo arriva nella fila con anime.js (`arrivaSulloScaffale`): prima del primo frame il suo posto è chiuso (`preparaArrivo`: `max-width: 0`, invisibile, 48 px più in alto); il posto si apre con una molla (520 ms) e i due vicini per lato vengono spinti di 3 e 1,5 px e tornano; il libro scende con una molla che rimbalza sull'asse e oscilla di −2,2° sullo spigolo in basso. Il contorno ambra di 3 px (`.posa-libro`) parte dopo 700 ms e svanisce. Con «riduci movimento» resta solo il contorno. Se anime.js non si scarica, il libro compare subito al suo posto;
   - toast «"{titolo}" è su {scaffale}» con «Annulla», che cancella il record (5 s);
   - i contatori si aggiornano.
 - **Errore di salvataggio:** resta sullo schermo con toast «Non siamo riusciti a mettere il libro sullo scaffale. Riprova.» + «Riprova».
