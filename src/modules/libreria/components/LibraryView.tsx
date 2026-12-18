@@ -183,10 +183,11 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
   return (
     <div className="lg:flex lg:gap-10">
       <div className="anim-entra min-w-0 flex-1">
-        <header className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
+        {/* Da 1024 px il conteggio sta sulla riga del titolo, all'altezza dei pulsanti: una riga in meno. */}
+        <header className="flex items-start gap-3 lg:items-center">
+          <div className="min-w-0 flex-1 lg:flex lg:items-baseline lg:gap-3">
             <h1 className="spazio-angolo font-serif text-h1 font-semibold">La tua libreria</h1>
-            <p className="mt-1 text-piccolo text-inchiostro-2 tabular">{sottotitolo}</p>
+            <p className="mt-1 text-piccolo text-inchiostro-2 tabular lg:mt-0">{sottotitolo}</p>
           </div>
           {!vuota && (
             <div className="hidden items-center gap-2 lg:flex">
@@ -206,7 +207,7 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
           <>
             {/* relative z-20: ogni blocco di anim-entra è un livello a sé, quindi la lista degli scaffali
                 deve stare in un blocco sopra la scheda «Sto leggendo» e gli scaffali che vengono dopo. */}
-            <div className="relative z-20 mt-5 lg:flex lg:items-center lg:gap-4">
+            <div className="relative z-20 mt-5 lg:mt-4 lg:flex lg:items-center lg:gap-4">
               <div role="group" aria-label="Filtra per stato" className="senza-barra -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 md:-mx-12 md:px-12 lg:mx-0 lg:px-0">
                 {FILTRI.map((f) => (
                   <Chip key={f.valore} selezionato={filtro === f.valore} conta={conta[f.valore]} onClick={() => setFiltro(f.valore)}>
@@ -228,7 +229,7 @@ export function LibraryView({ dati }: { dati: DatiLibreria }) {
               </div>
             )}
 
-            <div key={`${filtro}-${scaffaleParam}`} className="anim-dissolvi mt-8 flex flex-col gap-10">
+            <div key={`${filtro}-${scaffaleParam}`} className="anim-dissolvi mt-8 flex flex-col gap-10 lg:mt-6">
               {visibili.length === 0 ? (
                 <FiltroVuoto filtro={filtro} conta={conta} onMostra={() => setFiltro("to_read")} />
               ) : (
